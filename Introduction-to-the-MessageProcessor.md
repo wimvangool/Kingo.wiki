@@ -1,4 +1,4 @@
-The **MessageProcessor** is a framework that let's you implement your back-end services, in a fast and effective way, without requiring you to choose for any particular infrastructure, pattern or architectural style. It purely focuses on the implementation of business logic inside your components. When you look closely at what back-end services typically do when receiving commands or events, then you'll notice virtually any message is handled something along the following lines:
+The **MessageProcessor** is a framework that let's you implement your back-end services in a fast and effective way, without requiring you to choose for any particular infrastructure, pattern or architectural style. It purely focuses on the implementation of business logic inside your components. When you look closely at what back-end services typically do when receiving commands or events, then you'll notice virtually any message is handled something along the following lines:
 
 1. Message is received and the appropriate function to handle the message is called.
 2. A bunch of data is collected from one or more data sources.
