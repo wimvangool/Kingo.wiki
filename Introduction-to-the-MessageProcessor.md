@@ -1,15 +1,11 @@
-In today's enterprise application development, developers are flooded with patterns, practices, different types of architectures, and so on. No matter which patterns or architecture is eventually picked, implementation of these systems eventually boils down to creating two types of components: front-end components and back-end components.
-
-Front-end components are, by definition, meant to let a user interact with a system, whereas back-end components are typically pure digital-to-digital devices. Surely, there are different _types_ of back-end components, such a process services, data services and what have you. However, technically speaking, all these back-end components simply receive messages from certain parts of a system and perform tasks accordingly, possibly sending new messages to yet other parts of the system.
-
-When you look closely at what back-end services typically do when receiving commands or events, then you'll notice virtually any message is handled something along the following lines:
+The **MessageProcessor** is a framework that let's you implement your back-end services, in a fast and effective way, without requiring you to choose for any particular infrastructure, pattern or architectural style. It purely focuses on the implementation of business logic inside your components. When you look closely at what back-end services typically do when receiving commands or events, then you'll notice virtually any message is handled something along the following lines:
 
 1. Message is received and the appropriate function to handle the message is called.
 2. A bunch of data is collected from one or more data sources.
 3. Some business logic is executed.
 4. Some data is stored back on disk or send over the network to other parts of the system.
 
-Although this is, of course, an overly simplified view of what might happen when handling a message, it basically covers the happy flow of 99% of your use cases. The MessageProcessor was specifically designed to implement that part of your back-end components that handle incoming commands and events by:
+Although this is, of course, an overly simplified view of what might happen when handling a message, it basically covers the happy flow of 99% of your use cases. The **MessageProcessor** was specifically designed to implement that part of your back-end components that handle incoming commands and events by:
 
 1. resolving the right handlers, while
 2. injecting the dependencies used to retrieve all necessary data, and then
