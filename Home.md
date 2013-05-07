@@ -1,1 +1,32 @@
-Welcome to the MessageProcessor wiki!
+Welcome to the **MessageProcessor** Wiki. Here you will find a short description of the framework, why it was produced and what you can do with it.
+
+In essence, the **MessageProcessor** is a framework that let's you implement your back-end services in a fast and effective way, without requiring you to choose for any particular infrastructure, pattern or architectural style. It purely focuses on the implementation of business logic inside your components. The framework works exceptionally well if you are applying patterns such as CQRS or DDD, but this is not a requirement per se.
+
+When you look closely at what back-end services typically do when receiving commands or events, then you'll notice virtually any message is handled something along the following lines:
+
+1. Message is received and the appropriate function to handle the message is called.
+2. A bunch of data is collected from one or more data sources.
+3. Some business logic is executed.
+4. Some data is stored back on disk or send over the network to other parts of the system.
+
+Although this is, of course, an overly simplified view of what might happen when handling a message, it basically covers the happy flow of 99% of your use cases. The **MessageProcessor** was specifically designed to implement that part of your back-end components that handle incoming commands and events by:
+
+1. resolving the right handlers, while
+2. injecting the dependencies used to retrieve all necessary data, and then
+3. letting your code execute the business logic, where-after
+4. all changes are automatically flushed if required.
+
+All this can be achieved without demanding any type of infrastructure other than the .NET framework itself. The total list of features can be summarized as follows:
+
+* Implement custom message handlers that listen to an external or internal message bus.
+* Implement your own custom pipeline that is automatically executed each time a message is handled.
+* Let all dependencies of your handlers or other infrastructural components be automatically registered with and then resolved by your dependency injection framework of choice (or implement you own). At the time of writing, Unity is supported out-of-the-box (available as separate component), but more will be provided for you in the future.
+* Let your infrastructural components enlist themselves in the active unit of work, such that they are automatically flushed when all work has been completed without error. When multiple components are enlisted, they can even be flushed in parallel, all this while being transaction-aware.
+
+Much of the implementation of the framework is based on the thoughts and patterns described on blogs and in books, especially in the area of Domain Driven Design and CQRS. I owe credits to everybody in the community that helped me gain valuable insights and provided code samples to tackle complex problems very elegantly.
+
+
+
+
+
+
