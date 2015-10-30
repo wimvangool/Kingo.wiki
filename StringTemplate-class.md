@@ -54,3 +54,12 @@ The `StringTemplate` class extents the .NET Framework's standard support for for
     // 'Here's the grocery list: apples, milk and eggs.'
     var result = template.Format(arguments).ToString();
 ```
+
+## Concatenation
+
+```csharp    
+    var template = StringTemplate.Parse("Hi, my name is {name}") + " and I am {age} year(s) old.";
+        
+    // 'Hi, my name is John Doe and I am 32 year(s) old.'.
+    var result = template.Format("name", "John Doe").Format("age", 32).ToString();
+```
