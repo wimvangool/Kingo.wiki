@@ -25,3 +25,15 @@ The `StringTemplate` class extents the .NET Framework's standard support for for
     // This will return 'Hi, my name is Jack and I am 20 year(s) old.'.
     var result = template.Format("person", person).ToString();
 ```
+
+## Apply argument-specific formatting
+
+```csharp
+    // Create an instance of the StringTemplate class by parsing the format string.
+    var template = StringTemplate.Parse("Your current balance is {amount:C2}.");    
+
+    // Then format the string by providing the necessary argument instance by name.
+    // This will return 'Your current balance is € 1234,57.'.
+    var result = template.Format("amount", 1234.5678, new CultureInfo("nl")).ToString();
+```
+
