@@ -5,35 +5,52 @@ The `StringTemplate` class extents the .NET Framework's standard support for for
 
 ## Basic Usage
 
-```csharp
-    // Create an instance of the StringTemplate class by parsing the format string.
+```csharp    
     var template = StringTemplate.Parse("Hi, my name is {name} and I am {age} year(s) old.");
-    
-    // Then format the string by providing the necessary argument instances by name.
-    // This will return 'Hi, my name is John Doe and I am 32 year(s) old.'.
+        
+    // 'Hi, my name is John Doe and I am 32 year(s) old.'.
     var result = template.Format("name", "John Doe").Format("age", 32).ToString();
+```
+
+## Use the same placeholder multiple times
+
+```csharp    
+    var template = StringTemplate.Parse("{x} is equal to {x} but not equal to {y}.");
+       
+    // '1 is equal to 1 but not equal to 2.'
+    var result = template.Format("x", 1).Format("y", 2).ToString();
 ```
 
 ## Access fields or properties of the arguments
 
-```csharp
-    // Create an instance of the StringTemplate class by parsing the format string.
+```csharp    
     var template = StringTemplate.Parse("Hi, my name is {person.Name} and I am {person.Age} year(s) old.");
     var person = new { Name = "Jack", Age = 20 };
-
-    // Then format the string by providing the necessary argument instance by name.
-    // This will return 'Hi, my name is Jack and I am 20 year(s) old.'.
+    
+    // 'Hi, my name is Jack and I am 20 year(s) old.'
     var result = template.Format("person", person).ToString();
 ```
 
 ## Apply argument-specific formatting
 
-```csharp
-    // Create an instance of the StringTemplate class by parsing the format string.
+```csharp    
     var template = StringTemplate.Parse("Your current balance is {amount:C2}.");    
-
-    // Then format the string by providing the necessary argument instance by name.
-    // This will return 'Your current balance is € 1234,57.'.
+    
+    // 'Your current balance is € 1234,57.'.
     var result = template.Format("amount", 1234.5678, new CultureInfo("nl")).ToString();
 ```
 
+## Supply multiple arguments in one call
+
+```csharp    
+    var template = StringTemplate.Parse("Here's the grocery list: {first}, {second} and {third}.");    
+    var arguments = new Dictionary<string, string>
+    {
+        { "first", "apples" },
+        { "second", "milk" },
+        { "third", "eggs" }
+    };
+    
+    // 'Here's the grocery list: apples, milk and eggs.'
+    var result = template.Format(arguments).ToString();
+```
