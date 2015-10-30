@@ -44,7 +44,7 @@ The `StringTemplate` class extents the .NET Framework's standard support for for
 
 ```csharp    
     var template = StringTemplate.Parse("Here's the grocery list: {first}, {second} and {third}.");    
-    var arguments = new Dictionary<string, string>
+    var arguments = new Dictionary<string, object>
     {
         { "first", "apples" },
         { "second", "milk" },
