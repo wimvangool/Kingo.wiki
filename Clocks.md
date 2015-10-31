@@ -94,3 +94,19 @@ In fact, the default instance of the `HighResolutionClock` class bases its value
 Note that if you create your own instance of the `HighResolutionClock` class, you have to start and stop it manually like the `StopwatchClock` class, or the timestamps will not accurately reflect the values of the clock it is based on.
 
 ### Implement a custom Clock
+Even tough the built-in clocks will probably cover most common scenarios, there will be times where you will want to implement you own clock. You can do this simply by implementing the `IClock`-interface and implement its members. When doing so, you must keep in mind the following:
+
+* The implementation must be **thread-safe**.
+* The absolute values returned by each member are not important, as long as a succeeding invocation on a single thread never returns a value that is lower than a value already returned on that thread. (In other words, time can never go backwards.)
+
+Having said that, the easiest way to create a custom `IClock`-implementation is by creating a sub-class of the `Clock` class. This leaves you only to implement the abstract `Clock.UtcDateAndTime()` method:
+
+```csharp
+    public sealed class MyClock : Clock
+    {
+        public override DateTimeOffset UtcDateAndTime()
+        {
+            // Implementation goes here...
+        }
+    }
+```
