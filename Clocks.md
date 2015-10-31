@@ -1,4 +1,4 @@
-Every .NET application uses the current date and/or time in one way or another. The .NET Framework provides the  [DateTime](https://msdn.microsoft.com/en-us/library/system.datetime(v=vs.110).aspx) and younger [DateTimeOffset](https://msdn.microsoft.com/en-us/library/system.datetimeoffset(v=vs.110).aspx) structures for this. Their static `.Now()` and `.UtcNow()` methods allow us to obtain the date and time of the current machine, which can then be used as a timestamp, for example, or to perform some other time-based calculation as part of your business logic.
+Every .NET application uses the current date and/or time in one way or another. The .NET Framework provides the  [DateTime](https://msdn.microsoft.com/en-us/library/system.datetime(v=vs.110).aspx) and younger [DateTimeOffset](https://msdn.microsoft.com/en-us/library/system.datetimeoffset(v=vs.110).aspx) structures for this. Their static `.Now` and `.UtcNow` properties allow us to obtain the date and time of the current machine, which can then be used as a timestamp, for example, or to perform some other time-based calculation as part of your business logic.
 
 However, the problem with directly calling these methods in your code is that it becomes hard to control (e.g. mock or stub) the current system's time in automated tests. Being able to control time as well as any other IO-related dependency in your tests can be crucial, especially if your business logic is based on very specific time-related events.
 
@@ -9,7 +9,7 @@ For this reason, the `Kingo.BuildingBlocks` framework contains the `Clock` class
     var currentDateAndTime = Clock.Current.LocalDateAndTime();
 ```
 
-The `Clock.Current` property actually returns an instance of the `IClock` interface, which in turn contains all methods necessary to read the current date and time for the local time zone or in UTC time - just like the `.Now` and `.UtcNow()` methods of the `DateTimeOffset` structure. In fact, by default, the `IClock` instance returned will simply use these methods to obtain the current date and time values for you. _(Note that the `IClock` type work with `DateTimeOffset` instances only, since that's now the recommended DateTime-structure in the .NET Framework. You can convert these instances back to `DateTime` values if your code still depends on them.)_
+The `Clock.Current` property actually returns an instance of the `IClock` interface, which in turn contains all methods necessary to read the current date and time for the local time zone or in UTC time - just like the `.Now` and `.UtcNow` properties of the `DateTimeOffset` structure. In fact, by default, the `IClock` instance returned will simply use these properties to obtain the current date and time values for you. _(Note that the `IClock` type work with `DateTimeOffset` instances only, since that's now the recommended DateTime-structure in the .NET Framework. You can convert these instances back to `DateTime` values if your code still depends on them.)_
 
 ### Overriding the current date and time
 The beauty of the `Clock` class is that is provides two methods to override the current clock by providing you own `IClock`-instance: `Clock.Override(IClock)` and `Clock.OverrideAsyncLocal(IClock)`. Both methods returns an instance of the `IDisposable` class representing a scope in which the specified clock will be active:
@@ -58,8 +58,39 @@ As the name suggests, this clock uses the [Stopwatch](https://msdn.microsoft.com
 #### The HighResolutionClock
 In some applications, the current date and time are used to generate **timestamps** for data or logs. In such cases, the **resolution** of the clock used can be important. You may not, for example, want to generate two identical timestamps for different records if you use the timestamps to see in which order these records were created or modified. The default clock is unsuited for this purpose, because its resolution - the number of times its value is updated between consecutive calls to `.LocalDateAndTime()` or `.UtcDateAndTime()` - is not so high, and so you may end up with the same value if two invocations are carried out quickly after one another.
 
-If you really require a high time resolution, you can use the `HighResolutionClock` class. The main property of this class is that it guarantees a fresh (higher) value each time a call to one of its time-reading methods is made - with one single tick (a 100 nanosecond step) as a minimal difference.
+If you really require a high time resolution, you can use the `HighResolutionClock` class. The main property of this class is that **each instance guarantees a fresh (higher) value each time a call to one of its time-reading methods is made** - with one single tick (a 100 nanosecond step) as a minimal difference - even if called from different threads simultaniously. As such, by overriding the default clock with an instance of the `HighResolutionClock`, each and every timestamp will be different and in strictly ascending order:
 
+```csharp
+    using (var scope = Clock.Override(HighResolutionClock.Default))
+    {
+        // This is guaranteed: timestamp_y > timestamp_x
+        var timestamp_x = Clock.Current.UtcDateAndTime();
+        var timestamp_y = Clock.Current.UtcDateAndTime();
+    }
+```
 
+As shown in the code above, the `HighResolutionClock` class contains a static `HighResolutionClock.Default` property that returns a high-resolution alternative to the basic `Clock.Default` instance. This means that the default instance will return timestamps indirectly based on the values returned by `DateTimeOffset.Now` and `DateTimeOffset.UtcNow` properties. 
+
+In fact, the default instance of the `HighResolutionClock` class bases its values on the values returned by `Clock.Default` - it just adds a high resolution behavior on top of it to compensate for the low-resolution behavior of the default clock. This means you can also create an instance of the `HighResolutionClock` class based on a different `IClock`-instance, like a `StopwatchClock`, to combine absolute control over dates and times with the high resolution properties provided by the `HighResolutionClock` class:
+
+```csharp
+   var stopwatchClock = new StopwatchClock(new DateTimeOffset(1995, 12, 31, 23, 59, 59, TimeSpan.Zero));
+   var highResolutionClock = new HighResolutionClock(stopwatchClock);
+
+   stopwatchClock.Start();
+   highResolutionClock.Start();
+
+   using (var scope = Clock.OverrideAsyncLocal(highResolutionClock))
+   {
+       // This is guaranteed: timestamp_y > timestamp_x
+       // Timestamps now in range of December '95.
+       var timestamp_x = Clock.Current.UtcDateAndTime();
+       var timestamp_y = Clock.Current.UtcDateAndTime();
+   }
+   highResolutionClock.Stop();
+   stopwatchClock.Stop();
+```
+
+Note that if you create your own instance of the `HighResolutionClock` class, you have to start and stop it manually like the `StopwatchClock` class, or the timestamps will not accurately reflect the values of the clock it is based on.
 
 ### Implement a custom Clock
