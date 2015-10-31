@@ -1,3 +1,10 @@
+### Overview
+* [The Clock class](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Clocks/_edit#the-clock-class)
+* [Overriding the current date and time](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Clocks/_edit#overriding-the-current-date-and-time)
+* [Built-in Clock implementations](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Clocks/_edit#built-in-clock-implementations)
+* [Implement a custom clock](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Clocks/_edit#implement-a-custom-clock)
+
+### Being able to control time
 Every .NET application uses the current date and/or time in one way or another. The .NET Framework provides the  [DateTime](https://msdn.microsoft.com/en-us/library/system.datetime(v=vs.110).aspx) and younger [DateTimeOffset](https://msdn.microsoft.com/en-us/library/system.datetimeoffset(v=vs.110).aspx) structures for this. Their static `.Now` and `.UtcNow` properties allow us to obtain the date and time of the current machine, which can then be used as a timestamp, for example, or to perform some other time-based calculation as part of your business logic.
 
 However, the problem with directly calling these methods in your code is that it becomes hard to control (e.g. mock or stub) the current system's time in automated tests. Being able to control time as well as any other IO-related dependency in your tests can be crucial, especially if your business logic is based on very specific time-related events.
