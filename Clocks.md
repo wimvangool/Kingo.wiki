@@ -8,9 +8,9 @@ For this reason, the `Kingo.BuildingBlocks` framework contains the `Clock` class
     var currentDateAndTime = Clock.Current.LocalDateAndTime();
 ```
 
-The `Clock.Current` property actually returns an instance of the `IClock` interface, which in turn contains all methods necessary to read the current date and time for the local time zone or in UTC time - just like the `.Now` and `.UtcNow()` methods of the `DateTimeOffset` structure. _(Note that the `IClock` type work with `DateTimeOffset` instances only, since that's now the recommended DateTime-structure in the .NET Framework. You can convert these instances back to `DateTime` values if your code still depends on them.)_
+The `Clock.Current` property actually returns an instance of the `IClock` interface, which in turn contains all methods necessary to read the current date and time for the local time zone or in UTC time - just like the `.Now` and `.UtcNow()` methods of the `DateTimeOffset` structure. In fact, by default, the `IClock` instance returned will simply use these methods to obtain the current date and time values for you. _(Note that the `IClock` type work with `DateTimeOffset` instances only, since that's now the recommended DateTime-structure in the .NET Framework. You can convert these instances back to `DateTime` values if your code still depends on them.)_
 
-The beauty of the `Clock` class is that is also provides two methods to override the current clock by providing you own `IClock`-instance: `Clock.Override(IClock)` and `Clock.OverrideAsyncLocal(IClock)`.
+The beauty of the `Clock` class is that is provides two methods to override the current clock by providing you own `IClock`-instance: `Clock.Override(IClock)` and `Clock.OverrideAsyncLocal(IClock)`. Both methods returns an instance of the `IDisposable` class representing a scope in which the specified clock will be active:
 
 ```csharp
     using (var scope = Clock.Override(clockToUse))
