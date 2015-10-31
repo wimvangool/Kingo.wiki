@@ -26,4 +26,4 @@ The beauty of the `Clock` class is that is provides two methods to override the 
     }
 ```
 
-The first overload behaves somewhat like static override: each and every thread in the current `AppDomain` will now obtain the current date and time based on the instance you have provided.
+The first overload behaves somewhat like a **static override**: each and every thread in the current `AppDomain` will now obtain the current date and time based on the instance you have provided.
