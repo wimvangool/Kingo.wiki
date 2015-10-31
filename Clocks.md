@@ -56,8 +56,10 @@ The second clock that you can use is the `StopwatchClock`. This clock is particu
 As the name suggests, this clock uses the [Stopwatch](https://msdn.microsoft.com/en-us/library/system.diagnostics.stopwatch(v=vs.110).aspx) class internally to record the time passed since `.Start()` was called and adds this interval to the start time that was provided in its constructor. This way, you can make your code run at any point in time and enable you to test the behavior of your code where it depends on the date and/or time.
 
 #### The HighResolutionClock
-In some applications, the current date and time are used to generate timestamps for data or logs. In such cases, the resolution of the clock used can be important. You may not, for example, want to generate two identical timestamps for different records if you use the timestamps to see in which order these records were created or modified. The default clock is unsuited for this purpose, because its resolution - the number of times its value is updated between consecutive calls to `.LocalDateAndTime()` or `.UtcDateAndTime()` - is not so high, and so you may end up with the same value if two invocations are made quickly after one another.
+In some applications, the current date and time are used to generate **timestamps** for data or logs. In such cases, the **resolution** of the clock used can be important. You may not, for example, want to generate two identical timestamps for different records if you use the timestamps to see in which order these records were created or modified. The default clock is unsuited for this purpose, because its resolution - the number of times its value is updated between consecutive calls to `.LocalDateAndTime()` or `.UtcDateAndTime()` - is not so high, and so you may end up with the same value if two invocations are carried out quickly after one another.
 
-If you really require a high time resolution, you can use the `HighResolutionClock` class. The main property of this class is that it guarantees a fresh (updated' value
+If you really require a high time resolution, you can use the `HighResolutionClock` class. The main property of this class is that it guarantees a fresh (higher) value each time a call to one of its time-reading methods is made - with one single tick (a 100 nanosecond step) as a minimal difference.
+
+
 
 ### Implement a custom Clock
