@@ -6,23 +6,26 @@ A few years ago, [Eric Evans](https://domainlanguage.com/) and [Martin Fowler](h
 In the typical variant - the one Eric and Martin talk about - specifications are mere containers of the specification-logic. The `Kingo.BuildingBlocks` framework adds to this the notion of a **Name** and an **ErrorMessage** for each constraint. Before we explain why this has certain advantages, let's take a look at the stripped down version of the `IConstraint<TValue>` interface:
 
 ```csharp
-    #region [====== And, Or & Invert ======]
+    public interface IConstraint<TValue>
+    {
+        #region [====== And, Or & Invert ======]
 
-    IConstraint<TValue> And(IConstraint<TValue> constraint);
+        IConstraint<TValue> And(IConstraint<TValue> constraint);
 
-    IConstraintWithErrorMessage<TValue> Or(IConstraint<TValue> constraint);
+        IConstraintWithErrorMessage<TValue> Or(IConstraint<TValue> constraint);
 
-    IConstraint<TValue> Invert(StringTemplate errorMessage, Identifier name = null);
+        IConstraint<TValue> Invert(StringTemplate errorMessage, Identifier name = null);
 
-    #endregion
+        #endregion
 
-    #region [====== IsSatisfiedBy & IsNotSatisfiedBy ======]
+        #region [====== IsSatisfiedBy & IsNotSatisfiedBy ======]
        
-    bool IsSatisfiedBy(TValue value);
+        bool IsSatisfiedBy(TValue value);
 
-    bool IsNotSatisfiedBy(TValue value, out IErrorMessage errorMessage);
+        bool IsNotSatisfiedBy(TValue value, out IErrorMessage errorMessage);
 
-    #endregion
+        #endregion
+    }
 ```
 
 As you can see in the definition above, the `IConstraint<TValue>` interface largely resembles the `ISpecification<T>` interface of Evans and Fowler, providing several methods to combine a constraint with another one (`.And()` & `.Or()`), to invert it (`.Invert()`) and to check whether or not the constraint is satisfied by a particular instance of `TValue` (`.IsSatisfiedBy(TValue)`). In addition, it also contains a method to check whether or not the constraint is _not_ satisfied by a certain instance of `TValue` (`IsNotSatisfiedBy(TValue, out IErrorMessage)`). When this method returns **true**, it returns the error message that was associated with the constraint that failed as well, which can then be used for typical stuff like throwing exceptions, logging or showing errors messages in the UI.
@@ -38,4 +41,4 @@ The observant reader may have noticed that the `.Or()` method does not return an
     }
 ```
 
-Note that the `.WithName(Identifier)` and `WithErrorMessage(StringTemplate)` do not actually update the name or error message of the constraint, but return a copy of the constraint with the updated values. This is because every constraint should be **immutable**.
+Note that the methods `.WithName(Identifier)` and `WithErrorMessage(StringTemplate)` do not actually update the name or error message of the constraint, but return a copy of the constraint with the updated values. This is because every constraint should be **immutable**.
