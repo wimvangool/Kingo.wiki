@@ -18,13 +18,14 @@ The beauty of the `Clock` class is that is provides two methods to override the 
     using (var scope = Clock.Override(clockToUse))
     {
         // Current date and time has now changed on any thread.
-        var currentDateAndTime = Clock.Current.LocalDateAndTime()
+        var currentDateAndTime = Clock.Current.LocalDateAndTime();
     }
 
     using (var scope = Clock.OverrideAsyncLocal(clockToUse))
     {
         // Current date and time has now changed on threads that share the current LogicalCallContext.
-        var currentDateAndTime = Clock.Current.LocalDateAndTime()
+        var currentDateAndTime = Clock.Current.LocalDateAndTime();
+
     }
 ```
 
@@ -35,14 +36,16 @@ It is important to note that a call to `Clock.OverrideAsyncLocal(IClock)` takes 
 ### Built-in Clock implementations
 The framework provides several built-in clocks that can be used for different purposes. Naturally, it provides a default `IClock`-implementation, accessible through the static `Clock.Default` property. This is the instance that is returned by `Clock.Current` if it is not overridden by a custom implementation.
 
+#### The StopwatchClock
 The second clock that you can use is the `StopwatchClock`. This clock is particularly useful for unit tests. The `StopwatchClock` accepts a certain point through its constructor, which will server as its start time. You can then start and stop this clock as you like through its `.Start()` and `.Stop()` methods.
 
 ```csharp
     // Set the start date of this clock the January 1st, 2000, UTC Time.
     var clockToUse = new StopwatchClock(new DateTimeOffset(2000, 1, 1, 8, 10, 34, TimeSpan.Zero));
+
     clockToUse.Start();
 
-    using (var scope = Clock.Override(clockToUse))
+    using (var scope = Clock.OverrideAsyncLocal(clockToUse))
     {
         // Local time is now around the year 2000, depending on the current time zone.
         var currentDateAndTime = Clock.Current.LocalDateAndTime();
@@ -50,8 +53,11 @@ The second clock that you can use is the `StopwatchClock`. This clock is particu
     clockToUse.Stop();
 ```
 
-As the name suggests, this clock uses the Stopwatch class internally to record the time passed since `.Start()` was called and adds this interval to the start time that was provided in its constructor. This way, you can make your code run at any point in time and enable you to test the behavior of your code where it depends on the date and/or time.
+As the name suggests, this clock uses the [Stopwatch](https://msdn.microsoft.com/en-us/library/system.diagnostics.stopwatch(v=vs.110).aspx) class internally to record the time passed since `.Start()` was called and adds this interval to the start time that was provided in its constructor. This way, you can make your code run at any point in time and enable you to test the behavior of your code where it depends on the date and/or time.
 
+#### The HighResolutionClock
+In some applications, the current date and time are used to generate timestamps for data or logs. In such cases, the resolution of the clock used can be important. You may not, for example, want to generate two identical timestamps for different records if you use the timestamps to see in which order these records were created or modified. The default clock is unsuited for this purpose, because its resolution - the number of times its value is updated between consecutive calls to `.LocalDateAndTime()` or `.UtcDateAndTime()` - is not so high.
 
+If you really require high time resolutions, you can use the `HighResolutionClock` class. The main property of this class is that it guarantees a fresh (updated' value
 
 ### Implement a custom Clock
