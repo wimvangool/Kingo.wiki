@@ -30,7 +30,28 @@ The beauty of the `Clock` class is that is provides two methods to override the 
 
 The first method behaves somewhat like a **static override**: each and every thread in the current `AppDomain` will now obtain the current date and time based on the instance you have provided. The second method, `OverrideAsyncLocal(IClock)`, will do the same, but only for threads that share the current [LogicalCallContext](https://msdn.microsoft.com/en-us/library/system.runtime.remoting.messaging.logicalcallcontext(v=vs.110).aspx). This is particularly handy for controlling time in Unit Tests, where each test may run on it's own thread and `LogicalCallContext` and you don't want these tests to interfere with each other. (Take a look at the `AsyncLocal<T>` class to see how this is done.)
 
+It is important to note that a call to `Clock.OverrideAsyncLocal(IClock)` takes preference over `Clock.Override(IClock)`, which means that if you call both on the same thread, the instance provided to the AsyncLocal-variant will be returned by `Clock.Current` until the corresponding scope has been disposed.
+
 ### Built-in Clock implementations
+The framework provides several built-in clocks that can be used for different purposes. Naturally, it provides a default `IClock`-implementation, accessible through the static `Clock.Default` property. This is the instance that is returned by `Clock.Current` if it is not overridden by a custom implementation.
+
+The second clock that you can use is the `StopwatchClock`. This clock is particularly useful for unit tests. The `StopwatchClock` accepts a certain point through its constructor, which will server as its start time. You can then start and stop this clock as you like through its `.Start()` and `.Stop()` methods.
+
+```csharp
+    // Set the start date of this clock the January 1st, 2000, UTC Time.
+    var clockToUse = new StopwatchClock(new DateTimeOffset(2000, 1, 1, 8, 10, 34, TimeSpan.Zero));
+    clockToUse.Start();
+
+    using (var scope = Clock.Override(clockToUse))
+    {
+        // Local time is now around the year 2000, depending on the current time zone.
+        var currentDateAndTime = Clock.Current.LocalDateAndTime();
+    }
+    clockToUse.Stop();
+```
+
+As the name suggests, this clock uses the Stopwatch class internally to record the time passed since `.Start()` was called and adds this interval to the start time that was provided in its constructor. This way, you can make your code run at any point in time and enable you to test the behavior of your code where it depends on the date and/or time.
+
 
 
 ### Implement a custom Clock
