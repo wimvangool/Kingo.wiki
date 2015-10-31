@@ -1,13 +1,12 @@
-# The Identifier class
 The `Identifier` class can be used to parse string literals that must conform to the naming specification of C# identifiers.
 
-## Basic Usage
+### Basic Usage
 
 ```csharp
     var identifier = Identifier.Parse("someinstance");
 ```
 
-## Use TryParse to avoid Exceptions
+### Use TryParse to avoid Exceptions
 
 ```csharp
     string unsafeInput = Console.ReadLine();
