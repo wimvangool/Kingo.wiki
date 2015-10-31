@@ -1,9 +1,8 @@
-# The StringTemplate class
 The `StringTemplate` class extents the .NET Framework's standard support for formatting strings by allowing named arguments to be included in the format string. In addition, placeholders can be used to access public fields or properties of the argument instance. The name of each argument used in the format string must be a valid C# identifier, or the `StringTemplate` class will not accept the format string.
 
 `StringTemplate` instances are **immutable** (like regular `strings`) and are created by parsing a (format) string through one of the `Parse`-methods. The placeholders in the string can then be replaced by using one of the `Format` overloads. The `Format`-methods replace all matching placeholders and then return a new `StringTemplate` instance. Any placeholders that were not matched by the arguments provided will remain present in the returned instance, so that a full format can be carried out with several (chained) calls to the `Format` methods. When you want to retrieve the formatted result as a regular `string`, just call the `ToString()` method on the instance.
 
-## Basic Usage
+### Basic Usage
 
 ```csharp    
     var template = StringTemplate.Parse("Hi, my name is {name} and I am {age} year(s) old.");
@@ -12,7 +11,7 @@ The `StringTemplate` class extents the .NET Framework's standard support for for
     var result = template.Format("name", "John Doe").Format("age", 32).ToString();
 ```
 
-## Use the same placeholder multiple times
+### Use the same placeholder multiple times
 
 ```csharp    
     var template = StringTemplate.Parse("{x} is equal to {x} but not equal to {y}.");
@@ -21,17 +20,17 @@ The `StringTemplate` class extents the .NET Framework's standard support for for
     var result = template.Format("x", 1).Format("y", 2).ToString();
 ```
 
-## Access fields or properties of the arguments
+### Access fields and properties within the template
 
 ```csharp    
-    var template = StringTemplate.Parse("Hi, my name is {person.Name} and I am {person.Age} year(s) old.");
-    var person = new { Name = "Jack", Age = 20 };
+    var template = StringTemplate.Parse("Hi, my name is {person.Name.FirstName} and I am {person.Age} year(s) old.");
+    var person = new { Name = new { FirstName = "John", LastName = "Doe" }, Age = 20 };
     
     // 'Hi, my name is Jack and I am 20 year(s) old.'
     var result = template.Format("person", person).ToString();
 ```
 
-## Apply argument-specific formatting
+### Apply argument-specific formatting
 
 ```csharp    
     var template = StringTemplate.Parse("Your current balance is {amount:C2}.");    
@@ -40,7 +39,7 @@ The `StringTemplate` class extents the .NET Framework's standard support for for
     var result = template.Format("amount", 1234.5678, new CultureInfo("nl")).ToString();
 ```
 
-## Supply multiple arguments in one call
+### Supply multiple arguments in one call
 
 ```csharp    
     var template = StringTemplate.Parse("Here's the grocery list: {first}, {second} and {third}.");    
@@ -55,7 +54,7 @@ The `StringTemplate` class extents the .NET Framework's standard support for for
     var result = template.Format(arguments).ToString();
 ```
 
-## Concatenation
+### Concatenation
 
 ```csharp    
     var template = StringTemplate.Parse("Hi, my name is {name}") + " and I am {age} year(s) old.";
