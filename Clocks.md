@@ -40,7 +40,10 @@ The first method behaves somewhat like a **static override**: each and every thr
 It is important to note that a call to `Clock.OverrideAsyncLocal(IClock)` takes preference over `Clock.Override(IClock)`, which means that if you call both on the same thread, the instance provided to the AsyncLocal-variant will be returned by `Clock.Current` until the corresponding scope has been disposed.
 
 ### Built-in Clock implementations
-The framework provides several built-in clocks that can be used for different purposes. Naturally, it provides a default `IClock`-implementation, accessible through the static `Clock.Default` property. This is the instance that is returned by `Clock.Current` if it is not overridden by a custom implementation.
+The framework provides several built-in clocks that can be used for different purposes.
+
+#### The default Clock
+Naturally, the framework contains a default `IClock`-implementation, accessible through the static `Clock.Default` property. This is the instance that is returned by `Clock.Current` if it is not overridden by a custom implementation.
 
 #### The StopwatchClock
 The second clock that you can use is the `StopwatchClock`. This clock is particularly useful for unit tests. The `StopwatchClock` accepts a certain point through its constructor, which will server as its start time. You can then start and stop this clock as you like through its `.Start()` and `.Stop()` methods.
