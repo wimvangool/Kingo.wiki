@@ -46,7 +46,7 @@ The framework provides several built-in clocks that can be used for different pu
 Naturally, the framework contains a default `IClock`-implementation, accessible through the static `Clock.Default` property. This is the instance that is returned by `Clock.Current` if it is not overridden by a custom implementation.
 
 #### The StopwatchClock
-The second clock that you can use is the `StopwatchClock`. This clock is particularly useful for unit tests. The `StopwatchClock` accepts a certain point through its constructor, which will server as its start time. You can then start and stop this clock as you like through its `.Start()` and `.Stop()` methods.
+The second clock that you can use is the `StopwatchClock`. This clock is particularly useful for unit tests. The `StopwatchClock` accepts a certain point in time in its constructor, which will serve as its start time. You can then start and stop this clock as you like through its `.Start()` and `.Stop()` methods.
 
 ```csharp
     // Set the start date of this clock the January 1st, 2000, UTC Time.
@@ -83,25 +83,38 @@ As shown in the code above, the `HighResolutionClock` class contains a static `H
 In fact, the default instance of the `HighResolutionClock` class bases its values on the values returned by `Clock.Default` - it just adds a high resolution behavior on top of it to compensate for the low-resolution behavior of the default clock. This means you can also create an instance of the `HighResolutionClock` class based on a different `IClock`-instance, like a `StopwatchClock`, to combine absolute control over dates and times with the high resolution properties provided by the `HighResolutionClock` class:
 
 ```csharp
-   var stopwatchClock = new StopwatchClock(new DateTimeOffset(1995, 12, 31, 23, 59, 59, TimeSpan.Zero));
-   var highResolutionClock = new HighResolutionClock(stopwatchClock);
+   var stopwatchClock = new StopwatchClock(new DateTimeOffset(1995, 12, 31, 23, 59, 59, TimeSpan.Zero));  
 
-   stopwatchClock.Start();
-   highResolutionClock.Start();
+   stopwatchClock.Start(); 
 
+   using (var highResolutionClock = HighResolutionClock.StartNew(stopwatchClock))
    using (Clock.OverrideAsyncLocal(highResolutionClock))
-   {
+   {              
        // This is guaranteed: timestamp_y > timestamp_x
        // Timestamps now in range of December '95.
        var timestamp_x = Clock.Current.UtcDateAndTime();
-       var timestamp_y = Clock.Current.UtcDateAndTime();
-   }
+       var timestamp_y = Clock.Current.UtcDateAndTime();            
+   }   
 
-   highResolutionClock.Stop();
-   stopwatchClock.Stop();
+   stopwatchClock.Stop();   
 ```
 
-Note that if you create your own instance of the `HighResolutionClock` class, you have to start and stop it manually like the `StopwatchClock` class, or the timestamps will not accurately reflect the values of the clock it is based on.
+Note the `HighResolutionClock` implements `IDisposable`, so make sure you dispose of it when you're done using it.
+
+Besides specifying your own `IClock` instance to base the values of a `HighResolutionClock` on, you may also specify a custom _synchronizationInterval_. Internally, the `HighResolutionClock` class uses a `Stopwatch` to increase its timing resolution. Each time you request a new timestamp from an instance, the `HighResolutionClock` class takes a sample from the _referenceClock_ you provided (or `Clock.Default`) and adds the interval of the `Stopwatch` to this value (and some other trickery to ensure strict increasing values are returned.) This approach does have the downside of running the risk that the times returned by the `HighResolutionClock` will slowly deviate from the actual values returned by the _referenceClock_. For this reason, the `HighResolutionClock` must synchronize its values with its _referenceClock_ from time to time to ensure this deviation is kept within certain boundaries. By default, the `HighResolutionClock` does this every 10 seconds (`HighResolutionClock.DefaultSynchronizationInterval`), which has proven to be a well balanced period to synchronize with the default clock. When you provide your own `IClock` as a referenceClock, however, you may want to specify your own _synchronizationInterval_ as well to optimize the behavior of the `HighResolutionClock` for the _referenceClock_ you provided:
+
+```csharp   
+   using (var highResolutionClock = HighResolutionClock.StartNew(customClock, TimeSpan.FromSeconds(0.5))
+   using (Clock.OverrideAsyncLocal(highResolutionClock))
+   {              
+       // This is guaranteed: timestamp_y > timestamp_x
+       // Also, the HighResolutionClock now synchronizes more often.
+       var timestamp_x = Clock.Current.UtcDateAndTime();
+       var timestamp_y = Clock.Current.UtcDateAndTime();            
+   }      
+```
+
+A low interval will, of course, mean less deviation from the _referenceClock_ and thus better precision, with the downside of a small performance hit because more synchronizations are carried out over time. You can also completely disable synchronization by specifying an interval of `TimeSpan.Zero`.
 
 ### Implement a custom Clock
 Even tough the built-in clocks will probably cover most common scenarios, there will be times where you will want to implement you own clock. You can do this simply by implementing the `IClock`-interface and implement its members. When doing so, you must keep in mind the following:
