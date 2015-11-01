@@ -21,13 +21,13 @@ The `Clock.Current` property actually returns an instance of the `IClock` interf
 The beauty of the `Clock` class is that is provides two methods to override the current clock by providing you own `IClock`-instance: `Clock.Override(IClock)` and `Clock.OverrideAsyncLocal(IClock)`. Both methods returns an instance of the `IDisposable` class representing a scope in which the specified clock will be active:
 
 ```csharp
-    using (var scope = Clock.Override(clockToUse))
+    using (Clock.Override(clockToUse))
     {
         // Current date and time has now changed on any thread.
         var currentDateAndTime = Clock.Current.LocalDateAndTime();
     }
 
-    using (var scope = Clock.OverrideAsyncLocal(clockToUse))
+    using (Clock.OverrideAsyncLocal(clockToUse))
     {
         // Current date and time has now changed on threads that share the current LogicalCallContext.
         var currentDateAndTime = Clock.Current.LocalDateAndTime();
@@ -54,7 +54,7 @@ The second clock that you can use is the `StopwatchClock`. This clock is particu
 
     clockToUse.Start();
 
-    using (var scope = Clock.OverrideAsyncLocal(clockToUse))
+    using (Clock.OverrideAsyncLocal(clockToUse))
     {
         // Local time is now around the year 2000, depending on the current time zone.
         var currentDateAndTime = Clock.Current.LocalDateAndTime();
@@ -70,7 +70,7 @@ In some applications, the current date and time are used to generate **timestamp
 If you really require a high time resolution, you can use the `HighResolutionClock` class. The main property of this class is that **each instance guarantees a fresh (higher) value each time a call to one of its time-reading methods is made** - with one single tick (a 100 nanosecond step) as a minimal difference - even if called from different threads simultaniously. As such, by overriding the default clock with an instance of the `HighResolutionClock`, each and every timestamp will be different and in strictly ascending order:
 
 ```csharp
-    using (var scope = Clock.Override(HighResolutionClock.Default))
+    using (Clock.Override(HighResolutionClock.Default))
     {
         // This is guaranteed: timestamp_y > timestamp_x
         var timestamp_x = Clock.Current.UtcDateAndTime();
@@ -89,13 +89,14 @@ In fact, the default instance of the `HighResolutionClock` class bases its value
    stopwatchClock.Start();
    highResolutionClock.Start();
 
-   using (var scope = Clock.OverrideAsyncLocal(highResolutionClock))
+   using (Clock.OverrideAsyncLocal(highResolutionClock))
    {
        // This is guaranteed: timestamp_y > timestamp_x
        // Timestamps now in range of December '95.
        var timestamp_x = Clock.Current.UtcDateAndTime();
        var timestamp_y = Clock.Current.UtcDateAndTime();
    }
+
    highResolutionClock.Stop();
    stopwatchClock.Stop();
 ```
