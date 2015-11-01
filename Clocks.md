@@ -70,7 +70,8 @@ In some applications, the current date and time are used to generate **timestamp
 If you really require a high time resolution, you can use the `HighResolutionClock` class. The main property of this class is that **each instance guarantees a fresh (higher) value each time a call to one of its time-reading methods is made** - with one single tick (a 100 nanosecond step) as a minimal difference - even if called from different threads simultaniously. As such, by overriding the default clock with an instance of the `HighResolutionClock`, each and every timestamp will be different and in strictly ascending order:
 
 ```csharp
-    using (Clock.Override(HighResolutionClock.Default))
+    using (var clock = HighResolutionClock.StartNew())
+    using (Clock.Override(clock))
     {
         // This is guaranteed: timestamp_y > timestamp_x
         var timestamp_x = Clock.Current.UtcDateAndTime();
@@ -78,7 +79,7 @@ If you really require a high time resolution, you can use the `HighResolutionClo
     }
 ```
 
-As shown in the code above, the `HighResolutionClock` class contains a static `HighResolutionClock.Default` property that returns a high-resolution alternative to the basic `Clock.Default` instance. This means that the default instance will return timestamps indirectly based on the values returned by `DateTimeOffset.Now` and `DateTimeOffset.UtcNow` properties. 
+As shown in the code above, you can create a new instance of the `HighResolutionClock` by calling one of its static `.StartNew()` methods. The default one returns a high-resolution alternative to the basic `Clock.Default` instance. This means that the default instance will return timestamps indirectly based on the values returned by `DateTimeOffset.Now` and `DateTimeOffset.UtcNow` properties. 
 
 In fact, the default instance of the `HighResolutionClock` class bases its values on the values returned by `Clock.Default` - it just adds a high resolution behavior on top of it to compensate for the low-resolution behavior of the default clock. This means you can also create an instance of the `HighResolutionClock` class based on a different `IClock`-instance, like a `StopwatchClock`, to combine absolute control over dates and times with the high resolution properties provided by the `HighResolutionClock` class:
 
@@ -99,7 +100,7 @@ In fact, the default instance of the `HighResolutionClock` class bases its value
    stopwatchClock.Stop();   
 ```
 
-Note the `HighResolutionClock` implements `IDisposable`, so make sure you dispose of it when you're done using it.
+Note that the `HighResolutionClock` class implements `IDisposable`, so make sure you dispose of it when you're done using it.
 
 Besides specifying your own `IClock` instance to base the values of a `HighResolutionClock` on, you may also specify a custom _synchronizationInterval_. Internally, the `HighResolutionClock` class uses a `Stopwatch` to increase its timing resolution. Each time you request a new timestamp from an instance, the `HighResolutionClock` class takes a sample from the _referenceClock_ you provided (or `Clock.Default`) and adds the interval of the `Stopwatch` to this value (and some other trickery to ensure strict increasing values are returned.) This approach does have the downside of running the risk that the times returned by the `HighResolutionClock` will slowly deviate from the actual values returned by the _referenceClock_. For this reason, the `HighResolutionClock` must synchronize its values with its _referenceClock_ from time to time to ensure this deviation is kept within certain boundaries. By default, the `HighResolutionClock` does this every 10 seconds (`HighResolutionClock.DefaultSynchronizationInterval`), which has proven to be a well balanced period to synchronize with the default clock. When you provide your own `IClock` as a referenceClock, however, you may want to specify your own _synchronizationInterval_ as well to optimize the behavior of the `HighResolutionClock` for the _referenceClock_ you provided:
 
