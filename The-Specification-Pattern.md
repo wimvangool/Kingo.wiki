@@ -52,7 +52,7 @@ The observant reader may have noticed that the `.Or()` method does not return an
     }
 ```
 
-Note that the methods `.WithName(Identifier)` and `WithErrorMessage(StringTemplate)` do not actually update the name or error message of the constraint, but return a copy of the constraint with the updated values. This is because every constraint should be **immutable**.
+Note that the methods `.WithName(Identifier)` and `.WithErrorMessage(StringTemplate)` do not actually update the name or error message of the constraint, but return a copy of the constraint with the updated values. This is because every constraint should be **immutable**.
 
 ### Using and combining constraints
 The framework comes with many built-in constraints, mostly for basic comparison, null-checks, etc. Before we explain how to implement your own constraint, however, we will use these built-in constraints to show you how constraints can be used, how to specify your own error messages and how constraints can be combined to create _composite_ constraints. Let's take the generic `IsEqualToConstraint<TValue>` to check whether or not a certain integer is equal to a specific value and obtain an error message if it isn't:
