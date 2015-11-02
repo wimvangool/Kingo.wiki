@@ -66,6 +66,7 @@ The framework comes with many built-in constraints, mostly for basic comparison,
     var constraint = new IsEqualToConstraint<int>(other);
     if (constraint.IsNotSatisfiedBy(value, out errorMessage))
     {
+        // 'Value (value) must be equal to (other).'
         Console.WriteLine(errorMessage.ToString());
     }
     else
@@ -75,3 +76,34 @@ The framework comes with many built-in constraints, mostly for basic comparison,
 ```
 
 The example shows that two numbers are entered and then compared. If they are not the same number, the error message returned by the constraint is printed. If you were to enter **8** and **10**, for example, the error message will be something like _'Value (8) must be equal to '10'.'_.
+
+If you want to supply your own error message, use the one of the `.WithErrorMessage()` overloads:
+
+```csharp    
+    var value = int.Parse(Console.ReadLine());
+    var other = int.Parse(Console.ReadLine());
+
+    IErrorMessage errorMessage;
+
+    var constraint = new IsEqualToConstraint<int>(other).WithErrorMessage("The first value ({member.Value}) was different from the second value ({constraint.Other}).");
+    if (constraint.IsNotSatisfiedBy(value, out errorMessage))
+    {
+        // 'The first value (value) was different from the second value (other).'
+        Console.WriteLine(errorMessage.ToString());
+    }
+    else
+    {
+        Console.WriteLine("You entered the same number twice!");
+    }
+```
+
+The error message you supply for a constraint must be valid [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates). When a constraint fails, it formats this template by supplying argument-values for the **member** and the **constraint** identifiers in the string. The **member** identifier can be used to display information about the member or value that was checked by the constraint, whereas the **constraint** identifier is replaced by the constraint that failed. Since the `StringTemplate` class supports access of fields and properties of the arguments provided, you can display things like name, value and type about a **member** or any parameters of the **constraint**, such as the _other_ value provided for the `IsEqualToConstraint<int>`. By default, you can access the following properties/information of a **member** inside the error message:
+
+* `member.FullName` (`string`) - The fully qualified name of a member.
+* `member.Name` (`string`) - The simple name of a member.
+* `member.Value` (`object`) - The value of a member.
+* `member.Type` (`Type`) - The type of a member.
+
+The properties you can use on the **constraint** identifier of course depend on the type on constraint that failed. It is common, however, that all values you can supply to the constructor of a constraint will be exposed through a public property on that constraint by the same name of the associated constructor parameter - in upper camel case; so _other_ becomes _Other_, _value_ becomes _Value_, etc.
+ 
+
