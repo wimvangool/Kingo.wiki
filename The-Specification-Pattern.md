@@ -116,6 +116,7 @@ One of the primary design principles of the Specification Pattern is that you ca
 
     var isLargerThanOrEqualToTwo = new IsGreaterThanOrEqualToConstraint<int>(2);
     var isSmallerThanOrEqualToEight = new IsSmallerThanOrEqualToConstraint<int>(8);
+
     var constraint = isLargerThanOrEqualToTwo.And(isSmallerThanOrEqualToEight);
     if (constraint.IsNotSatisfiedBy(value, out errorMessage))
     {
@@ -134,6 +135,7 @@ You can also combine constraints using one of the logical `Or()` overloads:
 
     var isEqualToTwo = new IsEqualToConstraint<int>(2);
     var isEqualToEight = new IsEqualToConstraint<int>(8);
+
     var constraint = isEqualToTwo.Or(isEqualToEight);
     if (constraint.IsNotSatisfiedBy(value, out errorMessage))
     {
@@ -141,4 +143,53 @@ You can also combine constraints using one of the logical `Or()` overloads:
     }    
 ```
 
-As you can guess, the resulting composite constraint will fail if the supplied value is neither **2** or **8**. However, because a logical OR-constraint will, by definition, fail only if _all_ of the underlying constraints fail, it's not obvious what the resulting error message will be in this case. In scenarios like the one above, where you don't supply your own error message, an OR-constraint will fall back to a default error message
+As you can guess, the resulting composite constraint will fail if the supplied value is neither **2** or **8**. However, because a logical OR-constraint will, by definition, fail only if _all_ of its child-constraints fail, it's not obvious what the resulting error message will be in this case. In scenarios like the one above, where you don't supply your own error message, an OR-constraint will fall back to a default error message, which will be something along the lines of _'Value (x) is not valid'_.
+
+To provide a better error message, you can simply change the error message of the OR-constraint, just as we demonstrated ealier:
+
+```csharp
+    var constraint = isEqualToTwo.Or(isEqualToEight).WithErrorMessage("{member.FullName} ({member.Value}) must be equal to either 2 or 8.");
+```
+
+This improves the error message, but hardcoding the values of the child-constraints into the error message is not very convenient. You could, of course, use basic string-formatting to create the error message dynamically, but an even better way is to **rename** the child-constraints and refer to these constraints by this name in the template string:
+
+ ```csharp
+    var value = int.Parse(Console.ReadLine());
+    IErrorMessage errorMessage;
+
+    var isEqualToTwo = new IsEqualToConstraint<int>(2).WithName("left");
+    var isEqualToEight = new IsEqualToConstraint<int>(8).WithName("right");
+
+    var constraint = isEqualToTwo.Or(isEqualToEight).WithErrorMessage("{member.FullName} ({member.Value}) must be equal to either {left.Other} or {right.Other}.");
+    if (constraint.IsNotSatisfiedBy(value, out errorMessage))
+    {
+        // Value (value) must be equal to either 2 or 8.
+        Console.WriteLine(errorMessage.ToString());
+    }    
+```
+
+The `.WithName()` overloads take a `string` or `Identifier` as the new name of the constraint and, just like the `.WithErrorMessage()` overloads, return a copy of the constraint, assigning the new name to this copy. (Note that the default name of a constraint is **constraint**.) When an OR-constraint fails, it will utilize _all descendant non-composite constraints_ as argument-values for its associated error message, matching each argument-name with the name of the descendant. This enables us to refer to the **left** and **right** child constraints within the string template and display their values in the resulting error message. Hence, we can use this mechanism to refer to constraints even further down the hierarchy if we want to:
+
+ ```csharp
+    var value = int.Parse(Console.ReadLine());
+    IErrorMessage errorMessage;
+
+    var isEqualToTwo = new IsEqualToConstraint<int>(6).WithName("a");
+    var isLargerThanOrEqualToTen = new IsGreaterThanOrEqualToConstraint<int>(10).WithName("b");
+    var isSmallerThanOrEqualToTwenty = new IsSmallerThanOrEqualToConstraint<int>(20).WithName("c");
+
+    var andConstraint = isLargerThanOrEqualToTen.And(isSmallerThanOrEqualToTwenty);
+    var orConstraint = isEqualToTwo.Or(andConstraint).WithErrorMessage("{member.FullName} ({member.Value}) must be equal to {a.Other} or be in the range of [{b.Other}, {c.Other}].");
+
+    if (orConstraint.IsNotSatisfiedBy(value, out errorMessage))
+    {
+        // Value (value) must be equal to 2 or be in the range of [10, 20].
+        Console.WriteLine(errorMessage.ToString());
+    }    
+```
+
+In the example above, all leaf-constraints are assigned a unique name (**a**, **b** and **c**). **b** and **c** are composed into an AND-constraint. Then **a** is composed with this AND-constraint into an OR-constraint. Suppose we supply **6** as a value to this constraint, then **a** will fail first. The OR-constraint will then ask the AND-constraint to verify this value. The AND-constraint will first check constraint **b**, which fails, and thus the AND-constraint also fails. Since both children of the OR-constraint have now failed, it takes the custom error message, scans through the constraint-hierarchy, formats the error message along the way and then finally returns it through the out-parameter.
+
+TODO: Image...
+
+### Inverting constraints
