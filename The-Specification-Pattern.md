@@ -193,3 +193,17 @@ In the example above, all leaf-constraints are assigned a unique name (**a**, **
 TODO: Image...
 
 ### Inverting constraints
+The third and final logical operation you can apply to a constraint is _negation_ by calling one of the `.Invert()` overloads. As you would expect, these methods return a constraint that represents the logical opposite of the one that was inverted. Some overloads of the `Invert()` method accept an error message and/or a name that will be assigned to the inverted constraint:
+
+```csharp
+    var value = int.Parse(Console.ReadLine());
+    IErrorMessage errorMessage;
+
+    var constraint = new IsEqualToConstraint<int>(10).Invert("{member.FullName} ({member.Value}) is not supposed to be equal to {constraint.Other}.");
+    if (constraint.IsNotSatisfiedBy(value, out errorMessage))
+    {
+        Console.WriteLine(errorMessage.ToString());
+    }
+```
+
+Note that you cannot change the error message or name of an inverted constraint once it has been created, because all `.Invert()` overloads
