@@ -55,7 +55,7 @@ The observant reader may have noticed that the `.Or()` method does not return an
 Note that the methods `.WithName(Identifier)` and `.WithErrorMessage(StringTemplate)` do not actually update the name or error message of the constraint, but return a copy of the constraint with the updated values. This is because every constraint should be **immutable**.
 
 ### Invoking constraints
-The framework comes with many built-in constraints, mostly for basic comparison, null-checks, etc. Before we explain how to implement your own constraint, however, we will use these built-in constraints to show you how constraints can be used, how to specify your own error messages and how constraints can be combined to create _composite_ constraints. Let's take the generic `IsEqualToConstraint<TValue>` to check whether or not a certain integer is equal to a specific value and obtain an error message if it isn't:
+The framework comes with many built-in constraints, mostly for basic comparison, null-checks, etc. Before we explain how to implement your own constraint, we will use these built-in constraints to show you how constraints can be used, how to specify your own error messages and how constraints can be combined to create _composite_ constraints. Let's take the generic `IsEqualToConstraint<TValue>` to check whether or not a certain integer is equal to a specific value and obtain an error message if it isn't:
 
 ```csharp    
     var value = int.Parse(Console.ReadLine());
@@ -98,7 +98,7 @@ If you want to supply your own error message, use the one of the `.WithErrorMess
     }
 ```
 
-The error message you supply for a constraint must be valid [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates). When a constraint fails, it formats this template by supplying argument-values for the **member** and the **constraint** identifiers in the string. The **member** identifier can be used to display information about the member or value that was checked by the constraint, whereas the **constraint** identifier is replaced by the constraint that failed. Since the `StringTemplate` class supports access of fields and properties of the arguments provided, you can display things like name, value and type about a **member** or any parameters of the **constraint**, such as the _other_ value provided for the `IsEqualToConstraint<int>`. By default, you can access the following properties/information of a **member** inside the error message:
+The error message you supply for a constraint must be a valid [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates). When a constraint fails, it formats this template by supplying argument-values for the **member** and the **constraint** identifiers in the string. The **member** identifier can be used to display information about the member or value that was checked by the constraint, whereas the **constraint** identifier is replaced by the constraint that failed. Since the `StringTemplate` class supports access of fields and properties of the arguments provided, you can display things like name, value and type about a **member** or any parameters of the **constraint**, such as the _other_ value provided for the `IsEqualToConstraint<int>`. By default, you can access the following properties/information of a **member** inside the error message:
 
 * `member.FullName` (`string`) - The fully qualified name of a member.
 * `member.Name` (`string`) - The simple name of a member.
@@ -123,4 +123,22 @@ One of the primary design principles of the Specification Pattern is that you ca
     }    
 ```
 
-When either of the two child-constraints fail, the error message of the constraint that failed is forwarded to and returned by the composite constraint, enabling you to display a detailed error message 
+When either of the two child-constraints fail, the error message of the constraint that failed is forwarded to and returned by the composite constraint, enabling you to display a detailed message about which of the underlying constraints actually failed.
+
+### Combining constraints using OR
+You can also combine constraints using one of the logical `Or()` overloads:
+
+```csharp
+    var value = int.Parse(Console.ReadLine());
+    IErrorMessage errorMessage;
+
+    var isEqualToTwo = new IsEqualToConstraint<int>(2);
+    var isEqualToEight = new IsEqualToConstraint<int>(8);
+    var constraint = isEqualToTwo.Or(isEqualToEight);
+    if (constraint.IsNotSatisfiedBy(value, out errorMessage))
+    {
+        Console.WriteLine(errorMessage.ToString());
+    }    
+```
+
+As you can guess, the resulting composite constraint will fail if the supplied value is neither **2** or **8**.
