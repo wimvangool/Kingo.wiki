@@ -6,7 +6,7 @@ A few years ago, [Eric Evans](https://domainlanguage.com/) and [Martin Fowler](h
 In the typical variant - the one Eric and Martin talk about - specifications are mere containers of the specification-logic. The `Kingo.BuildingBlocks` framework adds to this the notion of a **Name** and an **ErrorMessage** for each constraint. Before we explain why this has certain advantages, let's take a look at the (stripped down version of the) `IConstraint<TValue>` interface:
 
 ```csharp
-    public interface IConstraint<TValue>
+    public interface IConstraint<TValue> : IConstraint
     {
         #region [====== And, Or & Invert ======]
 
@@ -44,7 +44,7 @@ As you can see in the definition above, the `IConstraint<TValue>` interface larg
 The observant reader may have noticed that the `.Or()` method does not return an instance of `IConstraint<TValue>` but of `IConstraintWithErrorMessage<TValue>`. This interface extends the `IConstraint<TValue>` interface by adding several methods to update the `Name` and/or `ErrorMessage` of a constraint:
 
 ```csharp
-    public interface IConstraintWithErrorMessage<TValue> : IConstraint<TValue>
+    public interface IConstraintWithErrorMessage<TValue> : IConstraintWithErrorMessage, IConstraint<TValue>
     {
         IConstraintWithErrorMessage<TValue> WithName(Identifier name);
 
@@ -206,4 +206,7 @@ The third and final logical operation you can apply to a constraint is _negation
     }
 ```
 
-Note that you cannot change the error message or name of an inverted constraint once it has been created, because all `.Invert()` overloads
+Note that you cannot change the error message or name of an inverted constraint once it has been created, because all `.Invert()` overloads return an instance of `IConstraint<TValue>` - not of `IConstraintWithErrorMessage`. If you don't specify a custom name or error message to the `.Invert()` method, the returned constraint will use its default name or error message.
+
+### Built-in constraints
+As mentioned earlier, the `Kingo.BuildingBlocks` framework comes with a dozen or so built-in constraints, most of them performing basic value comparison or similar types of verification. The actual set of built
