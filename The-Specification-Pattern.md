@@ -54,7 +54,7 @@ The observant reader may have noticed that the `.Or()` method does not return an
 
 Note that the methods `.WithName(Identifier)` and `.WithErrorMessage(StringTemplate)` do not actually update the name or error message of the constraint, but return a copy of the constraint with the updated values. This is because every constraint should be **immutable**.
 
-### Using and combining constraints
+### Invoking constraints
 The framework comes with many built-in constraints, mostly for basic comparison, null-checks, etc. Before we explain how to implement your own constraint, however, we will use these built-in constraints to show you how constraints can be used, how to specify your own error messages and how constraints can be combined to create _composite_ constraints. Let's take the generic `IsEqualToConstraint<TValue>` to check whether or not a certain integer is equal to a specific value and obtain an error message if it isn't:
 
 ```csharp    
@@ -77,6 +77,7 @@ The framework comes with many built-in constraints, mostly for basic comparison,
 
 The example shows that two numbers are entered and then compared. If they are not the same number, the error message returned by the constraint is printed. If you were to enter **8** and **10**, for example, the error message will be something like _'Value (8) must be equal to '10'.'_.
 
+### Supplying custom error messages
 If you want to supply your own error message, use the one of the `.WithErrorMessage()` overloads:
 
 ```csharp    
@@ -104,6 +105,22 @@ The error message you supply for a constraint must be valid [StringTemplate](htt
 * `member.Value` (`object`) - The value of a member.
 * `member.Type` (`Type`) - The type of a member.
 
-The properties you can use on the **constraint** identifier of course depend on the type on constraint that failed. It is common, however, that all values you can supply to the constructor of a constraint will be exposed through a public property on that constraint by the same name of the associated constructor parameter - in upper camel case; so _other_ becomes _Other_, _value_ becomes _Value_, etc.
+The properties you can use on the **constraint** identifier of course depend on the type on constraint that failed. It is common, however, that all values you can supply to the constructor of a constraint will be exposed through a public property on that constraint by the same name of the associated constructor parameter in upper camel case; so _other_ becomes _Other_, _value_ becomes _Value_, etc.
  
+### Combining constraints using AND
+One of the primary design principles of the Specification Pattern is that you can combine several simple constraints into one _composite_ constraint using the `And()` and `.Or()` overloads on a constraint. Suppose, for example, that we want a value to be anywhere between **2** en **8** (inclusive), than we can do this as follows:
 
+```csharp
+    var value = int.Parse(Console.ReadLine());
+    IErrorMessage errorMessage;
+
+    var isLargerThanOrEqualToTwo = new IsGreaterThanOrEqualToConstraint<int>(2);
+    var isSmallerThanOrEqualToEight = new IsSmallerThanOrEqualToConstraint<int>(8);
+    var constraint = isLargerThanOrEqualToTwo.And(isSmallerThanOrEqualToEight);
+    if (constraint.IsNotSatisfiedBy(value, out errorMessage))
+    {
+        Console.WriteLine(errorMessage.ToString());
+    }    
+```
+
+When either of the two child-constraints fail, the error message of the constraint that failed is forwarded to and returned by the composite constraint, enabling you to display a detailed error message 
