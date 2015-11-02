@@ -141,4 +141,4 @@ You can also combine constraints using one of the logical `Or()` overloads:
     }    
 ```
 
-As you can guess, the resulting composite constraint will fail if the supplied value is neither **2** or **8**.
+As you can guess, the resulting composite constraint will fail if the supplied value is neither **2** or **8**. However, because a logical OR-constraint will, by definition, fail only if _all_ of the underlying constraints fail, it's not obvious what the resulting error message will be in this case. In scenarios like the one above, where you don't supply your own error message, an OR-constraint will fall back to a default error message
