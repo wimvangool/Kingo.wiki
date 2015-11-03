@@ -1,8 +1,8 @@
 ### Overview
-* [The Clock class](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Clocks/_edit#the-clock-class)
-* [Overriding the current date and time](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Clocks/_edit#overriding-the-current-date-and-time)
-* [Built-in Clock implementations](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Clocks/_edit#built-in-clock-implementations)
-* [Implement a custom clock](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Clocks/_edit#implement-a-custom-clock)
+* [The Clock class](#the-clock-class)
+* [Overriding the current date and time](#overriding-the-current-date-and-time)
+* [Built-in Clock implementations](#built-in-clock-implementations)
+* [Implement a custom clock](#implement-a-custom-clock)
 
 Every .NET application uses the current date and/or time in one way or another. The .NET Framework provides the  [DateTime](https://msdn.microsoft.com/en-us/library/system.datetime(v=vs.110).aspx) and younger [DateTimeOffset](https://msdn.microsoft.com/en-us/library/system.datetimeoffset(v=vs.110).aspx) structures for this. Their static `.Now` and `.UtcNow` properties allow us to obtain the date and time of the current machine, which can then be used as a timestamp, for example, or to perform some other time-based calculation as part of your business logic.
 
