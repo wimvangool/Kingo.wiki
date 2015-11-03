@@ -236,7 +236,7 @@ Note that it is a good habit to make you constraints **sealed**. Assuming you wa
         } 
 ```
 
-Make sure you expose the color that is passed to the constructor through public property so it can be used inside an error message, as demonstrated earlier, by specifying something like _{constraint.Color}_ in the string template.
+Make sure you expose the color that is passed to the constructor through a public property so that it can be used inside an error message, as demonstrated earlier, by specifying something like _{constraint.Color}_ in the string template.
 
 You can now implement the constraint logic by overriding the `IsSatisfiedBy(Color value)` method:
 
