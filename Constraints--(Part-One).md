@@ -208,5 +208,81 @@ The third and final logical operation you can apply to a constraint is _negation
 
 Note that you cannot change the error message or name of an inverted constraint once it has been created, because all `.Invert()` overloads return an instance of `IConstraint<TValue>` - not of `IConstraintWithErrorMessage`. If you don't specify a custom name or error message to the `.Invert()` method, the returned constraint will use its default name or error message.
 
-### Built-in constraints
-As mentioned earlier, the `Kingo.BuildingBlocks` framework comes with a dozen or so built-in constraints, most of them performing basic value comparison or similar types of verification. The actual set of built
+### Implementing a custom Constraint
+If you want to implement your own constraint it would, technically speaking, be sufficient to create a class that implements the `IConstraint<TValue>` interface. However, it is almost always better to just inherit from the abstract `Constraint<TValue>` class and fill in the blanks. Suppose, for example, you want to implement a constraint that checks whether or not a `Color` is equal to a predefined `Color` and you want to call this constraint the `IsColorConstraint`, then start by creating the `IsColorConstraint` class and let this class inherit from the generic `Constraint<TValue>` class as follows:
+
+```csharp
+
+    public sealed class IsColorConstraint : Constraint<Color>
+    {
+        
+    }
+
+```
+
+Note that it is a good habit to make you constraints **sealed**. Assuming you want to be able to specify the specific color to check for from the outside, add the following code to the class:
+
+```csharp
+        private readonly Color _color;
+
+        public IsColorConstraint(Color color)
+        {
+            _color = color;
+        }
+
+        public Color Color
+        {
+            get { return _color; }
+        } 
+```
+
+Make sure you expose the color that is passed to the constructor through public property so it can be used inside an error message, as demonstrated earlier, by specifying something like _{constraint.Color}_ in the string template.
+
+You can now implement the constraint logic by overriding the `IsSatisfiedBy(Color value)` method:
+
+```csharp
+        public override bool IsSatisfiedBy(Color value)
+        {
+            return _color == value;
+        }
+```
+
+If you were to implement a constraint where the value is a reference type, and a check on **null** makes no sense, feel free to throw an `ArgumentNullException` from the `IsSatisfiedBy(TValue)` method.
+
+To complete the first version of your constraint, you must also override the `.WithName(Identifier)` and `.WithErrorMessage(StringTemplate)` methods. These methods should return a copy of your constraint, where the copy contains the new name or error message. You do this by adding two private _copy constructors_ to your class like so:
+
+```csharp
+
+        // Copy constructor for new error message.
+        private IsColorConstraint(IsColorConstraint constraint, StringTemplate errorMessage)
+            : base(constraint, errorMessage)
+        {
+            _color = constraint._color;
+        }
+
+        // Copy constructor for new name.
+        private IsColorConstraint(IsColorConstraint constraint, Identifier name)
+            : base(constraint, name)
+        {
+            _color = constraint._color;
+        }
+
+```
+
+When implementing these constructors, make sure you call the base constructors and copy all parameters of your constraint. You can then implement the `.WithName(Identifier)` and `.WithErrorMessage(StringTemplate)` methods as follows:
+
+```csharp
+        
+        public override IConstraintWithErrorMessage<Color> WithName(Identifier name)
+        {
+            return new IsColorConstraint(this, name);
+        }
+
+        public override IConstraintWithErrorMessage<Color> WithErrorMessage(StringTemplate errorMessage)
+        {
+            return new IsColorConstraint(this, errorMessage);
+        }
+
+```
+
+Your constraint class should now compile. 
