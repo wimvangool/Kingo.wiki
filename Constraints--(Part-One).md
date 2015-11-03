@@ -285,7 +285,7 @@ When implementing these constructors, make sure you call the base constructors a
 
 ```
 
-Your constraint class should now compile. However, if someone would write the following code, and then enter 'Red', for example, he or she would see the default error message, 'Value (Red) is not valid.' , appear in his console:
+Your constraint class should now compile. However, if someone would write and run the following code, and then enter 'Red' as a color, he or she would be confronted with default error message (_'Value (Red) is not valid.'_):
 
 ```csharp
     var value = Color.FromName(Console.ReadLine());
@@ -311,7 +311,7 @@ If you implement a custom constraint, you may want to change the default error m
 
 It is, of course, common to put custom error messages in resource files - the code above is just to illustrate the concept. Also note that a similar property exists to override the default name of a constraint.
 
-The last thing you may want to consider is overriding the `.Invert(StringTemplate, Identifier)` method to control what instance is returned when client code inverts your constraint. By default, the framework wraps your constraint in another constraint instance that will just invert the logic of your constraint. The inverse constraint will be assigned the error message and name provided to the `.Invert(StringTemplate, Identifier)` method. If these values are **null**, then inverted constraint will use the default name and error message. Again, if you want, you can control these default values by supplying your own default values:
+The last thing you may want to consider is overriding the `.Invert(StringTemplate, Identifier)` method to control what instance is returned when client code inverts your constraint. By default, the framework wraps your constraint in another constraint instance that will just invert the logic of your constraint. The inverse constraint will use the error message and name provided to the `.Invert(StringTemplate, Identifier)` method (or the default values if not specified). Again, if you want, you can control these default values by supplying your own default values:
 
 ```csharp
 
