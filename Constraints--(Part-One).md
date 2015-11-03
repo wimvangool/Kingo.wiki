@@ -285,4 +285,44 @@ When implementing these constructors, make sure you call the base constructors a
 
 ```
 
-Your constraint class should now compile. 
+Your constraint class should now compile. However, if someone would write the following code, and then enter 'Red', for example, he or she would see the default error message, 'Value (Red) is not valid.' , appear in his console:
+
+```csharp
+    var value = Color.FromName(Console.ReadLine());
+    IErrorMessage errorMessage;
+
+    var constraint = new IsColorConstraint(Color.Yellow);
+    if (constraint.IsNotSatisfiedBy(value, out errorMessage))
+    {
+        Console.WriteLine(errorMessage.ToString());
+    }
+```
+
+If you implement a custom constraint, you may want to change the default error message that is shown when your constraint fails. You can do this by overriding the `ErrorMessageIfNotSpecified` property:
+
+```csharp
+
+    protected override StringTemplate ErrorMessageIfNotSpecified
+    {
+        get { return StringTemplate.Parse("{member.FullName} ({member.Value}) does not match the expected color '{constraint.Color}'."); }
+    }
+
+```
+
+It is, of course, common to put custom error messages in resource files - the code above is just to illustrate the concept. Also note that a similar property exists to override the default name of a constraint.
+
+The last thing you may want to consider is overriding the `.Invert(StringTemplate, Identifier)` method to control what instance is returned when client code inverts your constraint. By default, the framework wraps your constraint in another constraint instance that will just invert the logic of your constraint. The inverse constraint will be assigned the error message and name provided to the `.Invert(StringTemplate, Identifier)` method. If these values are **null**, then inverted constraint will use the default name and error message. Again, if you want, you can control these default values by supplying your own default values:
+
+```csharp
+
+        public override IConstraintWithErrorMessage<Color> Invert(StringTemplate errorMessage, Identifier name = null)
+        {
+            return new ConstraintInverter<Color>(this, "{member.FullName} ({member.Value}) should not match the color '{constraint.Color}'.")
+                .WithErrorMessage(errorMessage)
+                .WithName(name);
+        }
+
+```
+
+
+If you don't expect that your constraint will be inverted (or you just don't care enough to bother), then the default implementation of the `.Invert(StringTemplate, Identifier)` will suffice. 
