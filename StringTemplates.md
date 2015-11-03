@@ -1,9 +1,9 @@
 ### Overview
-* [Basic Usage](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates/_edit#basic-usage)
-* [Using the same placeholder multiple times](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates/_edit#using-the-same-placeholder-multiple-times)
-* [Accessing fields and properties within the template](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates/_edit#accessing-fields-and-properties-within-the-template)
-* [Applying argument-specific formatting]( https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates/_edit#applying-argument-specific-formatting)
-* [Concatenation](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates/_edit#concatenation)
+* [Basic Usage](#basic-usage)
+* [Using the same placeholder multiple times](#using-the-same-placeholder-multiple-times)
+* [Accessing fields and properties within the template](#accessing-fields-and-properties-within-the-template)
+* [Applying argument-specific formatting](#applying-argument-specific-formatting)
+* [Concatenation](#concatenation)
 
 The `StringTemplate` class extends the .NET Framework's standard support for formatting strings by allowing named arguments to be included in the format string. In addition, placeholders can be used to access public fields or properties of the argument instance. The name of each argument used in the format string must be a valid C# identifier, or the `StringTemplate` class will not accept the format string.
 
