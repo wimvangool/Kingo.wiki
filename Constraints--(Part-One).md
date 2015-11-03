@@ -220,7 +220,7 @@ If you want to implement your own constraint it would, technically speaking, be 
 
 ```
 
-Note that it is a good habit to make you constraints **sealed**. Assuming you want to be able to specify the specific color to check for from the outside, add the following code to the class:
+Note that it is a good habit to make you constraints **sealed**. Assuming you want to be able to inject the color to check for into the constraint, add the following code to the class:
 
 ```csharp
         private readonly Color _color;
