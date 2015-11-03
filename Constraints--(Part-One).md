@@ -1,5 +1,6 @@
 ### Overview
 
+
 A few years ago, [Eric Evans](https://domainlanguage.com/) and [Martin Fowler](http://www.martinfowler.com/) talked about the [Specification Pattern](https://en.wikipedia.org/wiki/Specification_pattern). This **Design Pattern** uses `Specification<T>` classes to encapsulate bits and pieces of business logic for a certain type of `T`, essentially checking whether or not a certain instance of `T` satisfies the specification at hand. In the `Kingo.BuildingBlocks` framework, the Specification Pattern is implemented through _constraints_ and extends the pattern in several ways. 
 
 ### The `IConstraint<TValue>` interface
@@ -208,6 +209,9 @@ The third and final logical operation you can apply to a constraint is _negation
 
 Note that you cannot change the error message or name of an inverted constraint once it has been created, because all `.Invert()` overloads return an instance of `IConstraint<TValue>` - not of `IConstraintWithErrorMessage`. If you don't specify a custom name or error message to the `.Invert()` method, the returned constraint will use its default name or error message.
 
+### Built-in Constraints
+_TODO..._
+
 ### Implementing a custom Constraint
 If you want to implement your own constraint it would, technically speaking, be sufficient to create a class that implements the `IConstraint<TValue>` interface. However, it is almost always better to just inherit from the abstract `Constraint<TValue>` class and fill in the blanks. Suppose, for example, you want to implement a constraint that checks whether or not a `Color` is equal to a predefined `Color` and you want to call this constraint the `IsColorConstraint`, then start by creating the `IsColorConstraint` class and let this class inherit from the generic `Constraint<TValue>` class as follows:
 
@@ -302,10 +306,10 @@ If you implement a custom constraint, you may want to change the default error m
 
 ```csharp
 
-    protected override StringTemplate ErrorMessageIfNotSpecified
-    {
-        get { return StringTemplate.Parse("{member.FullName} ({member.Value}) does not match the expected color '{constraint.Color}'."); }
-    }
+        protected override StringTemplate ErrorMessageIfNotSpecified
+        {
+            get { return StringTemplate.Parse("{member.FullName} ({member.Value}) does not match the expected color '{constraint.Color}'."); }
+        }
 
 ```
 
@@ -324,5 +328,90 @@ The last thing you may want to consider is overriding the `.Invert(StringTemplat
 
 ```
 
+The entire class, after tidying it up a bit, would then look something like this:
 
-If you don't expect that your constraint will be inverted (or you just don't care enough to bother), then the default implementation of the `.Invert(StringTemplate, Identifier)` will suffice. 
+```csharp
+
+    public sealed class IsColorConstraint : Constraint<Color>
+    {
+        private readonly Color _color;
+
+        public IsColorConstraint(Color color)
+        {
+            _color = color;
+        }
+        
+        private IsColorConstraint(IsColorConstraint constraint, StringTemplate errorMessage)
+            : base(constraint, errorMessage)
+        {
+            _color = constraint._color;
+        }
+        
+        private IsColorConstraint(IsColorConstraint constraint, Identifier name)
+            : base(constraint, name)
+        {
+            _color = constraint._color;
+        }
+
+        public Color Color
+        {
+            get { return _color; }
+        }
+
+        #region [====== Name & ErrorMessage ======]
+
+        protected override StringTemplate ErrorMessageIfNotSpecified
+        {
+            get { return StringTemplate.Parse(ErrorMessages.IsColorConstraint); }
+        }
+
+        public override IConstraintWithErrorMessage<Color> WithName(Identifier name)
+        {
+            return new IsColorConstraint(this, name);
+        }
+
+        public override IConstraintWithErrorMessage<Color> WithErrorMessage(StringTemplate errorMessage)
+        {
+            return new IsColorConstraint(this, errorMessage);
+        }
+
+        #endregion
+
+        #region [====== Invert ======]
+
+        public override IConstraintWithErrorMessage<Color> Invert(StringTemplate errorMessage, Identifier name = null)
+        {
+            return new ConstraintInverter<Color>(this, ErrorMessages.IsNotColorConstraint)
+                .WithErrorMessage(errorMessage)
+                .WithName(name);
+        }
+
+        #endregion
+
+        #region [====== IsSatisfiedBy & IsNotSatisfiedBy ========]
+
+        public override bool IsSatisfiedBy(Color value)
+        {
+            return _color == value;
+        }
+
+        #endregion 
+    }
+
+```
+
+### Implementing inverse constraints
+Another option you have is to implement custom constraints in _pairs_: one regular and one inverse constraint. In such scenario, both constraints will return an instance of each other when the `.Invert(StringTemplate, Identifier)` method is called. For some cases, this may feel like over-engineering it a bit, but it makes perfect sense when both constraints have a reason to exist in their own right. Recall from the previous paragraph that most built-in constraints come in pairs: `IsNullConstraint<T>` & `IsNotNullConstraint<T>`, `IsEqualToConstraint<T>` & `IsNotEqualToConstraint<T>` , etc. This means that if we create an instance of the `IsNullConstraint<T>` class and invert it, we will actually receive an instance of the `IsNotNullConstraint<T>` and vice versa.
+
+Now if we were to take our `IsColorConstraint` class from the previous paragraph and also implement its inverse (`IsNotColorConstraint`), we could implement the `.Invert(StringTemplate, Identifier)` like this:
+
+```csharp
+
+        public override IConstraintWithErrorMessage<Color> Invert(StringTemplate errorMessage, Identifier name = null)
+        {
+            return new IsNotColorConstraint(Color).WithErrorMessage(errorMessage).WithName(name);
+        }
+
+```
+
+This concludes part one on the implementation of the Specification Pattern by constraints. Ready for more? Take a look at Part Two!
