@@ -1,5 +1,15 @@
 ### Overview
 
+* [The `IConstraint<TValue>` interface](#the-iconstrainttvalue-interface)
+* [The `IConstraintWithErrorMessage<TValue>` interface](#the-iconstraintwitherrormessagetvalue-interface)
+* [Invoking Constraints](#invoking-constraints)
+* [Supplying custom error messages](#supplying-custom-error-messages)
+* [Combining Constraints using AND](#combining-constraints-using-and)
+* [Combining Constraints using OR](#combining-constraints-using-or)
+* [Inverting Constraints](#inverting-constraints)
+* [Built-in Constraints](#built-in-constraints)
+* [Implementing a custom Constraint](#implementing-a-custom-constraint)
+* [Implementing inverse Constraints](#implementing-inverse-constraints)
 
 A few years ago, [Eric Evans](https://domainlanguage.com/) and [Martin Fowler](http://www.martinfowler.com/) talked about the [Specification Pattern](https://en.wikipedia.org/wiki/Specification_pattern). This **Design Pattern** uses `Specification<T>` classes to encapsulate bits and pieces of business logic for a certain type of `T`, essentially checking whether or not a certain instance of `T` satisfies the specification at hand. In the `Kingo.BuildingBlocks` framework, the Specification Pattern is implemented through _constraints_ and extends the pattern in several ways. 
 
