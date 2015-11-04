@@ -81,12 +81,64 @@ Most constraints that implement the `IConstraint<TValueIn, TValueOut>` interface
 
 ```
 
-Its utility is in the fact that the `IConstraintWithErrorMessage<TValueIn, TValueOut>` methods preserve the type information of the filter-constraint implementing it - that is, it returns instance of `IConstraintWithErrorMessage<TValueIn, TValueOut>` instead of `IConstraintWithErrorMessage<TValueIn>` .
+Its utility is in the fact that the `IConstraintWithErrorMessage<TValueIn, TValueOut>` methods preserve the type information of the filter-constraint implementing it - that is, it returns instance of `IConstraintWithErrorMessage<TValueIn, TValueOut>` instead of `IConstraintWithErrorMessage<TValueIn>`:
+
+```csharp
+    var constraint = new HasValueConstraint<int>().WithName("name").WithErrorMessage("error message");
+    if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
+    {
+        Console.WriteLine(errorMessage.ToString());
+    }
+    else
+    {
+        // Do something with valueOut...
+    }
+```
 
 ### The `IsInstanceOfConstraint<TValueIn, TValueOut>` class
-Besides the `HasValueConstraint<TValue>` class, the `Kingo.BuildingBlocks` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfConstraint<TValueIn, TValueOut>` class.
+Besides the `HasValueConstraint<TValue>` class, the `Kingo.BuildingBlocks` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfConstraint<TValueIn, TValueOut>` class. Needless to say, this constraint checks whether or not the input of type `TValueIn` can be converted (cast) to a value of type `TValueOut` and returns an error message if is can't. It's use is also straightforward:
+
+```csharp
+    object valueIn = GetSomeValue();
+    string valueOut;
+    IErrorMessage errorMessage;
+
+    var constraint = new IsInstanceOfConstraint<object, string>();
+    if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
+    {
+        Console.WriteLine(errorMessage.ToString());
+    }
+    else
+    {
+        // Do something with the resulting string value here...
+    }
+```
 
 ### The `AsConstraint<TValueIn, TValueOut>` class
+The `AsConstraint<TValueIn, TValueOut>` class is similar to the `IsInstanceOfConstraint<TValueIn, TValueOut>` class, but differs in that it never actually fails. It attempts to cast the input of type `TValueIn` to an instance of `TValueOut` by using the **as** operator - which is why `TValueOut` must be a reference type. This means that if the conversion fails - or the input is a **null** value, the resulting output will be **null**, but it never returns an error message. (In other words: The `IsSatisfiedBy()` methods always return **true**, whereas the `IsNotSatisfiedBy()` overloads always return **false**.) Because of this behavior, you should only use the `AsConstraint<TValueIn, TValueOut>` class in cases where you'll know the conversion will succeed - if you're not, use the `IsInstanceOfConstraint<TValueIn TValueOut>` class, because you'll receive an appropriate error message if the conversion fails.
 
+So why not always just use the `IsInstanceOfConstraint<TValueIn, TValueOut>` class? Well, that's because regular casting is slightly more expensive that using the **as** operator, so in scenarios where you are only casting a value to connect it to another constraint that requires an input value of a certain type, but you are certain the cast will succeed, use the `AsConstraint<TValueIn, TValueOut>`:
 
+```csharp
+
+    object valueIn = GetUserInput();
+    string valueOut;
+    IErrorMessage errorMessage;
+
+    var isNotNull = new IsNotNullConstraint().MapInputToOutput();
+    var asString = new AsConstraint<object, string>();
+    var containsValue = new StringContainsConstraint("Some value").MapInputToOutput();
+    var constraint = isNotNull().And(asString).And(containsValue);
+    if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
+    {
+        Console.WriteLine(errorMessage.ToString());
+    }
+    else
+    {
+        // Do something with the resulting string value here...
+    }
+
+```
+
+### Inverting filter-constraints
 
