@@ -159,5 +159,10 @@ Since the `IConstraint<TValueIn, TValueOut>` extends the `IConstraint<TValue>` i
     }
 ```
 
+### Built-in filter-constraints
+_TODO..._
+
+### Implementing a custom filter-constraint
+_TODO..._
 
 
