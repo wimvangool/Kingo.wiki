@@ -23,14 +23,14 @@ The `IConstraint<TValueIn, TValueOut>` extends the `IConstraint<TValue>` interfa
 
 ```csharp
 
-    public interface IConstraint<TValueIn, TValueOut> : IConstraint<TValueIn>
-    {
-        IConstraint<TValueIn, TResult> And<TResult>(IConstraint<TValueOut, TResult> constraint);
+public interface IConstraint<TValueIn, TValueOut> : IConstraint<TValueIn>
+{
+    IConstraint<TValueIn, TResult> And<TResult>(IConstraint<TValueOut, TResult> constraint);
 
-        bool IsSatisfiedBy(TValueIn valueIn, out TValueOut valueOut);
+    bool IsSatisfiedBy(TValueIn valueIn, out TValueOut valueOut);
 
-        bool IsNotSatisfiedBy(TValueIn valueIn, out IErrorMessage errorMessage, out TValueOut valueOut);
-    }
+    bool IsNotSatisfiedBy(TValueIn valueIn, out IErrorMessage errorMessage, out TValueOut valueOut);
+}
 
 ```
 
@@ -45,18 +45,18 @@ Suppose, for example, you have a value of type `int?` and you want to check that
 
 ```csharp
 
-    var input = Console.ReadLine();
-    int? valueIn = string.IsNullOrWhiteSpace(input) ? null : int.Parse(input);
-    int valueOut;
-    IErrorMessage errorMessage;
+var input = Console.ReadLine();
+int? valueIn = string.IsNullOrWhiteSpace(input) ? null : int.Parse(input);
+int valueOut;
+IErrorMessage errorMessage;
 
-    var hasValue = new HasValueConstraint<int>();
-    var isSmallerThanEight = new IsSmallerThanConstraint<int>(8);
-    var constraint = hasValue.And(isSmallerThanEight.MapInputToOutput());
-    if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
-    {
-        Console.WriteLine(errorMessage.ToString());
-    }
+var hasValue = new HasValueConstraint<int>();
+var isSmallerThanEight = new IsSmallerThanConstraint<int>(8);
+var constraint = hasValue.And(isSmallerThanEight.MapInputToOutput());
+if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
+{
+    Console.WriteLine(errorMessage.ToString());
+}
 
 ```
 
@@ -78,50 +78,54 @@ Most constraints that implement the `IConstraint<TValueIn, TValueOut>` interface
 
 ```csharp
 
-    public interface IConstraintWithErrorMessage<TValueIn, TValueOut> : IConstraint<TValueIn, TValueOut>, IConstraintWithErrorMessage<TValueIn>
-    {
-        new IConstraintWithErrorMessage<TValueIn, TValueOut> WithName(string name);
+public interface IConstraintWithErrorMessage<TValueIn, TValueOut> : IConstraint<TValueIn, TValueOut>, IConstraintWithErrorMessage<TValueIn>
+{
+    new IConstraintWithErrorMessage<TValueIn, TValueOut> WithName(string name);
 
-        new IConstraintWithErrorMessage<TValueIn, TValueOut> WithName(Identifier name);
+    new IConstraintWithErrorMessage<TValueIn, TValueOut> WithName(Identifier name);
 
-        new IConstraintWithErrorMessage<TValueIn, TValueOut> WithErrorMessage(string errorMessage);
+    new IConstraintWithErrorMessage<TValueIn, TValueOut> WithErrorMessage(string errorMessage);
 
-        new IConstraintWithErrorMessage<TValueIn, TValueOut> WithErrorMessage(StringTemplate errorMessage);
-    }
+    new IConstraintWithErrorMessage<TValueIn, TValueOut> WithErrorMessage(StringTemplate errorMessage);
+}
 
 ```
 
 Its utility is in the fact that the `IConstraintWithErrorMessage<TValueIn, TValueOut>` methods preserve the type information of the filter-constraint implementing it - that is, it returns instance of `IConstraintWithErrorMessage<TValueIn, TValueOut>` instead of `IConstraintWithErrorMessage<TValueIn>`:
 
 ```csharp
-    var constraint = new HasValueConstraint<int>().WithName("name").WithErrorMessage("error message");
-    if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
-    {
-        Console.WriteLine(errorMessage.ToString());
-    }
-    else
-    {
-        // Do something with valueOut...
-    }
+
+var constraint = new HasValueConstraint<int>().WithName("name").WithErrorMessage("error message");
+if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
+{
+    Console.WriteLine(errorMessage.ToString());
+}
+else
+{
+    // Do something with valueOut...
+}
+
 ```
 
 ### The `IsInstanceOfConstraint<TValueIn, TValueOut>` class
 Besides the `HasValueConstraint<TValue>` class, the `Kingo.BuildingBlocks` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfConstraint<TValueIn, TValueOut>` class. Needless to say, this constraint checks whether or not the input of type `TValueIn` can be converted (cast) to a value of type `TValueOut` and returns an error message if it can't. It's use is also straightforward:
 
 ```csharp
-    object valueIn = GetSomeValue();
-    string valueOut;
-    IErrorMessage errorMessage;
 
-    var constraint = new IsInstanceOfConstraint<object, string>();
-    if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
-    {
-        Console.WriteLine(errorMessage.ToString());
-    }
-    else
-    {
-        // Do something with the resulting string value here...
-    }
+object valueIn = GetSomeValue();
+string valueOut;
+IErrorMessage errorMessage;
+
+var constraint = new IsInstanceOfConstraint<object, string>();
+if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
+{
+    Console.WriteLine(errorMessage.ToString());
+}
+else
+{
+    // Do something with the resulting string value here...
+}
+
 ```
 
 ### The `AsConstraint<TValueIn, TValueOut>` class
@@ -131,22 +135,22 @@ So why not always just use the `IsInstanceOfConstraint<TValueIn, TValueOut>` cla
 
 ```csharp
 
-    object valueIn = GetUserInput();
-    string valueOut;
-    IErrorMessage errorMessage;
+object valueIn = GetUserInput();
+string valueOut;
+IErrorMessage errorMessage;
 
-    var isNotNull = new IsNotNullConstraint().MapInputToOutput();
-    var asString = new AsConstraint<object, string>();
-    var containsValue = new StringContainsConstraint("Some value").MapInputToOutput();
-    var constraint = isNotNull().And(asString).And(containsValue);
-    if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
-    {
-        Console.WriteLine(errorMessage.ToString());
-    }
-    else
-    {
-        // Do something with the resulting string value here...
-    }
+var isNotNull = new IsNotNullConstraint().MapInputToOutput();
+var asString = new AsConstraint<object, string>();
+var containsValue = new StringContainsConstraint("Some value").MapInputToOutput();
+var constraint = isNotNull().And(asString).And(containsValue);
+if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
+{
+    Console.WriteLine(errorMessage.ToString());
+}
+else
+{
+    // Do something with the resulting string value here...
+}
 
 ```
 
@@ -154,25 +158,117 @@ So why not always just use the `IsInstanceOfConstraint<TValueIn, TValueOut>` cla
 Since the `IConstraint<TValueIn, TValueOut>` extends the `IConstraint<TValue>` interface, all types that implement the former also support the logical operator methods defined by the latter. In other words, we can still use `.And(IConstraint<TValueIn>)`, `.Or(IConstraint<TValueIn>)` and `.Invert(StringTemplate, Identifier)` on a filter-constraint - no strings attached. However, because these methods are not overloaded by the `IConstraint<TValueIn, TValueOut>` interface, you will lose the ability to chain the resulting constraint, unless you call `.MapInputToOutput()` on the result:
 
 ```csharp
-    object value = GetSomeValue();
-    IErrorMessage errorMessage;
+object value = GetSomeValue();
+IErrorMessage errorMessage;
 
-    var isInt = new IsInstanceOfConstraint<object, int>().WithName("a");
-    var isString = new IsInstanceOfConstraint<object, string>().WithName("b");
+var isInt = new IsInstanceOfConstraint<object, int>().WithName("a");
+var isString = new IsInstanceOfConstraint<object, string>().WithName("b");
 
-    // Result is of type IConstraintWithErrorMessage<object>.
-    var constraint = isInt.Or(isString).WithErrorMessage("{member.FullName} ({member.Type}) must be of type '{a.Type.Name}' or '{b.Type.Name}'."); 
-    if (constraint.IsNotSatisfiedBy(value, out errorMessage))
-    {
-        // Value (type) must be of type 'Int32' or `String`.
-        Console.WriteLine(errorMessage.ToString());
-    }
+// Result is of type IConstraintWithErrorMessage<object>.
+var constraint = isInt.Or(isString).WithErrorMessage("{member.FullName} ({member.Type}) must be of type '{a.Type.Name}' or '{b.Type.Name}'."); 
+if (constraint.IsNotSatisfiedBy(value, out errorMessage))
+{
+    // Value (type) must be of type 'Int32' or `String`.
+    Console.WriteLine(errorMessage.ToString());
+}
+
 ```
 
 ### Built-in filter-constraints
 _TODO..._
 
 ### Implementing a custom filter-constraint
-_TODO..._
+It goes without saying that you can implement your own filter-constraint. Analogous to [implementing a regular constraint](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)#implementing-a-custom-constraint), filter-constraints can be implemented by implementing the `IConstraint<TValueIn, TValueOut>` interface, but the easiest route to do so is to inherit from the generic abstract `Constraint<TValueIn, TValueOut>` base class. Suppose, for example, we want to create a constraint that takes a `string` and checks if this value can be converted to an instance of the `System.Drawing.Color` struct, then start as follows:
+
+```csharp
+
+public sealed class IsColorConstraint : Constraint<string, Color>
+{
+    public IsColorConstraint() { }    
+}    
+
+```
+
+Then add the necessary copy constructors and implement the `.WithErrorMessage(StringTemplate)` and `.WithName(Identifier)` methods:
+
+```csharp
+
+public sealed class IsColorConstraint : Constraint<string, Color>
+{
+    public IsColorConstraint() { }  
+
+    private IsColorConstraint(IsColorConstraint constraint, StringTemplate errorMessage)
+        : base(constraint, errorMessage) { }  
+
+    private IsColorConstraint(IsColorConstraint constraint, Identifier name)
+        : base(constraint, name) { }  
+
+    public override IConstraintWithErrorMessage<string, Color> WithName(Identifier name)
+    {
+        return new IsColorConstraint(this, name);
+    }
+
+    public override IConstraintWithErrorMessage<string, Color> WithErrorMessage(StringTemplate errorMessage)
+    {
+        return new IsColorConstraint(this, errorMessage);
+    }
+}    
+
+```
+
+Also, don't forget to define a custom error message that is a little bit more descriptive than the default error message:
+
+```csharp
+
+    protected override StringTemplate ErrorMessageIfNotSpecified
+    {
+        get { return StringTemplate.Parse("{member.FullName} ({member.Value}) is not a valid color'."); }
+    }
+
+```
+
+Finally, implement the constraint-logic by overriding the `IsSatisfiedBy(string, out Color)` method:
+
+```csharp
+
+    public override bool IsSatisfiedBy(string valueIn, out Color valueOut)
+    {
+        try
+        {
+            valueOut = Color.FromName(valueIn);
+            return true;
+        }
+        catch
+        {
+            valueOut = Color.Empty;
+            return false;
+        }
+    }
+
+```
+
+Your constraint should now compile and be ready to use. There is still room for improvement, however. Note that the base implementation of the `IsSatisfiedBy(string)` method (the one _without_ the output parameter inherited from the `IConstraint<TValueIn>` interface), just calls the `IsSatisfiedBy(string, out Color)` with a dummy out parameter. In some cases, this doesn't matter much, but in this case we pay a penalty that we don't have to pay when the `IsSatisfiedBy(string)` method is called, namely catching the `Exception` if the conversion fails, which is relatively expensive. If all we need to do is to check whether or not the input value _would_ convert without performing the actual conversion, we can sometimes optimize the `IsSatisfiedBy(TValue)` method by providing a different implementation.
+
+In this case, the documentation of the `Color.FromName(string name)` method tells us that the conversion will succeed if and only if _name_ resembles the name of one of the values of the `KnownColor` enumeration. As such, we can simply check if the provided value meets this requirement inside the `IsSatisfiedBy(string)` method:
+
+```csharp   
+
+    public override bool IsSatisfiedBy(string value)
+    {
+        return _KnownColorValues.Value.Any(name == value);
+    }
+
+    private static readonly Lazy<string[]> _KnownColorValues = new Lazy<string[]>(LoadColorValues, true);
+
+    private static string[] LoadColorValues()
+    {
+        return Enum.GetNames(typeof(KnownColor));
+    }
+
+```
+
+When implementing filter-constraints, always look for opportunities like this to improve the performance of your constraint.
+
+This concludes Part Two. Now take a cup of coffee and prepare for [Part Three](#), where we'll look at using constraints to implement validation logic.
 
 
