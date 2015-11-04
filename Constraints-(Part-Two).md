@@ -1,5 +1,15 @@
 ### Overview
 
+* [The `IConstraint<TValueIn, TValueOut>` interface](#the-iconstrainttvaluein-tvalueout-interface)
+* [Creating a constraint pipeline](#creating-a-constraint-pipeline)
+* [The `.MapInputToOutput()` method](#the-mapinputtooutput-method)
+* [The `IConstraintWithErrorMessage<TValueIn, TValueOut>` interface](#the-iconstraintwitherrormessagetvaluein-tvalueout-interface)
+* [The `IsInstanceOfConstraint<TValueIn, TValueOut> class`](#the-isinstanceofconstrainttvaluein-tvalueout-class)
+* [The `AsConstraint<TValueIn, TValueOut>` class](#the-asconstrainttvaluein-tvalueout-class)
+* [Using AND, OR and INVERT on filter-constraints](#using-and-or-and-invert-on-filter-constraints)
+* [Built-in filter-constraints](#built-in-filter-constraints)
+* [Implementing a custom filter-constraint](#implementing-a-custom-filter-constraint)
+
 In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)), we discussed the _Specification Pattern_ and how this pattern is implemented in the `Kingo.BuildingBlocks` framework using the following interfaces and classes:
 
 * The `IConstraint<TValue>` interface defines the basic members of a constraint.
@@ -30,7 +40,7 @@ The `IsNotSatisfiedBy(TValueIn, out IErrorMessage, out TValueOut)` also overload
 
 The generic `.And<TResult>(IConstraint<TValueOut, TResult>)` method is the one that enables you to create a chain or pipeline of constraints, each one validating and transforming the value it receives. As you can deduce from its signature, an instance of `IConstraint<TValueIn, TValueOut>` can be linked to an instance of `IConstraint<TValueOut, TResult>`, where the first constraint outputs a value of type `TValueOut`, which is the input type of the second constraint. Combining these two constraints results in a constraint that takes a value of type `TValueIn` as input and eventually outputs a value of type `TResult`, thus returning an instance of type  `IConstraint<TValueIn, TResult>`.
 
-### Creating a constraint pipeline using AND
+### Creating a constraint pipeline
 Suppose, for example, you have a value of type `int?` and you want to check that this value is not **null** _and_ is smaller than **8**. It would be simple enough to implement a custom constraint that does this for us, but we could also chain two built-in constraints to do the same:
 
 ```csharp
