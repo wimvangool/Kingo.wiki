@@ -31,5 +31,57 @@ The `IsNotSatisfiedBy(TValueIn, out IErrorMessage, out TValueOut)` also overload
 The generic `.And<TResult>(IConstraint<TValueOut, TResult>)` method is the one that enables you to create a chain or pipeline of constraints, each one validating and transforming the value it receives. As you can deduce from its signature, an instance of `IConstraint<TValueIn, TValueOut>` can be linked to an instance of `IConstraint<TValueOut, TResult>`, where the first constraint outputs a value of type `TValueOut`, which is the input type of the second constraint. Combining these two constraints results in a constraint that takes a value of type `TValueIn` as input and eventually outputs a value of type `TResult`, thus returning an instance of type  `IConstraint<TValueIn, TResult>`.
 
 ### Creating a constraint pipeline using AND
+Suppose, for example, you have a value of type `int?` and you want to check that this value is not **null** _and_ is smaller than a specific value, such as **8**, for example. It would be simple enough to implement a custom constraint that does this for us, but we could also chain two built-in constraints to do the same:
+
+```csharp
+
+    var input = Console.ReadLine();
+    int? valueIn = string.IsNullOrWhiteSpace(input) ? null : int.Parse(input);
+    int valueOut;
+    IErrorMessage errorMessage;
+
+    var hasValue = new HasValueConstraint<int>();
+    var isSmallerThanEight = new IsSmallerThanConstraint<int>(8);
+    var constraint = hasValue.And(isSmallerThanEight.MapInputToOutput());
+    if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
+    {
+        Console.WriteLine(errorMessage.ToString());
+    }
+
+```
+
+In the example above, we let the user enter a number. However, when he decides to enter nothing (or just white space), we interpret the value as **null**. We then build a constraint pipeline by chaining the `HasValueConstraint<int>` with the `IsSmallerThanConstraint<int>`. When we call `.IsNotSatisfiedBy(int?, out IErrorMessage, out int)`, the composite constraint first invokes the `HasValueConstraint<int>` and receives its output if it passes. If it fails (valueIn is **null**), it stops executing and outputs the error message produced by the `HasValueConstraint<int>` instance. Otherwise, it will use the received output as the input of the `IsSmallerThanConstraint<int>`. Again, if this one fails, execution is stopped and its error message is returned through the _errorMessage_ parameter. If it succeeds, _valueOut_ is set to the value of _valueIn_ that was validated. Basically, its just another form of the Pipes-and-Filters pattern, where each filter is a constraint that may fail and output an error message:
+
+_Image here..._
+
+### The `.MapInputToOutput()` method
+Since the `HasValueConstraint<TValue>` 'transforms' a `Nullable<TValue>` to an instance of `TValue`, it implements the `IConstraint<TValue?, TValue>` interface (where `TValue` must be a value type). You could say that this constraint is a native filter-constraint. 
+
+On the other hand, the `IsSmallerThanConstraint<int>` is just a 'regular' constraint that just checks but does not transform its input value, and so it does not implement the `IConstraint<TValueIn, TValueOut>` interface. To use it inside the constraint pipeline, you can call the `.MapInputToOutput()` method on this constraint - which is part of the `IConstraint<TValue>` interface, deliberately omitted earlier. The `.MapInputToOuput()` method converts this constraint into one that implements the `IConstraint<TValue, TValue>` interface - just passing along the input value when the constraint was satisfied by it. This trick makes it possible to use _any_ constraint inside a constraint pipeline - whether you actually transform the value or not.
+
+### The `IConstraintWithErrorMessage<TValueIn, TValueOut>` interface
+Most constraint classes that implement the `IConstraint<TValueIn, TValueOut>` interface also implement the `IConstraintWithErrorMessage<TValueIn, TValueOut>`  interface. Just like its brother - the `IConstraintWithErrorMessage<TValue>` interface - this interface adds methods to a constraint to update its name or error message:
+
+```csharp
+
+    public interface IConstraintWithErrorMessage<TValueIn, TValueOut> : IConstraint<TValueIn, TValueOut>, IConstraintWithErrorMessage<TValueIn>
+    {
+        new IConstraintWithErrorMessage<TValueIn, TValueOut> WithName(string name);
+
+        new IConstraintWithErrorMessage<TValueIn, TValueOut> WithName(Identifier name);
+
+        new IConstraintWithErrorMessage<TValueIn, TValueOut> WithErrorMessage(string errorMessage);
+
+        new IConstraintWithErrorMessage<TValueIn, TValueOut> WithErrorMessage(StringTemplate errorMessage);
+    }
+
+```
+
+This makes it possible to 
+
+### The `.IsInstanceOfConstraint<TValueIn, TValueOut>` class
+
+### The `.AsConstraint<TValueIn, TValueOut>` class
+
 
 
