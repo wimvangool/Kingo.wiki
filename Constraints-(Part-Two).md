@@ -1,6 +1,6 @@
 ### Overview
 
-In Part One, we discussed the _Specification Pattern_ and how this pattern is implemented in the `Kingo.BuildingBlocks` framework using the following interfaces and classes:
+In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)), we discussed the _Specification Pattern_ and how this pattern is implemented in the `Kingo.BuildingBlocks` framework using the following interfaces and classes:
 
 * The `IConstraint<TValue>` interface defines the basic members of a constraint.
 * The `IConstraintWithErrorMessage<TValue>` interface extends the `IConstraint<TValue>` interface by adding methods to update the name of error message of a constraint.
@@ -31,7 +31,7 @@ The `IsNotSatisfiedBy(TValueIn, out IErrorMessage, out TValueOut)` also overload
 The generic `.And<TResult>(IConstraint<TValueOut, TResult>)` method is the one that enables you to create a chain or pipeline of constraints, each one validating and transforming the value it receives. As you can deduce from its signature, an instance of `IConstraint<TValueIn, TValueOut>` can be linked to an instance of `IConstraint<TValueOut, TResult>`, where the first constraint outputs a value of type `TValueOut`, which is the input type of the second constraint. Combining these two constraints results in a constraint that takes a value of type `TValueIn` as input and eventually outputs a value of type `TResult`, thus returning an instance of type  `IConstraint<TValueIn, TResult>`.
 
 ### Creating a constraint pipeline using AND
-Suppose, for example, you have a value of type `int?` and you want to check that this value is not **null** _and_ is smaller than a specific value, such as **8**, for example. It would be simple enough to implement a custom constraint that does this for us, but we could also chain two built-in constraints to do the same:
+Suppose, for example, you have a value of type `int?` and you want to check that this value is not **null** _and_ is smaller than **8**. It would be simple enough to implement a custom constraint that does this for us, but we could also chain two built-in constraints to do the same:
 
 ```csharp
 
@@ -52,7 +52,7 @@ Suppose, for example, you have a value of type `int?` and you want to check that
 
 In the example above, we let the user enter a number. However, when he decides to enter nothing (or just white space), we interpret the value as **null**. We then build a constraint pipeline by chaining the `HasValueConstraint<int>` with the `IsSmallerThanConstraint<int>`. This results in a composite constraint that first checks whether or not a number was entered, and if so, whether or not it is smaller than **8**.
 
-When we call `.IsNotSatisfiedBy(int?, out IErrorMessage, out int)` on this constraint, the composite constraint first invokes the `HasValueConstraint<int>`. If it fails (valueIn is **null**), it stops executing and outputs the error message produced by the `HasValueConstraint<int>` instance. Otherwise, the `HasValueConstraint<int>` will output the number that was entered, which is immediately forwarded to the `IsSmallerThanConstraint<int>`.
+When we call `.IsNotSatisfiedBy(int?, out IErrorMessage, out int)` on this constraint, the composite constraint first invokes the `HasValueConstraint<int>`. If it fails (_valueIn_ is **null**), it stops executing and outputs the error message produced by the `HasValueConstraint<int>` instance. Otherwise, the `HasValueConstraint<int>` will output the number that was entered, which is immediately forwarded to the `IsSmallerThanConstraint<int>`.
 
 Again, if this one fails, execution is stopped and its error message is returned through the _errorMessage_ parameter. If it succeeds, _valueOut_ is set to the value of _valueIn_ that was validated. Basically, its just another form of the **Pipes-and-Filters Pattern**, where each constraint acts like a filter that may fail and output an error message:
 
@@ -61,7 +61,7 @@ _Image here..._
 ### The `.MapInputToOutput()` method
 Since the `HasValueConstraint<TValue>` 'transforms' a `Nullable<TValue>` to an instance of `TValue`, it implements the `IConstraint<TValue?, TValue>` interface (where `TValue` must be a value type). You could say that this constraint is a native filter-constraint. 
 
-On the other hand, the `IsSmallerThanConstraint<int>` is just a 'regular' constraint that just checks but does not transform its input value, and so it does not implement the `IConstraint<TValueIn, TValueOut>` interface. To use it inside the constraint pipeline, you can call the `.MapInputToOutput()` method on this constraint - which is part of the `IConstraint<TValue>` interface, deliberately omitted earlier. The `.MapInputToOuput()` method converts this constraint into one that implements the `IConstraint<TValue, TValue>` interface - just passing along the input value when the constraint was satisfied by it. This trick makes it possible to use _any_ constraint inside a constraint pipeline - whether you actually transform the value or not.
+On the other hand, the `IsSmallerThanConstraint<int>` is just a 'regular' constraint that checks but does not transform its input value, and so it does not implement the `IConstraint<TValueIn, TValueOut>` interface. To use it inside the constraint pipeline, you can call the `.MapInputToOutput()` method on this constraint - which is part of the `IConstraint<TValue>` interface (and we didn't show earlier). The `.MapInputToOuput()` method converts this constraint into one that implements the `IConstraint<TValue, TValue>` interface - just passing along the input value when the constraint was satisfied by it. This trick makes it possible to use _any_ constraint inside a constraint pipeline - whether you actually transform the value or not.
 
 ### The `IConstraintWithErrorMessage<TValueIn, TValueOut>` interface
 Most constraints that implement the `IConstraint<TValueIn, TValueOut>` interface also implement the `IConstraintWithErrorMessage<TValueIn, TValueOut>`  interface. Just like its brother - the `IConstraintWithErrorMessage<TValue>` interface - this interface adds methods to a constraint to update its name or error message:
@@ -96,7 +96,7 @@ Its utility is in the fact that the `IConstraintWithErrorMessage<TValueIn, TValu
 ```
 
 ### The `IsInstanceOfConstraint<TValueIn, TValueOut>` class
-Besides the `HasValueConstraint<TValue>` class, the `Kingo.BuildingBlocks` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfConstraint<TValueIn, TValueOut>` class. Needless to say, this constraint checks whether or not the input of type `TValueIn` can be converted (cast) to a value of type `TValueOut` and returns an error message if is can't. It's use is also straightforward:
+Besides the `HasValueConstraint<TValue>` class, the `Kingo.BuildingBlocks` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfConstraint<TValueIn, TValueOut>` class. Needless to say, this constraint checks whether or not the input of type `TValueIn` can be converted (cast) to a value of type `TValueOut` and returns an error message if it can't. It's use is also straightforward:
 
 ```csharp
     object valueIn = GetSomeValue();
@@ -117,7 +117,7 @@ Besides the `HasValueConstraint<TValue>` class, the `Kingo.BuildingBlocks` frame
 ### The `AsConstraint<TValueIn, TValueOut>` class
 The `AsConstraint<TValueIn, TValueOut>` class is similar to the `IsInstanceOfConstraint<TValueIn, TValueOut>` class, but differs in that it never actually fails. It attempts to cast the input of type `TValueIn` to an instance of `TValueOut` by using the **as** operator - which is why `TValueOut` must be a reference type. This means that if the conversion fails - or the input is a **null** value, the resulting output will be **null**, but it never returns an error message. (In other words: The `IsSatisfiedBy()` methods always return **true**, whereas the `IsNotSatisfiedBy()` overloads always return **false**.) Because of this behavior, you should only use the `AsConstraint<TValueIn, TValueOut>` class in cases where you'll know the conversion will succeed - if you're not, use the `IsInstanceOfConstraint<TValueIn TValueOut>` class, because you'll receive an appropriate error message if the conversion fails.
 
-So why not always just use the `IsInstanceOfConstraint<TValueIn, TValueOut>` class? Well, that's because regular casting is slightly more expensive that using the **as** operator, so in scenarios where you are only casting a value to connect it to another constraint that requires an input value of a certain type, but you are certain the cast will succeed, use the `AsConstraint<TValueIn, TValueOut>`:
+So why not always just use the `IsInstanceOfConstraint<TValueIn, TValueOut>` class? Well, that's because regular casting is slightly more expensive than using the **as** operator, so in scenarios where you are only casting a value to connect it to another constraint that requires an input value of a certain type, but you are certain the cast will succeed, use the `AsConstraint<TValueIn, TValueOut>`:
 
 ```csharp
 
@@ -140,5 +140,24 @@ So why not always just use the `IsInstanceOfConstraint<TValueIn, TValueOut>` cla
 
 ```
 
-### Inverting filter-constraints
+### Using AND, OR and INVERT on filter-constraints
+Since the `IConstraint<TValueIn, TValueOut>` extends the `IConstraint<TValue>` interface, all types that implement the former also support the logical operator methods defined by the latter. In other words, we can still use `.And(IConstraint<TValueIn>)`, `.Or(IConstraint<TValueIn>)` and `.Invert(StringTemplate, Identifier)` on a filter-constraint - no strings attached. However, because these methods are not overloaded by the `IConstraint<TValueIn, TValueOut>` interface, you will lose the ability to chain the resulting constraint, unless you call `.MapInputToOutput()` on the result:
+
+```csharp
+    object value = GetSomeValue();
+    IErrorMessage errorMessage;
+
+    var isInt = new IsInstanceOfConstraint<object, int>().WithName("a");
+    var isString = new IsInstanceOfConstraint<object, string>().WithName("b");
+
+    // Result is of type IConstraintWithErrorMessage<object>.
+    var constraint = isInt.Or(isString).WithErrorMessage("{member.FullName} ({member.Type}) must be of type '{a.Type.Name}' or '{b.Type.Name}'."); 
+    if (constraint.IsNotSatisfiedBy(value, out errorMessage))
+    {
+        // Value (type) must be of type 'Int32' or `String`.
+        Console.WriteLine(errorMessage.ToString());
+    }
+```
+
+
 
