@@ -50,7 +50,11 @@ Suppose, for example, you have a value of type `int?` and you want to check that
 
 ```
 
-In the example above, we let the user enter a number. However, when he decides to enter nothing (or just white space), we interpret the value as **null**. We then build a constraint pipeline by chaining the `HasValueConstraint<int>` with the `IsSmallerThanConstraint<int>`. When we call `.IsNotSatisfiedBy(int?, out IErrorMessage, out int)`, the composite constraint first invokes the `HasValueConstraint<int>` and receives its output if it passes. If it fails (valueIn is **null**), it stops executing and outputs the error message produced by the `HasValueConstraint<int>` instance. Otherwise, it will use the received output as the input of the `IsSmallerThanConstraint<int>`. Again, if this one fails, execution is stopped and its error message is returned through the _errorMessage_ parameter. If it succeeds, _valueOut_ is set to the value of _valueIn_ that was validated. Basically, its just another form of the Pipes-and-Filters pattern, where each filter is a constraint that may fail and output an error message:
+In the example above, we let the user enter a number. However, when he decides to enter nothing (or just white space), we interpret the value as **null**. We then build a constraint pipeline by chaining the `HasValueConstraint<int>` with the `IsSmallerThanConstraint<int>`. This results in a composite constraint that first checks whether or not a number was entered, and if so, whether or not it is smaller than **8**.
+
+When we call `.IsNotSatisfiedBy(int?, out IErrorMessage, out int)` on this constraint, the composite constraint first invokes the `HasValueConstraint<int>`. If it fails (valueIn is **null**), it stops executing and outputs the error message produced by the `HasValueConstraint<int>` instance. Otherwise, the `HasValueConstraint<int>` will output the number that was entered, which is immediately forwarded to the `IsSmallerThanConstraint<int>`.
+
+Again, if this one fails, execution is stopped and its error message is returned through the _errorMessage_ parameter. If it succeeds, _valueOut_ is set to the value of _valueIn_ that was validated. Basically, its just another form of the **Pipes-and-Filters Pattern**, where each constraint acts like a filter that may fail and output an error message:
 
 _Image here..._
 
@@ -60,7 +64,7 @@ Since the `HasValueConstraint<TValue>` 'transforms' a `Nullable<TValue>` to an i
 On the other hand, the `IsSmallerThanConstraint<int>` is just a 'regular' constraint that just checks but does not transform its input value, and so it does not implement the `IConstraint<TValueIn, TValueOut>` interface. To use it inside the constraint pipeline, you can call the `.MapInputToOutput()` method on this constraint - which is part of the `IConstraint<TValue>` interface, deliberately omitted earlier. The `.MapInputToOuput()` method converts this constraint into one that implements the `IConstraint<TValue, TValue>` interface - just passing along the input value when the constraint was satisfied by it. This trick makes it possible to use _any_ constraint inside a constraint pipeline - whether you actually transform the value or not.
 
 ### The `IConstraintWithErrorMessage<TValueIn, TValueOut>` interface
-Most constraint classes that implement the `IConstraint<TValueIn, TValueOut>` interface also implement the `IConstraintWithErrorMessage<TValueIn, TValueOut>`  interface. Just like its brother - the `IConstraintWithErrorMessage<TValue>` interface - this interface adds methods to a constraint to update its name or error message:
+Most constraints that implement the `IConstraint<TValueIn, TValueOut>` interface also implement the `IConstraintWithErrorMessage<TValueIn, TValueOut>`  interface. Just like its brother - the `IConstraintWithErrorMessage<TValue>` interface - this interface adds methods to a constraint to update its name or error message:
 
 ```csharp
 
@@ -77,11 +81,12 @@ Most constraint classes that implement the `IConstraint<TValueIn, TValueOut>` in
 
 ```
 
-This makes it possible to 
+Its utility is in the fact that the `IConstraintWithErrorMessage<TValueIn, TValueOut>` methods preserve the type information of the filter-constraint implementing it - that is, it returns instance of `IConstraintWithErrorMessage<TValueIn, TValueOut>` instead of `IConstraintWithErrorMessage<TValueIn>` .
 
-### The `.IsInstanceOfConstraint<TValueIn, TValueOut>` class
+### The `IsInstanceOfConstraint<TValueIn, TValueOut>` class
+Besides the `HasValueConstraint<TValue>` class, the `Kingo.BuildingBlocks` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfConstraint<TValueIn, TValueOut>` class.
 
-### The `.AsConstraint<TValueIn, TValueOut>` class
+### The `AsConstraint<TValueIn, TValueOut>` class
 
 
 
