@@ -424,4 +424,4 @@ Now if we were to take our `IsColorConstraint` class from the previous paragraph
 
 ```
 
-This concludes part one on the implementation of the Specification Pattern by constraints. Ready for more? Take a look at Part Two!
+This concludes part one on the implementation of the Specification Pattern by constraints. Ready for more? Take a look at [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)), where we discuss constraint _pipelines_.
