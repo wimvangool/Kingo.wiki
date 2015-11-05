@@ -26,8 +26,7 @@ public sealed class MakeReservationCommand
 The `MakeReservationCommand` class needs to define all information that is required to complete and confirm a reservation for a customer. What that information is depends on the business context, of course. In this case it would be enough to know _when_ our guests will arrive (_Time_), _how many_ will stay for diner (_NumberOfPeople_) and under what name the reservation was made (_ReservationId_).
 
 ### The need for validation
-Unlike 'regular' objects in the Object-Oriented world - you know, the ones that **hide** and **protect** their data to remain in a valid state all the time - messages typically do not validate their data when it's assigned or updated. Their primary goal is to get this data from **A** to **B** - or at least to provide a means to do so - and not to worry about what that data actually is. As such, chances are that messages sometimes contain 'invalid data': values that make no sense regarding their purpose or meaning. In fact, most messages have default constructors and rely on the fact that its fields or properties will be set to valid values before it is sent or processed.
-
+Unlike 'regular' objects in the Object-Oriented world - you know, the ones that **hide** and **protect** their data to remain in a valid state all the time - messages typically do not validate their data when it's assigned or updated. Their primary goal is to get this data from **A** to **B** - or at least to provide a means to do so - and not to worry about what that data actually is. As such, chances are that messages sometimes contain **invalid data**: values that make no sense regarding their purpose or meaning.
 ```csharp
 
 // Creating or sending an 'invalid message' is perfectly possibly in most scenarios.
