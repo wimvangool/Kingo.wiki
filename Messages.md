@@ -317,7 +317,7 @@ _Or_, you can chain them using a [Fluent Interface](https://en.wikipedia.org/wik
 
 ```
 
-Of course, you can also specify custom error messages using error messages that can be parsed as a [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates):
+Of course, you can also specify custom error messages. The error messages you supply will be parsed as a  [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates), which enables you to refer to the **member** that is being validated or the **constraint** that performs the validation:
 
 ```csharp
 
@@ -326,13 +326,71 @@ Of course, you can also specify custom error messages using error messages that 
         var validator = new ConstraintValidator<MakeReservationCommand>();
 
         validator.VerifyThat(m => m.ReservationId).IsNotNullOrEmpty("{member.FullName} ({member.Value}) is required but was not specified.");        
-        validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThanOrEqualTo(1, "A reservation is only valid for at least one person.");
+        validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThanOrEqualTo(1, "A reservation is only valid for at least {constraint.Other} person.");
 
         return validator;
     }
 
 ```
 
-If you to know more about the `ConstraintValidator<T>` class or what features it offers, we refer to [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)) on the topic of Constraints. If you haven't already done so, we advise you to first skim through [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)) and [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)) to understand on what fundaments the `ConstraintValidator<T>` is actually built.
+If you want to know more about the `ConstraintValidator<T>` class or what features it offers, we refer to [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)) on the topic of Constraints. If you haven't already done so, we advise you to first skim through parts [One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)) and [Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)) to understand on what fundaments the `ConstraintValidator<T>` is built.
 
 ### Implementing a custom validator
+For those that require very specific control over validation or just like to code a lot, there is also the option of implementing a custom validator. All you need to do is to create a new class and implement the `IValidator<T>` interface. You can either implement a **generic validator** - like the `Validator<T>` and `ConstraintValidator<T>` - so that it can be re-used, or implement it for a **specific type**. The latter option might be a viable option if you have very specific needs and just want to code everything by hand for that specific message:
+
+```csharp
+
+internal sealed class MakeReservationCommandValidator : IValidator<MakeReservationCommand>
+{
+    public ErrorInfo Validate(MakeReservationCommand instance)
+    {
+        if (instance == null)
+        {
+            throw new ArgumentNullException("instance");
+        }
+        var builder = new ErrorInfoBuilder();
+
+        ValidateReservationId(builder, instance.ReservationId);
+        ValidateNumberOfPeople(builder, instance.NumberOfPeople);
+
+        return builder.BuildErrorInfo();
+    }
+
+    private void ValidateReservationId(ErrorInfoBuilder builder, string reservationId)
+    {
+        if (string.IsNullOrEmpty(reservationId))
+        {
+            builder.Add("ReservationId is required but was not specified.", "ReservationId");
+        }
+    }
+
+    private void ValidateNumberOfPeople(ErrorInfoBuilder builder, int numberOfPeople)
+    {
+        if (numberOfPeople < 1)
+        {
+            builder.Add("A reservation is only valid for at least one person.", "NumberOfPeople");
+        }
+    }
+}
+
+```
+
+The example above shows how you can use the `ErrorInfoBuilder` class to collect error messages for each member and then call `.BuildErrorInfo()` to create and return an instance of the `ErrorInfo` class. You can add as many error messages for each member as you like, but once you call `.BuildErrorInfo()`, the builder will, by default, only select the first error message that was added for each member, because the `ErrorInfo` class only allows one error message per member and only one error message for the whole instance.
+
+If you want to change this behavior, you can create a sub-class of the `ErrorInfoBuilder` class and override its `.ConvertToSingleErrorMessage(IList<string>)` method:
+
+```csharp
+
+public sealed ConcatenatingErrorInfoBuilder : ErrorInfoBuilder
+{
+    protected override string ConvertToSingleErrorMessage(IList<string> errorMessages)
+    {
+        return string.Join(Environment.NewLine, errorMessages);
+    }
+}
+
+```
+
+Another thing to note is that all `.Add()` overloads take the name of the member as an argument. If you want to add an error message for the whole instance, just supply **null** as a member name.
+
+As a final remark, whether or not you decide to use the `ErrorInfoBuilder`, **never** return **null** from the `Validate(T)` method. If no validation errors were detected, always return `ErrorInfo.Empty`.
