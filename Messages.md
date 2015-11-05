@@ -172,7 +172,7 @@ public sealed class MakeReservationCommand : Message<MakeReservationCommand>
         NumberOfPeople = numberOfPeople;
     }
 
-    protected override IValidator<TMessage> CreateValidator()
+    protected override IValidator<MakeReservationCommand> CreateValidator()
     {
         // Create and return a custom validator here...
     }
@@ -236,9 +236,9 @@ public sealed class MakeReservationCommand : Message<MakeReservationCommand>
         NumberOfPeople = numberOfPeople;
     }
 
-    protected override IValidator<TMessage> CreateValidator()
+    protected override IValidator<MakeReservationCommand> CreateValidator()
     {
-        return new Validator<TMessage>();
+        return new Validator<MakeReservationCommand>();
     }
 }
 
@@ -249,3 +249,90 @@ Here, we have used the `RequiredAttribute` on the _ReferenceId_ member to define
 If you want more control over this type of validation, the `Validator<T>` class also accepts a delegate in its constructor which it will use to create a custom [ValidationContext](https://msdn.microsoft.com/en-us/library/system.componentmodel.dataannotations.validationcontext(v=vs.110).aspx). If you want to know more about how you can validate messages using `ValidationAttributes`, we refer to the documentation on MSDN.
 
 ### The `ConstraintValidator<T>` class
+One advantage of using `ValidationAttributes` to validate the members of a class is that it easy to implement for simple validation. Another advantage is that many people may be familiar with this type of validation because its part of the .NET Framework and has been around for a while. However, for advanced scenario's, such as comparing members with each other or when validation-logic becomes less than trivial, working with validation attributes  is not ideal, because attributes cannot refer to members directly but work with strings and reflection.
+
+For this reason, the `Kingo.BuildingBlocks` framework also ships with the `ConstraintValidator<T>` class. The `ConstraintValidator<T>` uses _constraints_ to validate the members of a class and can be used as follows:
+
+```csharp
+
+[DataContract]
+public sealed class MakeReservationCommand : Message<MakeReservationCommand>
+{    
+    [DataMember] public readonly string ReservationId;
+    [DataMember] public readonly DateTimeOffset Time;
+    [DataMember] public readonly int NumberOfPeople;
+
+    public MakeReservationCommand(string reservationId, DateTimeOffset time, int numberOfPeople)
+    {
+        ReservationId = reservationId;
+        Time = time;
+        NumberOfPeople = numberOfPeople;
+    }
+
+    protected override IValidator<MakeReservationCommand> CreateValidator()
+    {
+        var validator = new ConstraintValidator<MakeReservationCommand>();
+
+        validator.VerifyThat(m => m.ReservationId).IsNotNullOrEmpty();
+        validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThanOrEqualTo(1);
+
+        return validator;
+    }
+}
+
+```
+
+As you can see, the `ConstraintValidator<T>` class allows you to easily add (validation) constraints to (members of) your message while allowing you to write very concise and readable code. It also avoids reflection and offers type-safety in the sense that some constraints can only be added to members of a certain type. Moreover, a general advantage of using delegates to refer to members of a class is that you get compile-time safety - something `ValidationAttributes` cannot offer.
+
+If you must add multiple constraints to a single member, just add them one after the other:
+
+```csharp
+
+    protected override IValidator<MakeReservationCommand> CreateValidator()
+    {
+        var validator = new ConstraintValidator<MakeReservationCommand>();
+
+        validator.VerifyThat(m => m.ReservationId).IsNotNullOrEmpty();
+        validator.VerifyThat(m => m.ReservationId).Length().IsInRange(5, 20);        
+        validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThanOrEqualTo(1);
+
+        return validator;
+    }
+
+```
+
+_Or_, you can chain them using a [Fluent Interface](https://en.wikipedia.org/wiki/Fluent_interface):
+
+```csharp
+
+    protected override IValidator<MakeReservationCommand> CreateValidator()
+    {
+        var validator = new ConstraintValidator<MakeReservationCommand>();
+
+        validator.VerifyThat(m => m.ReservationId).IsNotNullOrEmpty().Length().IsInRange(5, 20);        
+        validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThanOrEqualTo(1);
+
+        return validator;
+    }
+
+```
+
+Of course, you can also specify custom error messages using error messages that can be parsed as a [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates):
+
+```csharp
+
+    protected override IValidator<MakeReservationCommand> CreateValidator()
+    {
+        var validator = new ConstraintValidator<MakeReservationCommand>();
+
+        validator.VerifyThat(m => m.ReservationId).IsNotNullOrEmpty("{member.FullName} ({member.Value}) is required but was not specified.");        
+        validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThanOrEqualTo(1, "A reservation is only valid for at least one person.");
+
+        return validator;
+    }
+
+```
+
+If you to know more about the `ConstraintValidator<T>` class or what features it offers, we refer to [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)) on the topic of Constraints. If you haven't already done so, we advise you to first skim through [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)) and [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)) to understand on what fundaments the `ConstraintValidator<T>` is actually built.
+
+### Implementing a custom validator
