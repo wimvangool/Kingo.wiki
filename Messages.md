@@ -36,12 +36,12 @@ _reservationProxy.MakeReservation(command);
 
 ```
 
-Since most messages can become 'invalid' at some point, it is common to check the validity of a message at certain points in your code. Of course, the primary place where a message should be validated is near the code where the message is being processed. This could be, for example, upon arrival of the message at a WCF-service or MVC-controller. Since validating messages is relatively cheap - performing simple checks on its values only - invalid messages _should be discarded as soon as possible_ so that as little computing resources as possible are spent on requests that will fail somewhere down the road anyway.
-
-So what's the best way to implement or validate a message, then? Well, there's not really one single accepted solution for this, actually. In fact, implementing a message as demonstrated earlier is perfectly fine. When you want to add validation-logic to it, you can also implement it as you like. However, we wouldn't be reflecting on this if the `Kingo.BuildingBlocks` framework didn't provide an off-the-shelf solution for implementing messages and their validation. :-)
+Since most messages can become 'invalid' at some point, it is common to check the validity of a message at certain points in your code. The primary place where a message should be validated is near the code where the message is being processed - similar to an argument-check for a method. This could be, for example, upon arrival of the message at a WCF-service or MVC-controller. Since validating messages is relatively cheap - performing simple checks on its values only - invalid messages _should be discarded as soon as possible_ so that as little computing resources as possible are spent on requests that will fail somewhere down the road anyway.
 
 ### The `IMessage` and `IMessage<TMessage>` interfaces
-The framework contains two interfaces that you can implement to mark a type as a message in your application. The `IMessage` interface inherits from the `IValidateable` interface and thereby inherits the ability to _validate_ itself:
+Of course, you can implement message classes anyway you like. In fact, implementing the `MakeReservationCommand` class described earlier would be perfectly fine the way it is. However, if you want to add some extra functionality on your messages, such as validation-logic or copy behavior, then the `Kingo.BuildingBlocks` framework offers some help.
+
+For starters, the framework contains two interfaces that you can implement to mark a type as a message in your application. The `IMessage` interface inherits from the `IValidateable` interface and thereby inherits the ability to _validate_ itself:
 
 ```csharp
 
@@ -50,7 +50,7 @@ public interface IValidateable
     ErrorInfo Validate(); 
 }
 
-public interface IMessage : IValidateable
+public interface IMessage : IValidateable, ICloneable
 {
     IMessage Copy();
 }
@@ -104,10 +104,10 @@ public sealed class MakeReservationCommand : Message<MakeReservationCommand>
 
 ```
 
-Note that the non-generic `Message` class was not designed to be inheriting from directly, since its constructors are all internal.
+Another bonus from inheriting from the `Message<TMessage>` base class is that it (indirectly) implements the [IExtensibleDataObject](https://msdn.microsoft.com/en-us/library/system.runtime.serialization.iextensibledataobject(v=vs.110).aspx) interface from WCF, so that extra data that comes in and is not used to deserialize the values of your message is not lost in the process. Also note that the non-generic `Message` class was not designed to be inherited from directly, since its constructors are all internal.
 
-### Message copying
-The default implementation of the `Copy()` method of the `Message<TMessage>` class copies the message using the [DataConstractSerializer](https://msdn.microsoft.com/en-us/library/system.runtime.serialization.datacontractserializer(v=vs.110).aspx). This is because the `DataContractSerializer` is a reasonably fast serializer and now avoids the need the implement your own copy-logic for each and every message. This does require you, however, to mark your messages with the appropriate `[DataContract]` and `[DataMember]` attributes, and all relevant members must be serializable by the `DataContractSerializer`. This downside is perhaps somewhat mitigated by the fact that if you'll be using WCF to send and receive your messages - an educated guess when developing .NET-applications - then you would probably be defining your messages are DataContracts anyway.
+### Copying a message
+The default implementation of the `Copy()` method of the `Message<TMessage>` class copies the message using the [DataConstractSerializer](https://msdn.microsoft.com/en-us/library/system.runtime.serialization.datacontractserializer(v=vs.110).aspx). This is because the `DataContractSerializer` is a reasonably fast serializer and it is capable of creating deep copies of a message without much configuration or programming hassle. This does require you, however, to mark your messages with the appropriate `[DataContract]` and `[DataMember]` attributes, and all relevant members must be serializable by the `DataContractSerializer`.
 
 ```csharp
 
@@ -117,4 +117,70 @@ var copy = message.Copy();
 
 ```
 
+Of course, if you want to use a different serializer or provide any other custom implementation, just override and implement the `Copy()` method any way you like. If performance is key, the most straightforward way is to copy your messages through a **copy constructor**:
+
+```csharp
+
+[DataContract]
+public sealed class MakeReservationCommand : Message<MakeReservationCommand>
+{    
+    [DataMember] public readonly string ReservationId;
+    [DataMember] public readonly DateTimeOffset Time;
+    [DataMember] public readonly int NumberOfPeople;
+
+    public MakeReservationCommand(string reservationId, DateTimeOffset time, int numberOfPeople)
+    {
+        ReservationId = reservationId;
+        Time = time;
+        NumberOfPeople = numberOfPeople;
+    }
+
+    private MakeReservationCommand(MakeReservationCommand message)
+        : base(message)
+    {
+        ReservationId = message.ReservationId;
+        Time = message.Time;
+        NumberOfPeople = message.NumberOfPeople;
+    }
+
+    public override MakeReservationCommand Copy()
+    {
+        return new MakeReservationCommand(this);
+    }
+}
+
+```
+
+### Validating a message
+In contrast to the `Copy()` method, which provides a fully functional default implementation, the base implementation of the `Message<TValue>.Validate()` method does nothing. That is, it simply returns an empty `ErrorInfo` object, signaling that the message is valid. If you want to implement validation on your message, you don't override the `Validate()` method directly, but override the `CreateValidator<TMessage>` instead:
+
+```csharp
+
+[DataContract]
+public sealed class MakeReservationCommand : Message<MakeReservationCommand>
+{    
+    [DataMember] public readonly string ReservationId;
+    [DataMember] public readonly DateTimeOffset Time;
+    [DataMember] public readonly int NumberOfPeople;
+
+    public MakeReservationCommand(string reservationId, DateTimeOffset time, int numberOfPeople)
+    {
+        ReservationId = reservationId;
+        Time = time;
+        NumberOfPeople = numberOfPeople;
+    }
+
+    protected override IValidator<TMessage> CreateValidator()
+    {
+        // Create and return a custom validator here...
+    }
+}
+
+```
+
+The `CreateValidator()` method returns an instance of `IValidator<TMessage>`. The `IValidator<TMessage>` simply contains one method, `Validate(TMessage)`, that returns an instance of the `ErrorInfo` class. As such, the `Message<TMessage>` class delegates its validation logic to instances that implement the `IValidator<TMessage>` and just calls `validator.Validate(this)` to validate the current message. This design makes it possible to apply different validation-strategies by implementing different types of validators that can then be re-used between messages or projects.
+
+The default implementation of the `CreateValidator()` method returns **null**, which means no validation is required or implemented. If you do want to add validation-logic to your message, you can use one of the built-in validators or implement your own.
+
+### The `Validator<TMessage>` class
 
