@@ -107,7 +107,7 @@ public sealed class MakeReservationCommand : Message<MakeReservationCommand>
 Another bonus from inheriting from the `Message<TMessage>` base class is that it (indirectly) implements the [IExtensibleDataObject](https://msdn.microsoft.com/en-us/library/system.runtime.serialization.iextensibledataobject(v=vs.110).aspx) interface from WCF, so that extra data that comes in and is not used to deserialize the values of your message is not lost in the process. Also note that the non-generic `Message` class was not designed to be inherited from directly, since its constructors are all internal.
 
 ### Copying a message
-The default implementation of the `Copy()` method of the `Message<TMessage>` class copies the message using the [DataConstractSerializer](https://msdn.microsoft.com/en-us/library/system.runtime.serialization.datacontractserializer(v=vs.110).aspx). This is because the `DataContractSerializer` is a reasonably fast serializer and it is capable of creating deep copies of a message without much configuration or programming hassle. This does require you, however, to mark your messages with the appropriate `[DataContract]` and `[DataMember]` attributes, and all relevant members must be serializable by the `DataContractSerializer`.
+The default implementation of the `Copy()` method of the `Message<TMessage>` class copies the message using the [DataContractSerializer](https://msdn.microsoft.com/en-us/library/system.runtime.serialization.datacontractserializer(v=vs.110).aspx). This is because the `DataContractSerializer` is a reasonably fast serializer and it is capable of creating deep copies of a message without much configuration or programming hassle. This does require you, however, to mark your messages with the appropriate `[DataContract]` and `[DataMember]` attributes, and all relevant members must be serializable by the `DataContractSerializer`, as shown in the previous example.
 
 ```csharp
 
@@ -151,6 +151,8 @@ public sealed class MakeReservationCommand : Message<MakeReservationCommand>
 
 ```
 
+If you pick this option, make sure you call the base constructor, or the extension data stored in your message is lost in the copy process.
+
 ### Validating a message
 In contrast to the `Copy()` method, which provides a fully functional default implementation, the base implementation of the `Message<TValue>.Validate()` method does nothing. That is, it simply returns an empty `ErrorInfo` object, signaling that the message is valid. If you want to implement validation on your message, you don't override the `Validate()` method directly, but override the `CreateValidator<TMessage>` instead:
 
@@ -178,9 +180,72 @@ public sealed class MakeReservationCommand : Message<MakeReservationCommand>
 
 ```
 
-The `CreateValidator()` method returns an instance of `IValidator<TMessage>`. The `IValidator<TMessage>` simply contains one method, `Validate(TMessage)`, that returns an instance of the `ErrorInfo` class. As such, the `Message<TMessage>` class delegates its validation logic to instances that implement the `IValidator<TMessage>` and just calls `validator.Validate(this)` to validate the current message. This design makes it possible to apply different validation-strategies by implementing different types of validators that can then be re-used between messages or projects.
+The `CreateValidator()` method returns an instance of `IValidator<TMessage>`. The `IValidator<TMessage>` interface contains only one method, `Validate(TMessage)`, that returns an instance of the `ErrorInfo` class. The `Message<TMessage>.Validate()` method uses this validator to validate a _copy_ of your message as follows:
 
-The default implementation of the `CreateValidator()` method returns **null**, which means no validation is required or implemented. If you do want to add validation-logic to your message, you can use one of the built-in validators or implement your own.
+```csharp
+
+public abstract class Message<TMessage> : Message, IMessage<TMessage> where TMessage : Message<TMessage>
+{
+    #region [====== Validation ======]
+        
+    public override ErrorInfo Validate()
+    {
+        var validator = CreateValidator();
+        if (validator == null)
+        {
+            return ErrorInfo.Empty;
+        }
+        return validator.Validate(Copy());
+    }
+        
+    protected virtual IValidator<TMessage> CreateValidator()
+    {
+        return null;
+    }
+
+    #endregion
+}
+
+```
+
+This design makes it possible to apply different validation-strategies by using and/or implementing different types of validators. As you can see, though, the default implementation of the `CreateValidator()` method simply returns **null**, which means no validation is required or implemented. If you do want to add validation-logic to your message, you can use one of the built-in validators or implement your own.
 
 ### The `Validator<TMessage>` class
+Since version 3.5, the .NET Framework ships with the abstract `ValidationAttribute` class that can be used to validate members of a class in a declarative fashion. Built-in are a few basic attributes that can be used to declare that a member is _required_ or that it's value must be compared to another property of the class. We could decorate our `MakeReservationCommand` class, for example, as follows:
 
+```csharp
+
+[DataContract]
+public sealed class MakeReservationCommand : Message<MakeReservationCommand>
+{    
+    [DataMember]
+    [Required]
+    public readonly string ReservationId;
+
+    [DataMember]
+    public readonly DateTimeOffset Time;
+
+    [DataMember]
+    [Range(1, int.MaxValue)]
+    public readonly int NumberOfPeople;
+
+    public MakeReservationCommand(string reservationId, DateTimeOffset time, int numberOfPeople)
+    {
+        ReservationId = reservationId;
+        Time = time;
+        NumberOfPeople = numberOfPeople;
+    }
+
+    protected override IValidator<TMessage> CreateValidator()
+    {
+        return new Validator<TMessage>();
+    }
+}
+
+```
+
+Here, we have used the `RequiredAttribute` on the _ReferenceId_ member to define that it must have a value. In addition, we have used the `RangeAttribute` on the _NumberOfPeople_ field to ensure its value is greater than or equal to **1**. To actually enforce these constraints you can use the `Validator<T>` class. Basically, the `Validator<T>` class uses all necessary components from the `System.ComponentModel.DataAnnotations` namespace to validate your message. Any error messages generated by the `ValidationAttributes` are then collected and returned in the form of an `ErrorInfo` instance.
+
+If you want more control over this type of validation, the `Validator<T>` class also accepts a delegate in its constructor which it will use to create a custom [ValidationContext](https://msdn.microsoft.com/en-us/library/system.componentmodel.dataannotations.validationcontext(v=vs.110).aspx). If you want to know more about how you can validate messages using `ValidationAttributes`, we refer to the documentation on MSDN.
+
+### The `ConstraintValidator<T>` class
