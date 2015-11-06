@@ -70,5 +70,5 @@ constraintSet.VerifyThat(m => m.InvitedPeople).Satisfies(new CollectionIsNotNull
 
 ```
 
-Here you can see that the specified _OrganizerId_ must be non-empty `Guid` by applying the `GuidIsNotEmptyConstraint` to it. We also check whether or not the specified collection of invited people is not **null** and contains at least one person. Note that in order to apply the `CollectionIsNotNullOrEmptyConstraint<Guid>` we first have to cast the `List<Guid>` member to a member of type `ICollection<Guid>`, since we
+In the sample above we the specify that the _OrganizerId_ must be a non-empty `Guid` by applying the (built-in) `GuidIsNotEmptyConstraint` to it. We also check whether or not the specified collection of invited people is not **null** and contains at least one person. Note that in order to apply the `CollectionIsNotNullOrEmptyConstraint<Guid>` we first have to cast the `List<Guid>` member to a member of type `ICollection<Guid>`, since we
  
