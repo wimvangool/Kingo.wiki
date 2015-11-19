@@ -33,16 +33,16 @@ In the typical variant - the one Eric and Martin talk about - specifications are
        
         bool IsSatisfiedBy(TValue value);
 
-        bool IsNotSatisfiedBy(TValue value, out IErrorMessage errorMessage);
+        bool IsNotSatisfiedBy(TValue value, out IErrorMessageBuilder errorMessage);
 
         #endregion
     }
 ```
 
-As you can see in the definition above, the `IConstraint<TValue>` interface largely resembles the `ISpecification<T>` interface of Evans and Fowler, providing several methods to combine a constraint with another one (`.And()` & `.Or()`), to invert it (`.Invert()`) and to check whether or not the constraint is satisfied by a particular instance of `TValue` (`.IsSatisfiedBy(TValue)`). In addition, it also contains a method to check whether or not the constraint is _not_ satisfied by a certain instance of `TValue` (`IsNotSatisfiedBy(TValue, out IErrorMessage)`). When this method returns **true**, it returns the error message that was associated with the constraint that failed as well, which can then be used for typical stuff like throwing exceptions, logging or showing errors messages in the UI:
+As you can see in the definition above, the `IConstraint<TValue>` interface largely resembles the `ISpecification<T>` interface of Evans and Fowler, providing several methods to combine a constraint with another one (`.And()` & `.Or()`), to invert it (`.Invert()`) and to check whether or not the constraint is satisfied by a particular instance of `TValue` (`.IsSatisfiedBy(TValue)`). In addition, it also contains a method to check whether or not the constraint is _not_ satisfied by a certain instance of `TValue` (`IsNotSatisfiedBy(TValue, out IErrorMessageBuilder)`). When this method returns **true**, it returns the error message that was associated with the constraint that failed as well, which can then be used for typical stuff like throwing exceptions, logging or showing errors messages in the UI:
 
 ```csharp
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
     
     var constraint = CreateSomeConstraint();
     if (constraint.IsNotSatisfiedBy(someValue, out errorMessage))
@@ -72,7 +72,7 @@ The framework comes with many built-in constraints, mostly for basic comparison,
     var value = int.Parse(Console.ReadLine());
     var other = int.Parse(Console.ReadLine());
 
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
 
     var constraint = new IsEqualToConstraint<int>(other);
     if (constraint.IsNotSatisfiedBy(value, out errorMessage))
@@ -95,7 +95,7 @@ If you want to supply your own error message, use the one of the `.WithErrorMess
     var value = int.Parse(Console.ReadLine());
     var other = int.Parse(Console.ReadLine());
 
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
 
     var constraint = new IsEqualToConstraint<int>(other).WithErrorMessage("The first value ({member.Value}) was different from the second value ({constraint.Other}).");
     if (constraint.IsNotSatisfiedBy(value, out errorMessage))
@@ -111,6 +111,8 @@ If you want to supply your own error message, use the one of the `.WithErrorMess
 
 The error message you supply for a constraint must be a valid [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates). When a constraint fails, it formats this template by supplying argument-values for the **member** and the **constraint** identifiers in the string. The **member** identifier can be used to display information about the member or value that was checked by the constraint, whereas the **constraint** identifier is replaced by the constraint that failed. Since the `StringTemplate` class supports access of fields and properties of the arguments provided, you can display things like name, value and type about a **member** or any parameters of the **constraint**, such as the _other_ value provided for the `IsEqualToConstraint<int>`. By default, you can access the following properties/information of a **member** inside the error message:
 
+* `member` (`string`) - The fully qualified name of a member, or a friendly format of the type of the member.
+* `member.DisplayName` (`string`) - Same as using `member`
 * `member.FullName` (`string`) - The fully qualified name of a member.
 * `member.Name` (`string`) - The simple name of a member.
 * `member.Value` (`object`) - The value of a member.
@@ -123,7 +125,7 @@ One of the primary design principles of the Specification Pattern is that you ca
 
 ```csharp
     var value = int.Parse(Console.ReadLine());
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
 
     var isLargerThanOrEqualToTwo = new IsGreaterThanOrEqualToConstraint<int>(2);
     var isSmallerThanOrEqualToEight = new IsSmallerThanOrEqualToConstraint<int>(8);
@@ -142,7 +144,7 @@ You can also combine constraints using one of the logical `Or()` overloads:
 
 ```csharp
     var value = int.Parse(Console.ReadLine());
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
 
     var isEqualToTwo = new IsEqualToConstraint<int>(2);
     var isEqualToEight = new IsEqualToConstraint<int>(8);
@@ -156,22 +158,22 @@ You can also combine constraints using one of the logical `Or()` overloads:
 
 As you can guess, the resulting composite constraint will fail if the supplied value is neither **2** or **8**. However, because a logical OR-constraint will, by definition, fail only if _all_ of its child-constraints fail, it's not obvious what the resulting error message will be in this case. In scenarios like the one above, where you don't supply your own error message, an OR-constraint will fall back to a default error message, which will be something along the lines of _'Value (x) is not valid'_.
 
-To provide a better error message, you can simply change the error message of the OR-constraint, just as we demonstrated ealier:
+To provide a better error message, you can simply change the error message of the OR-constraint in the way we demonstrated earlier:
 
 ```csharp
-    var constraint = isEqualToTwo.Or(isEqualToEight).WithErrorMessage("{member.FullName} ({member.Value}) must be equal to either 2 or 8.");
+    var constraint = isEqualToTwo.Or(isEqualToEight).WithErrorMessage("{member} ({member.Value}) must be equal to either 2 or 8.");
 ```
 
 This improves the error message, but hardcoding the values of the child-constraints into the error message is not very convenient. You could, of course, use basic string-formatting to create the error message dynamically, but an even better way is to **rename** the child-constraints and refer to these constraints by this name in the template string:
 
  ```csharp
     var value = int.Parse(Console.ReadLine());
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
 
     var isEqualToTwo = new IsEqualToConstraint<int>(2).WithName("left");
     var isEqualToEight = new IsEqualToConstraint<int>(8).WithName("right");
 
-    var constraint = isEqualToTwo.Or(isEqualToEight).WithErrorMessage("{member.FullName} ({member.Value}) must be equal to either {left.Other} or {right.Other}.");
+    var constraint = isEqualToTwo.Or(isEqualToEight).WithErrorMessage("{member} ({member.Value}) must be equal to either {left.Other} or {right.Other}.");
     if (constraint.IsNotSatisfiedBy(value, out errorMessage))
     {
         // Value (value) must be equal to either 2 or 8.
@@ -183,14 +185,14 @@ The `.WithName()` overloads take a `string` or `Identifier` as the new name of t
 
  ```csharp
     var value = int.Parse(Console.ReadLine());
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
 
     var isEqualToTwo = new IsEqualToConstraint<int>(6).WithName("a");
     var isLargerThanOrEqualToTen = new IsGreaterThanOrEqualToConstraint<int>(10).WithName("b");
     var isSmallerThanOrEqualToTwenty = new IsSmallerThanOrEqualToConstraint<int>(20).WithName("c");
 
     var andConstraint = isLargerThanOrEqualToTen.And(isSmallerThanOrEqualToTwenty);
-    var orConstraint = isEqualToTwo.Or(andConstraint).WithErrorMessage("{member.FullName} ({member.Value}) must be equal to {a.Other} or be in the range of [{b.Other}, {c.Other}].");
+    var orConstraint = isEqualToTwo.Or(andConstraint).WithErrorMessage("{member} ({member.Value}) must be equal to {a.Other} or be in the range of [{b.Other}, {c.Other}].");
 
     if (orConstraint.IsNotSatisfiedBy(value, out errorMessage))
     {
@@ -208,16 +210,16 @@ The third and final logical operation you can apply to a constraint is _negation
 
 ```csharp
     var value = int.Parse(Console.ReadLine());
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
 
-    var constraint = new IsEqualToConstraint<int>(10).Invert("{member.FullName} ({member.Value}) is not supposed to be equal to {constraint.Other}.");
+    var constraint = new IsEqualToConstraint<int>(10).Invert("{member} ({member.Value}) is not supposed to be equal to {constraint.Other}.");
     if (constraint.IsNotSatisfiedBy(value, out errorMessage))
     {
         Console.WriteLine(errorMessage.ToString());
     }
 ```
 
-Note that you cannot change the error message or name of an inverted constraint once it has been created, because all `.Invert()` overloads return an instance of `IConstraint<TValue>` - not of `IConstraintWithErrorMessage`. If you don't specify a custom name or error message to the `.Invert()` method, the returned constraint will use its default name or error message.
+Note that you cannot change the error message or name of an inverted constraint once it has been created, because all `.Invert()` overloads return an instance of `IConstraint<TValue>` - not of `IConstraintWithErrorMessage<TValue>`. If you don't specify a custom name or error message to the `.Invert()` method, the returned constraint will use its default name or error message.
 
 ### Built-in Constraints
 _TODO..._
@@ -234,7 +236,7 @@ If you want to implement your own constraint it would, technically speaking, be 
 
 ```
 
-Note that it is a good habit to make you constraints **sealed**. Assuming you want to be able to inject the color to check for into the constraint, add the following code to the class:
+Note that it is a good habit to make your constraints **sealed** and **immutable**. Assuming you want to be able to inject the color to check for into the constraint, add the following code to the class:
 
 ```csharp
         private readonly Color _color;
@@ -303,7 +305,7 @@ Your constraint class should now compile. However, if someone would write and ru
 
 ```csharp
     var value = Color.FromName(Console.ReadLine());
-    IErrorMessage errorMessage;
+    IErrorMessageBuilder errorMessage;
 
     var constraint = new IsColorConstraint(Color.Yellow);
     if (constraint.IsNotSatisfiedBy(value, out errorMessage))
@@ -318,7 +320,7 @@ If you implement a custom constraint, you may want to change the default error m
 
         protected override StringTemplate ErrorMessageIfNotSpecified
         {
-            get { return StringTemplate.Parse("{member.FullName} ({member.Value}) does not match the expected color '{constraint.Color}'."); }
+            get { return StringTemplate.Parse("{member} ({member.Value}) does not match the expected color '{constraint.Color}'."); }
         }
 
 ```
@@ -331,7 +333,7 @@ The last thing you may want to consider is overriding the `.Invert(StringTemplat
 
         public override IConstraintWithErrorMessage<Color> Invert(StringTemplate errorMessage, Identifier name = null)
         {
-            return new ConstraintInverter<Color>(this, "{member.FullName} ({member.Value}) should not match the color '{constraint.Color}'.")
+            return new ConstraintInverter<Color>(this, "{member} ({member.Value}) should not match the color '{constraint.Color}'.")
                 .WithErrorMessage(errorMessage)
                 .WithName(name);
         }
@@ -424,4 +426,4 @@ Now if we were to take our `IsColorConstraint` class from the previous paragraph
 
 ```
 
-This concludes part one on the implementation of the Specification Pattern by constraints. Ready for more? Take a look at [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)), where we discuss constraint _pipelines_.
+This concludes part one on the implementation of the Specification Pattern by constraints. In [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)) we discuss using constraints as _filters_ inside a **Pipes-and-Filters Pattern**.
