@@ -426,4 +426,4 @@ Now if we were to take our `IsColorConstraint` class from the previous paragraph
 
 ```
 
-This concludes part one on the implementation of the Specification Pattern by constraints. In [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)) we discuss using constraints as _filters_ inside a **Pipes-and-Filters Pattern**.
+This concludes part one on the implementation of the Specification Pattern by constraints. In [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern) we discuss using constraints as _filters_ inside a **Pipes-and-Filters Pattern**.
