@@ -10,7 +10,7 @@
 * [Built-in filter-constraints](#built-in-filter-constraints)
 * [Implementing a custom filter-constraint](#implementing-a-custom-filter-constraint)
 
-In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)), we discussed the _Specification Pattern_ and how this pattern is implemented in the `Kingo.BuildingBlocks` framework using the following interfaces and classes:
+In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern), we discussed the _Specification Pattern_ and how this pattern is implemented in the framework using the following interfaces and classes:
 
 * The `IConstraint<TValue>` interface defines the basic members of a constraint.
 * The `IConstraintWithErrorMessage<TValue>` interface extends the `IConstraint<TValue>` interface by adding methods to update the name of error message of a constraint.
@@ -270,5 +270,4 @@ In this case, the documentation of the `Color.FromName(string name)` method tell
 When implementing filter-constraints, always look for opportunities like this to improve the performance of your constraint.
 
 This concludes Part Two. Now take a cup of coffee and prepare for [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)), where we'll look at using constraints to implement validation logic.
-
 
