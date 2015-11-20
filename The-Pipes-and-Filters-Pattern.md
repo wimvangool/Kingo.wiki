@@ -269,4 +269,4 @@ In this case, the documentation of the `Color.FromName(string name)` method tell
 
 When implementing filter-constraints, always look for opportunities like this to improve the performance of your constraint.
 
-This concludes Part Two. Next up is[Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)), where we'll look at using constraints to implement **validation** logic.
+This concludes Part Two. Next up is[Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-ConstraintValidator), where we'll look at using constraints to implement **validation** logic.
