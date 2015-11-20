@@ -1,0 +1,153 @@
+### Overview
+
+In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) we introduced the _Specification Pattern_ and how this pattern is implemented through the `IConstraint<TValue>` interface and `Constraint<TValue>` class. The [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern), we saw how you can use filter-constraints to create a _constraint pipeline_, where each filter-constraint validates and transforms a value and then hands it to the next constraint. These filter-constraints all implement the `IFilter<TValueIn, TValueOut>` interface and most inherit from the `Filter<TValueIn, TValueOut>` base class.  In this part, we'll be using constraints to **validate** on members of a certain type.
+
+### Messages and DTO's
+In virtually all software environments, _messages_ play an important role in exchanging information between processes and applications. In .NET, messages are often modeled as classes with public fields or properties, which are also known as _Data Transfer Objects_. Data Transfer Objects (DTO's) are objects that are merely meant to transport data from one place to another. In contrast to 'regular' objects in the Object-Oriented world, DTO's don't actively protect the members that carry the data from corruption. Instead, they just allow any type-compatible value to be assigned to their members, either through their constructor or through their properties:
+
+```csharp
+
+public sealed class MakeReservationCommand
+{
+    public readonly string ReservationId;
+    public readonly int NumberOfPeople;
+    public readonly DateTimeOffset Time;
+
+    // DTO's typically just assign the values they are given without performing any checks on that data.
+    public MakeReservationCommand(string reservationId, int numberOfPeople, DateTimeOffset time)
+    {
+        ReservationId = reservationId;
+        NumberOfPeople = numberOfPeople;
+        Time = time;
+    }
+}
+
+```
+
+The example above shows a typical implementation of a message (DTO). Here you can see that the constructor simply assigns the values that are provided to it, but does not perform any argument-checks. This is by design, because messages are usually serialized to be transported over a wire and then deserialized at the receiver's side. When deserialized, it is not guaranteed that the constructor is called, so it would be unsafe to assume all values the message carries are valid after it has been received and instantiated. In other words: messages that are being serialized and deserialized before being processed are susceptible to carry invalid values, even when they are implemented as immutable objects where the constructors perform argument-checks. Hence, it is better to omit these checks altogether and just accept that messages can be in a so-called **invalid state**. _(For a more in-depth discussion on messages and their design, we refer to [this page](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Messages))_.
+
+Of course, we do have to **validate** a message before we can actually start to _process_ it. Validation can be implemented in any way you like, but on this page we're going to implement it using the `ConstraintValidator<T>` class. This class implements the `IValidator<T>` interface and uses [constraints](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) and [filters](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern) to declare constraints on the members of a message, which are then checked when its `IValidate(T instance)` method is called. With validation-logic added, a message could look something like this:
+
+```csharp
+
+[DataContract]
+public sealed class MakeReservationCommand : Message<MakeReservationCommand>
+{
+    [DataMember] public readonly string ReservationId;
+    [DataMember] public readonly int NumberOfPeople;
+    [DataMember] public readonly DateTimeOffset Time;
+
+    // DTO's typically just assign the values they are given without performing any checks on that data.
+    public MakeReservationCommand(string reservationId, int numberOfPeople, DateTimeOffset time)
+    {
+        ReservationId = reservationId;
+        NumberOfPeople = numberOfPeople;
+        Time = time;
+    }
+
+    protected override IValidator<MakeReservationCommand> CreateValidator()
+    {
+        var validator = new ConstraintValidator<MakeReservationCommand>();
+
+        validator.VerifyThat(m => m.ReservationId).IsNotNullOrEmpty("{member} ({member.Value}) must be specified.");
+        validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThan(0, "{member} ({member.Value}) is not valid. A reservation must be made for at least one person.");
+
+        return validator;
+    }
+}
+
+```
+
+Here you can see that we use the `ConstraintValidator<T>` class to add a constraint to the `ReservationId` and one to the `NumberOfPeople` members, along with some appropriate error messages. Also note that we have updated the `MakeReservationCommand` class to inherit from the `Message<TMessage>` base class ([discussed here](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Messages#the-validatortmessage-class)), which declares the virtual `CreateValidator<T>` method. The `Message<TMessage>` base class contains a `Validate()` method that will use the validator to validate itself and returns a instance of the `ErrorInfo` class containing all error messages for members that were not valid. The following code creates a new instance of a message, validates it and then prints any errors messages:
+
+```csharp
+
+var reservationId = Console.ReadLine();
+var numberOfPeople = int.Parse(Console.ReadLine());
+var time = Clock.Current.LocalDateAndTime().AddDays(1);
+
+var message = new MakeReservationCommand(reservationId, numberOfPeople, time);
+var errorInfo = message.Validate();
+if (errorInfo.HasErrors)
+{
+    foreach (var memberError in errorInfo.MemberErrors)
+    {
+        Console.WriteLine("{0} is not valid: {1}.", memberError.Key, memberError.Value);
+    }
+}
+
+```
+
+These examples show only the basic usage of the `ConstraintValidator<T>` class. In the next few paragraphs we will provide more samples and explain how it all works in detail. It all starts with the `MemberConstraintSet<T>` class...
+
+### The `MemberConstraintSet<T>` class
+The `MemberConstraintSet<T>` class represents a set of constraints that have been specified for a specific type and its members. Its `.VerifyThatInstance()` method lets you specify a constraint for the whole type `T`, whereas the `.VerifyThat()` overloads lets you specify or add constraints for the members of `T`: 
+
+```csharp
+
+public class MemberConstraintSet<T> : IMemberConstraintSet<T>, IErrorMessageWriter<T>
+{
+    public IMemberConstraint<T, T> VerifyThatInstance() { }
+
+    public IMemberConstraint<T, TValue> VerifyThat(Expression<Func<T, TValue>> fieldOrProperty) { }
+
+    public IMemberConstraint<T, TValue> VerifyThat(Func<T, TValue> fieldOrProperty, string fieldOrPropertyName) { }
+
+    public IMemberConstraint<T, TValue> VerifyThat(Func<T, TValue> fieldOrProperty, Identifier fieldOrPropertyName) { }
+}
+
+```
+
+All these methods return an instance of type `IMemberConstraint<T, TValue>`, where `T` is the parent type and `TValue` is the type of the instance or member the constraint can be added for. The `IMemberConstraint<T, TValue>` specifies several overloads to add constraints to it. The basic ones are:
+
+```csharp
+
+public interface IMemberConstraint<T, TValue> : IMemberConstraint<T>
+{
+    IMemberConstraint<T, TValue> Satisfies(Func<TValue, bool> constraint);
+
+    IMemberConstraint<T, TValue> Satisfies(IConstraint<TValue> constraint);
+
+    IMemberConstraint<T, TValue> Satisfies(Func<T, IConstraint<TValue>> constraintFactory);
+}
+
+```
+
+Together they allow you to add constraints for a certain type and its members using an elegant, fluent syntax. Suppose, for example, we are implementing an online agenda and we want to be able schedule appointments with other people, then we _could_ define a `ScheduleAppointmentCommand` as follows:
+
+```csharp
+
+public sealed class ScheduleAppointmentCommand
+{
+    public readonly Guid OrganizerId;
+    public readonly Guid[] PeopleInvited;
+    public readonly DateTimeOffset StartTime;
+    public readonly DateTimeOffset EndTime;
+
+    public ScheduleAppointmentCommand(Guid organizerId, IEnumerable<Guid> peopleInvited, DateTimeOffset startTime, DateTimeOffset endTime)
+    {
+        OrganizerId = organizerId;
+        PeopleInvited = peopleInvited.ToArray();
+        StartTime = startTime;
+        EndTime = endTime;
+    }
+}
+
+```
+
+This message defines _who_ scheduled the appointment (_OrganizerId_), _who_ is invited (_PeopleInvited_) and _when_ the appointment should be scheduled (_StartTime_ and _EndTime_). Now suppose we want to validate this message using constraints, then we could create a new instance of the `MemberConstraintSet<T>` class and add the constraints like this:
+
+```csharp
+
+var constraintSet = new MemberConstraintSet<ScheduleAppointmentCommand>();
+
+constraintSet.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime);
+constraintSet.VerifyThat(m => m.OrganizerId).Satisfies(new GuidIsNotEmptyConstraint());
+constraintSet.VerifyThat(m => m.InvitedPeople).Satisfies(new CollectionIsNotNullOrEmptyConstraint<Guid[]>());
+
+```
+
+In the sample above we the specify that the _OrganizerId_ must be a non-empty `Guid` by applying the (built-in) `GuidIsNotEmptyConstraint` to it. We also check whether or not the specified collection of invited people is not **null** and contains at least one person.
+
+_TODO..._ 
+ 
