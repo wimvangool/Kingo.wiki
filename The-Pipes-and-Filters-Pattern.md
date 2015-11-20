@@ -1,6 +1,6 @@
 ### Overview
 
-* [The `IFilter<TValueIn, TValueOut>` interface](#the-iconstrainttvaluein-tvalueout-interface)
+* [The `IFilter<TValueIn, TValueOut>` interface](#the-ifiltertvaluein-tvalueout-interface)
 * [Creating a constraint pipeline](#creating-a-constraint-pipeline)
 * [The `.MapInputToOutput()` method](#the-mapinputtooutput-method)
 * [The `IFilterWithErrorMessage<TValueIn, TValueOut>` interface](#the-ifilterwitherrormessagetvaluein-tvalueout-interface)
