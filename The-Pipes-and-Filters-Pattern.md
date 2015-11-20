@@ -3,9 +3,9 @@
 * [The `IFilter<TValueIn, TValueOut>` interface](#the-iconstrainttvaluein-tvalueout-interface)
 * [Creating a constraint pipeline](#creating-a-constraint-pipeline)
 * [The `.MapInputToOutput()` method](#the-mapinputtooutput-method)
-* [The `IFilterWithErrorMessage<TValueIn, TValueOut>` interface](#the-iconstraintwitherrormessagetvaluein-tvalueout-interface)
-* [The `IsInstanceOfConstraint<TValueIn, TValueOut> class`](#the-isinstanceofconstrainttvaluein-tvalueout-class)
-* [The `AsConstraint<TValueIn, TValueOut>` class](#the-asconstrainttvaluein-tvalueout-class)
+* [The `IFilterWithErrorMessage<TValueIn, TValueOut>` interface](#the-ifilterwitherrormessagetvaluein-tvalueout-interface)
+* [The `IsInstanceOfFilter<TValueIn, TValueOut> class`](#the-isinstanceoffiltertvaluein-tvalueout-class)
+* [The `AsFilter<TValueIn, TValueOut>` class](#the-asfiltertvaluein-tvalueout-class)
 * [Using AND, OR and INVERT on filter-constraints](#using-and-or-and-invert-on-filter-constraints)
 * [Built-in filter-constraints](#built-in-filter-constraints)
 * [Implementing a custom filter-constraint](#implementing-a-custom-filter-constraint)
@@ -19,11 +19,11 @@ In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specif
 In this part, we introduce the `IFilter<TValueIn, TValueOut>` interface and related types, which basically allow you to create a _pipeline_ of constraints, where each constraint not only validates a value, but also transforms and outputs a value, so that it can be used by the next constraint, and so on.
 
 ### The `IFilter<TValueIn, TValueOut>` interface
-The `IFilter<TValueIn, TValueOut>` extends the `IFilter<TValue>` interface by adding the following members:
+The `IFilter<TValueIn, TValueOut>` extends the `IConstraint<TValue>` interface by adding the following members:
 
 ```csharp
 
-public interface IFilter<TValueIn, TValueOut> : IFilter<TValueIn>
+public interface IFilter<TValueIn, TValueOut> : IConstraint<TValueIn>
 {
     IFilter<TValueIn, TResult> And<TResult>(IFilter<TValueOut, TResult> constraint);
 
@@ -71,10 +71,10 @@ _Image here..._
 ### The `.MapInputToOutput()` method
 Since the `HasValueFilter<TValue>` 'transforms' a `Nullable<TValue>` to an instance of `TValue`, it implements the `IFilter<TValue?, TValue>` interface (where `TValue` must be a value type). You could say that this constraint is a native filter-constraint. 
 
-On the other hand, the `IsSmallerThanConstraint<int>` is just a 'regular' constraint that checks but does not transform its input value, and so it does not implement the `IFilter<TValueIn, TValueOut>` interface. To use it inside the constraint pipeline, you can call the `.MapInputToOutput()` method on this constraint - which is part of the `IFilter<TValue>` interface (and we didn't show earlier). The `.MapInputToOuput()` method converts this constraint into one that implements the `IFilter<TValue, TValue>` interface - just passing along the input value when the constraint was satisfied by it. This trick makes it possible to use _any_ constraint inside a constraint pipeline - whether you actually transform the value or not.
+On the other hand, the `IsSmallerThanConstraint<int>` is just a 'regular' constraint that checks but does not transform its input value, and so it does not implement the `IFilter<TValueIn, TValueOut>` interface. To use it inside the constraint pipeline, you can call the `.MapInputToOutput()` method on this constraint - which is part of the `IConstraint<TValue>` interface (and we didn't show earlier). The `.MapInputToOuput()` method converts this constraint into one that implements the `IFilter<TValue, TValue>` interface - just passing along the input value when the constraint was satisfied by it. This trick makes it possible to use _any_ constraint inside a constraint pipeline - whether you actually transform the value or not.
 
 ### The `IFilterWithErrorMessage<TValueIn, TValueOut>` interface
-Most constraints that implement the `IFilter<TValueIn, TValueOut>` interface also implement the `IFilterWithErrorMessage<TValueIn, TValueOut>`  interface. Just like its brother - the `IFilterWithErrorMessage<TValue>` interface - this interface adds methods to a constraint to update its name or error message:
+Most constraints that implement the `IFilter<TValueIn, TValueOut>` interface also implement the `IFilterWithErrorMessage<TValueIn, TValueOut>`  interface. Just like its brother - the `IConstraintWithErrorMessage<TValue>` interface - this interface adds methods to a constraint to update its name or error message:
 
 ```csharp
 
@@ -91,7 +91,7 @@ public interface IFilterWithErrorMessage<TValueIn, TValueOut> : IFilter<TValueIn
 
 ```
 
-Its utility is in the fact that the `IFilterWithErrorMessage<TValueIn, TValueOut>` methods preserve the type information of the filter-constraint implementing it - that is, it returns instance of `IFilterWithErrorMessage<TValueIn, TValueOut>` instead of `IFilterWithErrorMessage<TValueIn>`:
+Its utility over the `IConstraintWithErrorMessage<TValue>` interface is in the fact that the `IFilterWithErrorMessage<TValueIn, TValueOut>` methods preserve the type information of the filter-constraint implementing it - that is, it returns instance of `IFilterWithErrorMessage<TValueIn, TValueOut>` instead of `IConstraintWithErrorMessage<TValueIn>`:
 
 ```csharp
 
@@ -140,9 +140,9 @@ string valueOut;
 IErrorMessageBuilder errorMessage;
 
 var isNotNull = new IsNotNullConstraint().MapInputToOutput();
-var asString = new AsFilter<object, string>();
+var isString = new AsFilter<object, string>();
 var containsValue = new StringContainsConstraint("Some value").MapInputToOutput();
-var constraint = isNotNull().And(asString).And(containsValue);
+var constraint = isNotNull().And(isString).And(containsValue);
 if (constraint.IsNotSatisfiedBy(valueIn, out errorMessage, out valueOut))
 {
     Console.WriteLine(errorMessage.ToString());
@@ -155,7 +155,7 @@ else
 ```
 
 ### Using AND, OR and INVERT on filter-constraints
-Since the `IFilter<TValueIn, TValueOut>` extends the `IFilter<TValue>` interface, all types that implement the former also support the logical operator methods defined by the latter. In other words, we can still use `.And(IFilter<TValueIn>)`, `.Or(IFilter<TValueIn>)` and `.Invert(StringTemplate, Identifier)` on a filter-constraint - no strings attached. However, because these methods are not overloaded by the `IFilter<TValueIn, TValueOut>` interface, you will lose the ability to chain the resulting constraint, unless you call `.MapInputToOutput()` on the result:
+Since the `IFilter<TValueIn, TValueOut>` extends the `IConstraint<TValue>` interface, all types that implement the former also support the logical operator methods defined by the latter. In other words, we can still use `.And(IConstraint<TValueIn>)`, `.Or(IConstraint<TValueIn>)` and `.Invert(StringTemplate, Identifier)` on a filter-constraint - no strings attached. However, because these methods are not overloaded by the `IFilter<TValueIn, TValueOut>` interface, you will lose the ability to chain the resulting constraint, unless you call `.MapInputToOutput()` on the result:
 
 ```csharp
 object value = GetSomeValue();
@@ -165,7 +165,7 @@ var isInt = new IsInstanceOfFilter<object, int>().WithName("a");
 var isString = new IsInstanceOfFilter<object, string>().WithName("b");
 
 // Result is of type IFilterWithErrorMessage<object>.
-var constraint = isInt.Or(isString).WithErrorMessage("{member.FullName} ({member.Type}) must be of type '{a.Type.Name}' or '{b.Type.Name}'."); 
+var constraint = isInt.Or(isString).WithErrorMessage("{member} ({member.Type}) must be of type '{a.Type.Name}' or '{b.Type.Name}'."); 
 if (constraint.IsNotSatisfiedBy(value, out errorMessage))
 {
     // Value (type) must be of type 'Int32' or `String`.
@@ -222,7 +222,7 @@ Also, don't forget to define a custom error message that is a little bit more de
 
     protected override StringTemplate ErrorMessageIfNotSpecified
     {
-        get { return StringTemplate.Parse("{member.FullName} ({member.Value}) is not a valid color'."); }
+        get { return StringTemplate.Parse("{member} ({member.Value}) is not a valid color."); }
     }
 
 ```
@@ -247,7 +247,7 @@ Finally, implement the constraint-logic by overriding the `IsSatisfiedBy(string,
 
 ```
 
-Your constraint should now compile and be ready to use. There is still room for improvement, however. Note that the base implementation of the `IsSatisfiedBy(string)` method (the one _without_ the output parameter inherited from the `IFilter<TValueIn>` interface), just calls the `IsSatisfiedBy(string, out Color)` with a dummy out parameter. In some cases, this doesn't matter much, but in this case we pay a penalty that we don't have to pay when the `IsSatisfiedBy(string)` method is called, namely catching the `Exception` if the conversion fails, which is relatively expensive. If all we need to do is to check whether or not the input value _would_ convert without performing the actual conversion, we can sometimes optimize the `IsSatisfiedBy(TValue)` method by providing a different implementation.
+Your constraint should now compile and be ready to use. There is still room for improvement, however. Note that the base implementation of the `IsSatisfiedBy(string)` method (the one _without_ the output parameter inherited from the `IConstraint<TValueIn>` interface), just calls the `IsSatisfiedBy(string, out Color)` with a dummy out parameter. In some cases, this doesn't matter much, but in this case we pay a penalty that we don't have to pay when the `IsSatisfiedBy(string)` method is called, namely catching the `Exception` if the conversion fails, which is relatively expensive. If all we need to do is to check whether or not the input value _would_ convert without performing the actual conversion, we can sometimes optimize the `IsSatisfiedBy(TValue)` method by providing a different implementation.
 
 In this case, the documentation of the `Color.FromName(string name)` method tells us that the conversion will succeed if and only if _name_ resembles the name of one of the values of the `KnownColor` enumeration. As such, we can simply check if the provided value meets this requirement inside the `IsSatisfiedBy(string)` method:
 
@@ -269,4 +269,4 @@ In this case, the documentation of the `Color.FromName(string name)` method tell
 
 When implementing filter-constraints, always look for opportunities like this to improve the performance of your constraint.
 
-This concludes Part Two. Now take a cup of coffee and prepare for [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)), where we'll look at using constraints to implement validation logic.
+This concludes Part Two. Next up is[Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)), where we'll look at using constraints to implement **validation** logic.
