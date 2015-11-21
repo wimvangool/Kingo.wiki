@@ -1,9 +1,15 @@
 ### Overview
 
+* Messages and DTO's
+* The MemberConstraintSet<T> class
+* The IErrorMessageReader interface
+* The ConstraintValidator<T> class
+* ...
+
 In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) we introduced the _Specification Pattern_ and how this pattern is implemented through the `IConstraint<TValue>` interface and `Constraint<TValue>` class. The [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern), we saw how you can use filter-constraints to create a _constraint pipeline_, where each filter-constraint validates and transforms a value and then hands it to the next constraint. These filter-constraints all implement the `IFilter<TValueIn, TValueOut>` interface and most inherit from the `Filter<TValueIn, TValueOut>` base class.  In this part, we'll be using constraints to **validate** on members of a certain type.
 
 ### Messages and DTO's
-In virtually all software environments, _messages_ play an important role in exchanging information between processes and applications. In .NET, messages are often modeled as classes with public fields or properties, which are also known as _Data Transfer Objects_. Data Transfer Objects (DTO's) are objects that are merely meant to transport data from one place to another. In contrast to 'regular' objects in the Object-Oriented world, DTO's don't actively protect their data corruption. Instead, they just allow any type-compatible value to be assigned to their members, either through their constructor or through their properties:
+In virtually all software environments, _messages_ play an important role in exchanging information between processes and applications. In .NET, messages are often modeled as classes with public fields or properties, which are also known as _Data Transfer Objects_. Data Transfer Objects (DTO's) are objects that are merely meant to transport data from one place to another. In contrast to 'regular' objects in the Object-Oriented world, DTO's don't actively protect their data from corruption. Instead, they just allow any value to be assigned to their members, either through their constructor or through their properties:
 
 ```csharp
 
@@ -24,7 +30,7 @@ public sealed class MakeReservationCommand
 
 ```
 
-The example above shows a typical implementation of a message (DTO). Here you can see that the constructor simply assigns the values that are provided to it, but does not perform any argument-checks. This is by design, because messages are usually serialized to be transported over a wire and then deserialized at the receiver's side. When deserialized, it is not guaranteed that the constructor is called, so it would be unsafe to assume all values the message carries are valid after it has been received and instantiated. In other words: messages that are being serialized and deserialized before being processed are susceptible to carry invalid values, even when they are implemented as immutable objects where the constructors perform argument-checks. Hence, it is better to omit these checks altogether and just accept that messages can be in a so-called **invalid state**. _(For a more in-depth discussion on messages and their design, we refer to [this page](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Messages))_.
+The example above shows a typical implementation of a message (DTO). The constructor simply assigns the values that are provided to it and does not perform any argument-checks. This is by design, because messages are usually serialized to be transported over a wire and then deserialized at the receiver's side. When deserialized, it is not guaranteed that the constructor is called, so it would be unsafe to assume all values the message carries are valid after it has been received and instantiated. In other words: messages that are being serialized and deserialized before being processed are susceptible to carry invalid values, even when they are implemented as immutable objects where the constructors perform argument-checks. Hence, it is better to omit these checks altogether and just accept that messages can be in a so-called **invalid state**. _(For a more in-depth discussion on messages and their design, we refer to [this page](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Messages))_.
 
 Of course, we do have to **validate** a message before we can actually start to _process_ it. Validation can be implemented in any way you like, but on this page we're going to implement it using the `ConstraintValidator<T>` class. This class implements the `IValidator<T>` interface and uses [constraints](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) and [filters](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern) to declare constraints on the members of a message, which are then checked when its `IValidate(T instance)` method is called. With validation-logic added, a message could look something like this:
 
@@ -141,13 +147,86 @@ This message defines _who_ scheduled the appointment (_OrganizerId_), _who_ is i
 
 var constraintSet = new MemberConstraintSet<ScheduleAppointmentCommand>();
 
-constraintSet.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime);
+constraintSet.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime, "Invalid period specified.");
 constraintSet.VerifyThat(m => m.OrganizerId).Satisfies(new GuidIsNotEmptyConstraint());
 constraintSet.VerifyThat(m => m.InvitedPeople).Satisfies(new CollectionIsNotNullOrEmptyConstraint<Guid[]>());
 
 ```
 
-In the sample above we the specify that the _OrganizerId_ must be a non-empty `Guid` by applying the (built-in) `GuidIsNotEmptyConstraint` to it. We also check whether or not the specified collection of invited people is not **null** and contains at least one person.
+In the sample above we the specify that the _OrganizerId_ must be a non-empty `Guid` by applying the (built-in) `GuidIsNotEmptyConstraint` to it. We also check whether or not the specified collection of invited people is not **null** and contains at least one person. Finally, we check whether the specified time interval is valid. We do this by applying a constraint to the message instead to one of its specific members. Although it would be possible to do the following...
 
-_TODO..._ 
+```csharp
+
+constraintSet.VerifyThat(m => m.StartTime).Satisfies(m => new IsSmallerThanConstraint<DateTimeOffset>(m.EndTime));
+
+```
+
+...it is usually better to put constraints on members only if these constraints are not dependent on other members of a message. After all, if **StartTime** is not smaller than **EndTime**, which one of the two is invalid? Both perhaps? Note that is not necessarily wrong to assign a constraint to one or both members if their validity is interrelated, it's just that those interrelated constraints typically fit better on the message that on either specific member. This is why we use the `VerifyThatInstance()` method for this constraint.
+
+### The `IErrorMessageReader` interface
+Now, suppose we want to check whether or not a specific instance of the `ScheduleAppointmentCommand` class is valid using the `MemberConstraintSet<T>` class, then we can call its `WriteErrorMessages(ScheduleAppointmentCommand, IErrorMessageReader)` method and provide an `IErrorMessageReader`-instance to collect all error messages produced by the constraints. In order to collect these error messages, the `IErrorMessageReader` interface contains the following methods:
+
+```csharp
+
+public interface IErrorMessageReader
+{
+    void Add(IErrorMessageBuilder errorMessageBuilder, string memberName);
+
+    void Add(IErrorMessageBuilder errorMessageBuilder, string memberName, ErrorInheritanceLevel inheritanceLevel);
+
+    void Add(string errorMessage, string memberName);
+
+    void Add(string errorMessage, string memberName, ErrorInheritanceLevel inheritanceLevel);  
+}
+
+```
+
+As the `MemberConstraintSet<ScheduleAppointmentCommand>` instance checks all constraints and collects all the error messages it writes them to the provided reader. Depending on the specific reader implementation, these error messages can then be used for further processing, such as printing them on a screen:
+
+```csharp
+
+private sealed class ErrorMessagePrinter : ErrorMessageReader
+{
+    public override void Add(string errorMessage, string memberName, ErrorInheritanceLevel inheritanceLevel)
+    {
+        Console.WriteLine("-" + errorMessage);
+    }
+}
+
+var startTime = Clock.Current.LocalDateAndTime();
+var endTime = startTime.AddDays(-1);
+var command = new ScheduleAppointmentCommand(Guid.Empty, Enumerable.Empty<Guid>(), startTime, endTime);
+
+_constraintSet.WriteErrorMessages(command, new ErrorMessagePrinter());
+
+```
  
+If run inside a console application, the code above should print something like this in the console:
+
+- _OrganizerId (00000000-0000-0000-0000-000000000000) must not be empty._
+- _PeopleInvited must not be null and contain at least one element._
+
+You may notice that we don't expect error message _'Invalid period specified'_ to be printed, even though we specified an invalid period on the message. The reason for this is that the `MemberConstraintSet<T>` class has been designed to **only check instance-constraints** when all member-constraints **pass**. This design was based on the general assumption that instance constraints may be based on interrelating members that only make sense when those members pass their own constraints. For example, if `StartTime` and `EndTime` were nullable but required nonetheless, then you may want to put a constraint on both `StartTime` and `EndTime` to check whether or not a value has been set. Only if those pass, a constraint to check `StartTime < EndTime` makes sense. Since the `MemberConstraintSet<T>` class is not smart enough to detect whether any members used inside the instance constraints have failed their constraints, it simply skips the instance constraints when only a single member constraint has failed.
+
+### The `ConstraintValidator<T>` class
+The `ConstraintValidator<T>` class mentioned earlier is a sub-class of the `MemberConstraintSet<T>` class, thus inheriting all its features to dynamically add constraints for an instance or its members. What it adds to this is an implementation of the `IValidator<T>` interface, so that a call to `Validate(T)` will capture all error messages and returns them as an `ErrorInfo` instance:
+
+```csharp
+
+var startTime = Clock.Current.LocalDateAndTime();
+var endTime = startTime.AddDays(-1);
+var command = new ScheduleAppointmentCommand(Guid.Empty, Enumerable.Empty<Guid>(), startTime, endTime);
+
+var validator = new ConstraintValidator<ScheduleAppointmentCommand>();
+validator.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime, "Invalid period specified.");
+validator.VerifyThat(m => m.OrganizerId).Satisfies(new GuidIsNotEmptyConstraint());
+validator.VerifyThat(m => m.InvitedPeople).Satisfies(new CollectionIsNotNullOrEmptyConstraint<Guid[]>());
+
+// "OrganizerId" -> "OrganizerId (00000000-0000-0000-0000-000000000000) must not be empty."
+// "PeopleInvited" -> "PeopleInvited must not be null and contain at least one element."
+ErrorInfo errorInfo = validator.Validate(command);
+
+```
+
+Internally, the `ConstraintValidator<T>` class uses the `ErrorInfoBuilder` class - which implements `IErrorMessageReader` - to build and return the `ErrorInfo` instance.
+
