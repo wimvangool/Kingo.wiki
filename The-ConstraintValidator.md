@@ -110,7 +110,7 @@ All these methods return an instance of type `IMemberConstraint<T, TValue>`, whe
 
 public interface IMemberConstraint<T, TValue> : IMemberConstraint<T>
 {
-    IMemberConstraint<T, TValue> Satisfies(Func<TValue, bool> constraint);
+    IMemberConstraint<T, TValue> Satisfies(Func<TValue, bool> constraint, string errorMessage = null);
 
     IMemberConstraint<T, TValue> Satisfies(IConstraint<TValue> constraint);
 
@@ -189,7 +189,7 @@ private sealed class ErrorMessagePrinter : ErrorMessageReader
 {
     public override void Add(string errorMessage, string memberName, ErrorInheritanceLevel inheritanceLevel)
     {
-        Console.WriteLine("-" + errorMessage);
+        Console.WriteLine(errorMessage);
     }
 }
 
@@ -206,10 +206,10 @@ If run inside a console application, the code above should print something like 
 - _OrganizerId (00000000-0000-0000-0000-000000000000) must not be empty._
 - _PeopleInvited must not be null and contain at least one element._
 
-You may notice that we don't expect error message _'Invalid period specified'_ to be printed, even though we specified an invalid period on the message. The reason for this is that the `MemberConstraintSet<T>` class has been designed to **only check instance-constraints** when all member-constraints **pass**. This design was based on the general assumption that instance constraints may be based on interrelating members that only make sense when those members pass their own constraints. For example, if `StartTime` and `EndTime` were nullable but required nonetheless, then you may want to put a constraint on both `StartTime` and `EndTime` to check whether or not a value has been set. Only if those pass, a constraint to check `StartTime < EndTime` makes sense. Since the `MemberConstraintSet<T>` class is not smart enough to detect whether any members used inside the instance constraints have failed their constraints, it simply skips the instance constraints when only a single member constraint has failed.
+You may notice that we don't expect error message _'Invalid period specified'_ to be printed, even though we specified an invalid period on the message. The reason for this is that the `MemberConstraintSet<T>` class has been designed to **only check instance-constraints when all member-constraints pass**. This design was based on the general assumption that instance constraints may be based on interrelating members that only make sense when those members pass their own constraints. For example, if `StartTime` and `EndTime` were nullable but required nonetheless, then you may want to put a constraint on both `StartTime` and `EndTime` to check whether or not a value has been set. Only if those pass, a constraint to check `StartTime < EndTime` makes sense. Since the `MemberConstraintSet<T>` class is not smart enough to detect whether any members used inside the instance constraints have failed their constraints, it simply skips the instance constraints when only a single member constraint has failed.
 
 ### The `ConstraintValidator<T>` class
-The `ConstraintValidator<T>` class mentioned earlier is a sub-class of the `MemberConstraintSet<T>` class, thus inheriting all its features to dynamically add constraints for an instance or its members. What it adds to this is an implementation of the `IValidator<T>` interface, so that a call to `Validate(T)` will capture all error messages and returns them as an `ErrorInfo` instance:
+The `ConstraintValidator<T>` class mentioned earlier is a sub-class of the `MemberConstraintSet<T>` class, thus inheriting all its features to dynamically add constraints for a type and its members. What it adds to this is an implementation of the `IValidator<T>` interface, so that a call to `Validate(T)` will capture all error messages and returns them as an `ErrorInfo` instance:
 
 ```csharp
 
@@ -230,3 +230,52 @@ ErrorInfo errorInfo = validator.Validate(command);
 
 Internally, the `ConstraintValidator<T>` class uses the `ErrorInfoBuilder` class - which implements `IErrorMessageReader` - to build and return the `ErrorInfo` instance.
 
+### Using Extension Methods to add constraints
+Although a statement like this...
+
+```csharp
+
+validator.VerifyThat(m => m.OrganizerId).Satisfies(new GuidIsNotEmptyConstraint());
+
+```
+
+...works perfectly to make sure _OrganizerId_ is not empty, readability of your code may suffer if you add a lot of constraints like this. For this reason, the framework comes with several extension methods for the `IMemberConstraintBuilder<T, TValue>` interface that allow you to apply all built-in constraints in a slightly more readable fashion:
+
+```csharp
+
+validator.VerifyThat(m => m.OrganizerId).IsNotEmpty();
+
+```
+
+Some of these extension methods are completely generic, such as for all the basic comparison constraints, whereas others are restricted to members of a specific type, such as `Guid` in the example above. Adding extension methods for your own constraints is easy, as you can see from the implementation of the `IsNotEmpty()` extension method here:
+
+```csharp
+
+public static IMemberConstraintBuilder<T, Guid> IsNotEmpty<T>(this IMemberConstraintBuilder<T, Guid> member, string errorMessage = null)
+        {
+            if (member == null)
+            {
+                throw new ArgumentNullException("member");
+            }
+            return member.Satisfies(new GuidIsNotEmptyConstraint().WithErrorMessage(errorMessage));
+        }  
+
+```
+
+### Adding multiple constraints to a single member
+In some cases, checking the value of a member requires more than just a simple null-check or bounds-check. You may be want to check whether a value is equal to _either_ this _or_ that, or it must be greater than this but _also_ smaller than that, etc. In these situations you have several options to go for and we will discuss them here.
+
+#### Call `VerifyThat()` multiple times
+The simplest solution to add multiple constraints for a single member is to just call `validator.VerifyThat(m => m.Member)` multiple times for the same member:
+
+```csharp
+
+validator.VerifyThat(m => m.Value).IsGreaterThan(0);
+validator.VerifyThat(m => m.Value).IsSmallerThan(10);
+
+```
+
+When you do this, the validator will enforce all added constraints on the associated member, where the constraint that was added first is also checked first. Note that once a certain constraint for a certain member fails, the validator will not check any further constraints for that member.
+
+### Chaining constraints
+An alternative to the option mentioned above is to **chain** 
