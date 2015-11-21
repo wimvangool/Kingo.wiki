@@ -247,26 +247,30 @@ validator.VerifyThat(m => m.OrganizerId).IsNotEmpty();
 
 ```
 
-Some of these extension methods are completely generic, such as for all the basic comparison constraints, whereas others are restricted to members of a specific type, such as `Guid` in the example above. Adding extension methods for your own constraints is easy, as you can see from the implementation of the `IsNotEmpty()` extension method here:
+Some of these extension methods are completely generic, such as for all the basic comparison constraints, whereas others are restricted to members of a specific type, such as `Guid` in the example above. Adding extension methods for your own constraints is easy, as you can deduce from the implementation of the `IsNotEmpty()` extension method:
 
 ```csharp
 
 public static IMemberConstraintBuilder<T, Guid> IsNotEmpty<T>(this IMemberConstraintBuilder<T, Guid> member, string errorMessage = null)
-        {
-            if (member == null)
-            {
-                throw new ArgumentNullException("member");
-            }
-            return member.Satisfies(new GuidIsNotEmptyConstraint().WithErrorMessage(errorMessage));
-        }  
+{
+    if (member == null)
+    {
+        throw new ArgumentNullException("member");
+    }
+    return member.Satisfies(new GuidIsNotEmptyConstraint().WithErrorMessage(errorMessage));
+}  
 
 ```
 
-### Adding multiple constraints to a single member
-In some cases, checking the value of a member requires more than just a simple null-check or bounds-check. You may be want to check whether a value is equal to _either_ this _or_ that, or it must be greater than this but _also_ smaller than that, etc. In these situations you have several options to go for and we will discuss them here.
+Note that it's always a good idea to provide an optional parameter for a custom _errorMessage_, so that anyone can provide their own error messages if they like.
 
-#### Call `VerifyThat()` multiple times
-The simplest solution to add multiple constraints for a single member is to just call `validator.VerifyThat(m => m.Member)` multiple times for the same member:
+Now that we have covered the use of extension methods, we will stick to the use of extension methods in our examples, for it makes the code so much better to read.
+
+### Adding multiple constraints to a single member
+In some cases, checking the value of a member requires more than just a simple null-check or bounds-check. You may be want to check whether a value is equal to _either_ this _or_ that, or check that it is greater than this but _also_ smaller than that, etc. In these situations you have several options and we will discuss them here.
+
+#### Option 1 - Call `VerifyThat()` multiple times
+The simplest solution to add multiple constraints for a single member is to just call `validator.VerifyThat(m => m.Member)` multiple times for this member:
 
 ```csharp
 
@@ -275,7 +279,28 @@ validator.VerifyThat(m => m.Value).IsSmallerThan(10);
 
 ```
 
-When you do this, the validator will enforce all added constraints on the associated member, where the constraint that was added first is also checked first. Note that once a certain constraint for a certain member fails, the validator will not check any further constraints for that member.
+When you do this, the validator will enforce all added constraints on the associated member, where the constraint that was added first is also checked first. Note that once a certain constraint for a certain member fails, the validator will not check any other constraints for that member.
 
-### Chaining constraints
-An alternative to the option mentioned above is to **chain** 
+### Option 2 - Chaining constraints
+An alternative to repeating `validator.VerifyThat(m => m.Value)` several times is to **chain** constraints:
+
+```csharp
+
+validator.VerifyThat(m => m.Value).IsGreaterThan(0).IsSmallerThan(10);
+
+```
+
+This code has the same effect as in the previous example, but saves you some lines of code and is arguably a bit easier to read. Chaining constraints like this is possible because each call to `IMemberConstraintBuilder<T, TValue>.Satisfies()` returns another instance of the `IMemberConstraintBuilder<T, TValue>` type, allowing you to add as much constraints as you like using what is called a **fluent API**.
+
+Moreover, chaining constraints for a single member also allows you really put the **Pipes-and-Filters** pattern to use when a value must be checked in several steps, where each step may fail and produce its own error message:
+
+```csharp
+
+validator.VerifyThat(m => m.NumberAsString).IsNotNullOrEmpty().IsInt32().IsGreaterThan(0);
+
+```
+
+In this example, a string-member that actually represents a number is first checked to have a value at all. If so, the `IsInt32()` filter will check whether or not this value can be converted to an integer and parses it if it can. The integer value is then passed to the next constraint, which performs a bounds-check on this value. Not only does this result in a very elegant syntax, it also provides very specific error reporting capabilities, because each constraint or filter in the chain will supply its own error message if it fails.
+
+#### Option 3 - Combining option 1 and 2
+Although chaining constraints is great, the checks you can put into a constraint-pipeline are limited to the constraints that 'fit into' the pipeline. Suppose, for example, the `NumberAsString` member should not only be a number greater than **0**, but its length should also 
