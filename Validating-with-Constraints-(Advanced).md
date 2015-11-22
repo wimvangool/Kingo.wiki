@@ -11,3 +11,18 @@ validator.VerifyThat(m => m.NumberAsString.Length).IsInRange(1, 5);
 
 ```
 
+If this constraint fails, - `NumberAsString` has a length of  **7**, for example - you will get the following error message:
+
+_NumberAsString.Length (7) must be within the following range: [1, 5]._
+
+Note that the validator emits the **fully qualified name** of the member, which makes it easy to track down which member or property was invalid. Interestingly enough, if `NumberAsString` is **null**, we don't get a `NullReferenceException`, but a decent error message:
+
+_NumberAsString (\<null\>) must refer to an instance of an object._
+
+So how did that happen? Well, that's because when you supply an `Expression` to the `VerifyThat<T, TValue>(Expression<Func<T, TValue>>)` overload, the `MemberConstraintSet<T>` class will analyze your expression and **break it down  to a chain of smaller constraints** if you are applying a constraint to a member of a member. In this case, it rewrites you expression internally as:
+
+```csharp
+
+validator.VerifyThat(m => m.NumberAsString).IsNotNull().And((m, x) => x.Length).IsInRange(1, 5);
+
+```
