@@ -153,9 +153,9 @@ This message defines _who_ scheduled the appointment (_OrganizerId_), _who_ is i
 
 var constraintSet = new MemberConstraintSet<ScheduleAppointmentCommand>();
 
-constraintSet.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime, "Invalid period specified.");
 constraintSet.VerifyThat(m => m.OrganizerId).Satisfies(new GuidIsNotEmptyConstraint());
 constraintSet.VerifyThat(m => m.InvitedPeople).Satisfies(new CollectionIsNotNullOrEmptyConstraint<Guid[]>());
+constraintSet.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime, "Invalid period specified.");
 
 ```
 
@@ -212,7 +212,17 @@ If run inside a console application, the code above should print something like 
 - _OrganizerId (00000000-0000-0000-0000-000000000000) must not be empty._
 - _PeopleInvited must not be null and contain at least one element._
 
-You may notice that we don't expect error message _'Invalid period specified'_ to be printed, even though we specified an invalid period on the message. The reason for this is that the `MemberConstraintSet<T>` class has been designed to **only check instance-constraints when all member-constraints pass**. This design was based on the general assumption that instance constraints may be based on interrelating members that only make sense when those members pass their own constraints. For example, if `StartTime` and `EndTime` were nullable but required nonetheless, then you may want to put a constraint on both `StartTime` and `EndTime` to check whether or not a value has been set. Only if those pass, a constraint to check `StartTime < EndTime` makes sense. Since the `MemberConstraintSet<T>` class is not smart enough to detect whether any members used inside the instance constraints have failed their constraints, it simply skips the instance constraints when only a single member constraint has failed.
+You may notice that we don't expect error message _'Invalid period specified'_ to be printed, even though we specified an invalid period on the message. The reason for this is that the `MemberConstraintSet<T>` class has been designed to **only check instance-constraints when all member-constraints pass**. This design was based on the general assumption that **instance constraints may be based on interdependent members** that should only be checked/executed when those members pass their own constraints. For example, if `StartTime` and `EndTime` were nullable but required nonetheless, then you may want to put a constraint on both `StartTime` and `EndTime` to check whether or not a value has been set. Only if those pass, a constraint to check `StartTime < EndTime` makes sense:
+
+```csharp
+
+validator.VerifyThat(m => m.StartTime).HasValue();
+validator.VerifyThat(m => m.EndTime).HasValue();
+validator.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime);
+
+``` 
+
+Since the `MemberConstraintSet<T>` class is not smart enough to detect which members are used inside the instance constraints, it simply skips the instance constraints when a single member constraint has failed.
 
 ### The `ConstraintValidator<T>` class
 The `ConstraintValidator<T>` class mentioned earlier is a sub-class of the `MemberConstraintSet<T>` class, thus inheriting all its features to dynamically add constraints for a type and its members. What it adds to this is an implementation of the `IValidator<T>` interface, so that a call to `Validate(T)` will capture all error messages and returns them as an `ErrorInfo` instance:
@@ -224,9 +234,9 @@ var endTime = startTime.AddDays(-1);
 var command = new ScheduleAppointmentCommand(Guid.Empty, Enumerable.Empty<Guid>(), startTime, endTime);
 
 var validator = new ConstraintValidator<ScheduleAppointmentCommand>();
-validator.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime, "Invalid period specified.");
 validator.VerifyThat(m => m.OrganizerId).Satisfies(new GuidIsNotEmptyConstraint());
 validator.VerifyThat(m => m.InvitedPeople).Satisfies(new CollectionIsNotNullOrEmptyConstraint<Guid[]>());
+validator.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime, "Invalid period specified.");
 
 // "OrganizerId" -> "OrganizerId (00000000-0000-0000-0000-000000000000) must not be empty."
 // "PeopleInvited" -> "PeopleInvited must not be null and contain at least one element."
@@ -234,7 +244,31 @@ ErrorInfo errorInfo = validator.Validate(command);
 
 ```
 
-Internally, the `ConstraintValidator<T>` class uses the `ErrorInfoBuilder` class - which implements `IErrorMessageReader` - to build and return the `ErrorInfo` instance.
+Internally, the `ConstraintValidator<T>` class uses the `ErrorInfoBuilder` class - which implements `IErrorMessageReader` - to build and return an instance of the `ErrorInfo` class.  The `ErrorInfo` class is basically just a read-only bag of error messages, where each error message can be accessed by the name of the associated member:
+
+```csharp
+
+var errorInfo = validator.Validate(someMessage);
+string errorMessage;
+
+if (errorInfo.MemberErrors.TryGetValue("OrganizerId", out errorMessage))
+{
+    Console.WriteLine(errorMessage);
+}
+
+```
+
+Error messages that originate from failing **instance constraints** can be accessed directly through the `.Error` property:
+
+```csharp
+
+var errorInfo = validator.Validate(someMessage);
+
+Console.WriteLine(errorInfo.Error);
+
+```
+
+Incidentally, you may be wondering how an error message such as _"{member} is not valid."_ of an instance constraint is formatted, since a message has no name in and of itself. In these cases, the name of the **message type** is used as the name of the member, resulting in an error message like _"ScheduleAppointmentCommand is not valid."_
 
 ### Using Extension Methods to add constraints
 Although a statement like this...
