@@ -1,12 +1,18 @@
 ### Overview
 
-* Messages and DTO's
-* The MemberConstraintSet<T> class
-* The IErrorMessageReader interface
-* The ConstraintValidator<T> class
-* ...
+* [Messages and DTO's](#messages-and-dtos)
+* [The `MemberConstraintSet<T>` class](#the-memberconstraintsett-class)
+* [The `IErrorMessageReader` interface](#the-ierrormessagereader-interface)
+* [The `ConstraintValidator<T>` class](#the-constraintvalidatort-class)
+* [Using Extension Methods to add constraints](#using-extension-methods-to-add-constraints)
+* [Adding multiple constraints to a single member](#adding-multiple-constraints-to-a-single-member)
+    * [Option 1 - Call `VerifyThat()` multiple times](#option-1---call-verifythat-multiple-times)
+    * [Option 2 - Chaining constraints](#option-2---chaining-constraints)
+    * [Option 3 - Combining option 1 and 2](#option-3---combining-option-1-and-2)
+    * [Option 4 - Create and add a composite constraint](#option-4---create-and-add-a-composite-constraint)    
+    * [Option 5 - Create and apply a custom constraint](#option-5---create-and-apply-a-custom-constraint)
 
-In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) we introduced the _Specification Pattern_ and how this pattern is implemented through the `IConstraint<TValue>` interface and `Constraint<TValue>` class. The [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern), we saw how you can use filter-constraints to create a _constraint pipeline_, where each filter-constraint validates and transforms a value and then hands it to the next constraint. These filter-constraints all implement the `IFilter<TValueIn, TValueOut>` interface and most inherit from the `Filter<TValueIn, TValueOut>` base class.  In this part, we'll be using constraints to **validate** on members of a certain type.
+In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) we introduced the _Specification Pattern_ and how this pattern is implemented through the `IConstraint<TValue>` interface and `Constraint<TValue>` class. In [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern), we saw how you can use filter-constraints to create a _constraint pipeline_, where each filter-constraint validates and transforms a value and then hands it to the next constraint. These filter-constraints all implement the `IFilter<TValueIn, TValueOut>` interface and most inherit from the `Filter<TValueIn, TValueOut>` base class.  In this part, we'll be using constraints to **validate** on members of a certain type.
 
 ### Messages and DTO's
 In virtually all software environments, _messages_ play an important role in exchanging information between processes and applications. In .NET, messages are often modeled as classes with public fields or properties, which are also known as _Data Transfer Objects_. Data Transfer Objects (DTO's) are objects that are merely meant to transport data from one place to another. In contrast to 'regular' objects in the Object-Oriented world, DTO's don't actively protect their data from corruption. Instead, they just allow any value to be assigned to their members, either through their constructor or through their properties:
