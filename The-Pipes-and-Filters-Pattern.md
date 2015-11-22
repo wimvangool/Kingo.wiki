@@ -1,3 +1,4 @@
+---
 ### Overview
 
 * [The `IFilter<TValueIn, TValueOut>` interface](#the-ifiltertvaluein-tvalueout-interface)
@@ -18,6 +19,7 @@ In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specif
 
 In this part, we introduce the `IFilter<TValueIn, TValueOut>` interface and related types, which basically allow you to create a _pipeline_ of constraints, where each constraint not only validates a value, but also transforms and outputs a value, so that it can be used by the next constraint, and so on.
 
+---
 ### The `IFilter<TValueIn, TValueOut>` interface
 The `IFilter<TValueIn, TValueOut>` extends the `IConstraint<TValue>` interface by adding the following members:
 
@@ -40,6 +42,7 @@ The `IsNotSatisfiedBy(TValueIn, out IErrorMessageBuilder, out TValueOut)` also o
 
 The generic `.And<TResult>(IFilter<TValueOut, TResult>)` method is the one that enables you to create a chain or pipeline of filters, each one validating and transforming the value it receives. As you can deduce from its signature, an instance of `IFilter<TValueIn, TValueOut>` can be linked to an instance of `IFilter<TValueOut, TResult>`, where the first constraint outputs a value of type `TValueOut`, which is the input type of the second constraint. Combining these two constraints results in a constraint that takes a value of type `TValueIn` as input and eventually outputs a value of type `TResult`, thus returning an instance of type  `IFilter<TValueIn, TResult>`.
 
+---
 ### Creating a constraint pipeline
 Suppose, for example, you have a value of type `int?` and you want to check that this value is not **null** _and_ is smaller than **8**. It would be simple enough to implement a custom constraint that does this for us, but we could also chain two built-in constraints to do the same:
 
@@ -68,11 +71,13 @@ Again, if this one fails, execution is stopped and its error message is returned
 
 _Image here..._
 
+---
 ### The `.MapInputToOutput()` method
 Since the `HasValueFilter<TValue>` 'transforms' a `Nullable<TValue>` to an instance of `TValue`, it implements the `IFilter<TValue?, TValue>` interface (where `TValue` must be a value type). You could say that this constraint is a native filter-constraint. 
 
 On the other hand, the `IsSmallerThanConstraint<int>` is just a 'regular' constraint that checks but does not transform its input value, and so it does not implement the `IFilter<TValueIn, TValueOut>` interface. To use it inside the constraint pipeline, you can call the `.MapInputToOutput()` method on this constraint - which is part of the `IConstraint<TValue>` interface (and we didn't show earlier). The `.MapInputToOuput()` method converts this constraint into one that implements the `IFilter<TValue, TValue>` interface - just passing along the input value when the constraint was satisfied by it. This trick makes it possible to use _any_ constraint inside a constraint pipeline - whether you actually transform the value or not.
 
+---
 ### The `IFilterWithErrorMessage<TValueIn, TValueOut>` interface
 Most constraints that implement the `IFilter<TValueIn, TValueOut>` interface also implement the `IFilterWithErrorMessage<TValueIn, TValueOut>`  interface. Just like its brother - the `IConstraintWithErrorMessage<TValue>` interface - this interface adds methods to a constraint to update its name or error message:
 
@@ -107,6 +112,7 @@ else
 
 ```
 
+---
 ### The `IsInstanceOfFilter<TValueIn, TValueOut>` class
 Besides the `HasValueFilter<TValue>` class, the `Kingo.BuildingBlocks` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfFilter<TValueIn, TValueOut>` class. Needless to say, this constraint checks whether or not the input of type `TValueIn` can be converted (cast) to a value of type `TValueOut` and returns an error message if it can't. It's use is also straightforward:
 
@@ -128,6 +134,7 @@ else
 
 ```
 
+---
 ### The `AsFilter<TValueIn, TValueOut>` class
 The `AsFilter<TValueIn, TValueOut>` class is similar to the `IsInstanceOfFilter<TValueIn, TValueOut>` class, but differs in that it never actually fails. It attempts to cast the input of type `TValueIn` to an instance of `TValueOut` by using the **as** operator - which is why `TValueOut` must be a reference type. This means that if the conversion fails - or the input is a **null** value, the resulting output will be **null**, but it never returns an error message. (In other words: The `IsSatisfiedBy()` methods always return **true**, whereas the `IsNotSatisfiedBy()` overloads always return **false**.) Because of this behavior, you should only use the `AsFilter<TValueIn, TValueOut>` class in cases where you'll know the conversion will succeed - if you're not, use the `IsInstanceOfFilter<TValueIn TValueOut>` class, because you'll receive an appropriate error message if the conversion fails.
 
@@ -154,6 +161,7 @@ else
 
 ```
 
+---
 ### Using AND, OR and INVERT on filter-constraints
 Since the `IFilter<TValueIn, TValueOut>` extends the `IConstraint<TValue>` interface, all types that implement the former also support the logical operator methods defined by the latter. In other words, we can still use `.And(IConstraint<TValueIn>)`, `.Or(IConstraint<TValueIn>)` and `.Invert(StringTemplate, Identifier)` on a filter-constraint - no strings attached. However, because these methods are not overloaded by the `IFilter<TValueIn, TValueOut>` interface, you will lose the ability to chain the resulting constraint, unless you call `.MapInputToOutput()` on the result:
 
@@ -174,6 +182,7 @@ if (constraint.IsNotSatisfiedBy(value, out errorMessage))
 
 ```
 
+---
 ### Built-in filter-constraints
 _TODO..._
 
