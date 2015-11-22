@@ -1,3 +1,4 @@
+---
 ### Overview
 * [The Clock class](#the-clock-class)
 * [Overriding the current date and time](#overriding-the-current-date-and-time)
@@ -8,6 +9,7 @@ Every .NET application uses the current date and/or time in one way or another. 
 
 However, the problem with directly calling these methods in your code is that it becomes hard to control (e.g. mock or stub) the current system's time in automated tests. Being able to control time as well as any other IO-related dependency in your tests can be crucial, especially if your business logic is based on very specific time-related events.
 
+---
 ### The Clock class
 For this reason, the `Kingo.BuildingBlocks` framework contains the `Clock` class. The `Clock` class can be used to obtain the current date and time through it static `Clock.Current` property:
 
@@ -17,6 +19,7 @@ For this reason, the `Kingo.BuildingBlocks` framework contains the `Clock` class
 
 The `Clock.Current` property actually returns an instance of the `IClock` interface, which in turn contains all methods necessary to read the current date and time for the local time zone or in UTC time - just like the `.Now` and `.UtcNow` properties of the `DateTimeOffset` structure. In fact, by default, the `IClock` instance returned will simply use these properties to obtain the current date and time values for you. _(Note that the `IClock` type work with `DateTimeOffset` instances only, since that's now the recommended DateTime-structure in the .NET Framework. You can convert these instances back to `DateTime` values if your code still depends on them.)_
 
+---
 ### Overriding the current date and time
 The beauty of the `Clock` class is that is provides two methods to override the current clock by providing you own `IClock`-instance: `Clock.Override(IClock)` and `Clock.OverrideAsyncLocal(IClock)`. Both methods returns an instance of the `IDisposable` class representing a scope in which the specified clock will be active:
 
@@ -39,6 +42,7 @@ The first method behaves somewhat like a **static override**: each and every thr
 
 It is important to note that a call to `Clock.OverrideAsyncLocal(IClock)` takes preference over `Clock.Override(IClock)`, which means that if you call both on the same thread, the instance provided to the AsyncLocal-variant will be returned by `Clock.Current` until the corresponding scope has been disposed.
 
+---
 ### Built-in Clock implementations
 The framework provides several built-in clocks that can be used for different purposes.
 
@@ -117,6 +121,7 @@ Besides specifying your own `IClock` instance to base the values of a `HighResol
 
 A low interval will, of course, mean less deviation from the _referenceClock_ and thus better precision, with the downside of a small performance hit because more synchronizations are carried out over time. You can also completely disable synchronization by specifying an interval of `TimeSpan.Zero`.
 
+---
 ### Implement a custom Clock
 Even tough the built-in clocks will probably cover most common scenarios, there will be times where you will want to implement you own clock. You can do this simply by implementing the `IClock`-interface and implement its members. When doing so, you must keep in mind the following:
 
