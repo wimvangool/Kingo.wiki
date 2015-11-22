@@ -281,7 +281,7 @@ validator.VerifyThat(m => m.Value).IsSmallerThan(10);
 
 When you do this, the validator will enforce all added constraints on the associated member, where the constraint that was added first is also checked first. Note that once a certain constraint for a certain member fails, the validator will not check any other constraints for that member.
 
-### Option 2 - Chaining constraints
+#### Option 2 - Chaining constraints
 An alternative to repeating `validator.VerifyThat(m => m.Value)` several times is to **chain** constraints:
 
 ```csharp
@@ -303,4 +303,86 @@ validator.VerifyThat(m => m.NumberAsString).IsNotNullOrEmpty().IsInt32().IsGreat
 In this example, a string-member that actually represents a number is first checked to have a value at all. If so, the `IsInt32()` filter will check whether or not this value can be converted to an integer and parses it if it can. The integer value is then passed to the next constraint, which performs a bounds-check on this value. Not only does this result in a very elegant syntax, it also provides very specific error reporting capabilities, because each constraint or filter in the chain will supply its own error message if it fails.
 
 #### Option 3 - Combining option 1 and 2
-Although chaining constraints is great, the checks you can put into a constraint-pipeline are limited to the constraints that 'fit into' the pipeline. Suppose, for example, the `NumberAsString` member should not only be a number greater than **0**, but its length should also 
+Although chaining constraints is great, the checks you can put into a constraint-pipeline are limited to the constraints that 'fit into' the pipeline. Suppose, for example, the `NumberAsString` member should not only be a number greater than **0**, but its length should also be within a certain range. We can check the length of a string as follows:
+
+```csharp
+
+validator.VerifyThat(m => m.NumberAsString.Length).IsInRange(1, 5);
+
+```
+
+Since the `.Length` property is of type `int`, we can then apply a range constraint to it. However, because we now lost the context of its parent, `NumberAsString`, we cannot add more constraints to it in the same pipeline. For this reason, we are forced to create a separate statement that adds the necessary constraints to the `NumberAsString` member:
+
+```csharp
+
+validator.VerifyThat(m => m.NumberAsString.Length).IsInRange(1, 5);
+validator.VerifyThat(m => m.NumberAsString).IsInt32().IsGreaterThan(0);
+
+```
+
+Note that in the second statement we omitted the call to `.IsNullOrEmpty()`. The reason for this is that the previous constraint will already implicitly check for us whether or not the parent member of `.Length`, `NumberAsString`, is not null, and then of course check whether or not the length is in the range **[1, 5]**. This makes the `.IsNullOrEmpty()` call in the second statement redundant. If you want to know more about **adding constraints to members of members**, take a look at the advanced section (link).
+
+#### Option 4 - Create and add a composite constraint
+For some scenario's, the built-in constraints and the way you can chain them just doesn't cut it. This is often the case when you want a value to satisfy _either_ this _or_ that constraint, because all previous options only allow you to _add_ constraints, implicitly combining them using a logical AND. For scenarios where you need OR, one option is to build a composite constraint [by OR-ing several smaller ones](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern#combining-constraints-using-or) and then apply that constraint to a member. Suppose, for example, you want a value to be either **0** or **10**, then you can do the following:
+
+```csharp
+
+var isZero = new IsEqualToConstraint<int>(0).WithName("left");
+var isTen = new IsEqualToConstraint<int>(10).WithName("right");
+var isZeroOrTen = isZero.Or(isTen).WithErrorMessage("{member} ({member.Value}) must be equal to {left.Other} or {right.Other}.");
+
+validator.VerifyThat(m => m.Value).Satisfies(isZeroOrTen);
+
+```
+
+Recall that in the case of OR-ing constraints it is always a good idea to rename the child constraints and supply a custom error message that refers to these child-constraints in order to get a decent error message out of the composite constraint when it fails.
+
+Also note that you can put your composite constraint into your own extension method if you like...
+
+```csharp
+
+public static IMemberConstraintBuilder<T, int> IsZeroOrTen<T>(this IMemberConstraintBuilder<T, int> member)
+{
+    if (member == null)
+    {
+        throw new ArgumentNullException("member");
+    }
+    var isZero = new IsEqualToConstraint<int>(0).WithName("left");
+    var isTen = new IsEqualToConstraint<int>(10).WithName("right");
+    var isZeroOrTen = isZero.Or(isTen).WithErrorMessage("{member} ({member.Value}) must be equal to {left.Other} or {right.Other}.");
+
+    return validator.VerifyThat(m => m.Value).Satisfies(isZeroOrTen);
+}
+
+```
+
+...and then add it to a member like this...
+
+```csharp
+
+validator.VerifyThat(m => m.Value).IsZeroOrTen();
+
+```
+
+...which can be convenient if you want to apply the `.IsZeroOrTen()` constraint on multiple occasions without repeating the logic to create the underlying composite constraint multiple times.
+
+Of course, combining constraints like this to create a more sophisticated composite constraint is not limited to OR-ing constraints. You can combine constraints using AND-, OR- and NOT-operators, as we discussed on the page about the [Specification Pattern](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern).
+
+#### Option 5 - Create and apply a custom constraint
+If you really need some custom logic in your constraint, the last option you have is to create your own custom constraint and then apply it to a member. Suppose you have a string-member that should represent the name of a known system `Color` and you want to add a constraint for that on your message. You could then implement your own `IsColorConstraint` class - [as we discuss here](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern#implementing-a-custom-filter-constraint) - and then add it as usual:
+
+```csharp
+
+validator.VerifyThat(m => m.ColorAsString).Satisfies(new IsColorConstraint());
+
+```
+
+Needless to say, custom constraints can also be wrapped inside an extension method to enable you to do the following:
+
+```csharp
+
+validator.VerifyThat(m => m.ColorAsString).IsValidColor();
+
+```
+
+This concludes the basics of applying constraints to members of a message using the `MemberConstraintSet<T>` and `ConstraintValidator<T>` classes. On the next page, we will look at some advanced features of these classes and all related types.
