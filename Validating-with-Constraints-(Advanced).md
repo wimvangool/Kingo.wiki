@@ -106,7 +106,7 @@ public sealed class EventCollection
 * The first event is an instance of type `AppointmentScheduledEvent`
     * This event's _AppointmentId_ is not an empty `Guid`.
     * This event's _OrganizerId_ equals a certain value.
-    * This event's _PeopleInvited_  
+    * This event's _PeopleInvited_ must contain a certain value. 
 
 ...then we could write that down as follows:
 
@@ -118,13 +118,107 @@ validator.VerifyThat(m => m.Events.Count).IsEqualTo(1);
 validator.VerifyThat(m => m.Events[0]).IsInstanceOf<AppointmentScheduledEvent>().And(eventValidator =>
 {
     eventValidator.VerifyThat(@event => @event.AppointmentId).IsNotEmpty();
-    eventValidator.VerifyThat(@event => @event.OrganizerId).IsEqualTo(ExpectedOrganizerId);    
+    eventValidator.VerifyThat(@event => @event.OrganizerId).IsEqualTo(ExpectedOrganizerId);
+    eventValidator.VerifyThat(@event => @event.PeopleInvited).Satisfies(people => people.Any(id.Equals(ExpectedPersonId)));    
 });
 
 ```
 
 Whereas the first constraint immediately covers our first requirement (`Events` is not null and has exactly one item), the seconds constraint first checks whether or not that item is of the expected type and **then adds several child-constraints** to this event using the `And<TValue>(Action<IMemberConstraintSet<TValue>)` method. As you can see, this method effectively allows you to apply several constraints to the value that will be passed to it by the last outer constraint, in this case the `.InstanceOfFilter<AppointmentScheduledEvent>()` filter-constraint. Combining `And<TValue>(Action<IMemberConstraintSet<TValue>)` with filter-constraints is especially powerful because it allows you to easily declare multiple constraints on the converted value, like a casted value in this case.
 
-Naturally, the child constraints are only verified when the outer constraint passes; that is, if `Events[0]` is actually a type of `AppointmentScheduledEvent`, in this case. If such a nested constraint fails, the name of the associated child member is reconstructed from top to bottom:
+Naturally, the nested constraints are only verified when the outer constraint passes; that is, if `Events[0]` is actually a type of `AppointmentScheduledEvent`, in this case. If a nested constraint fails, the name of the associated child member is reconstructed from top to bottom. So if the `AppointmentId` of the first event is not valid, you can expect the following error message:
 
-__
+_Events[0].AppointmentId (00000000-0000-0000-0000-000000000000) must not be empty._
+
+Just as you would expect, adding nested constraints can go down an arbitrary number of levels:
+
+```csharp
+
+validator.VerifyThat(m => m.XValue).IsInstanceOfType<X>().And(xValidator =>
+{
+    xValidator.VerifyThat(x => x.YValue).IsInstanceOfType<Y>().And(yValidator =>
+    {
+        yValidator.VerifyThat(y => y.ZValue).IsInstanceOfType<Z>().And(zValidator =>
+        {
+            // Error Message: XValue.YValue.ZValue.Value (59) must be equal to '100'.
+            zValidator.VerifyThat(z => z.Value).IsEqualTo(100);
+        });
+    });
+});
+
+```
+
+### ErrorInheritanceLevels
+On the previous page we introduced and explained the role of the [`IErrorMessageReader` interface](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)#the-ierrormessagereader-interface). This interface contains a couple of overloads that take an `ErrorInheritanceLevel` as a parameter, which we ignored deliberately earlier. When writing error messages of failed constraints to a reader, the `MemberConstraintSet<T>` uses this parameter to indicate whether or not the error message is directly associated to the specified member, of that the error message was _inherited_ from one of its child members. This makes sense when you realize that when a certain constraint fails, the `MemberConstraintSet<T>` class not only writes the error message to a reader for the member itself, but **also for all its parent members**.
+
+To understand what's happening here, let's look back at validating the length of a simple `string` member:
+
+```csharp
+
+validator.VerifyThat(m => m.NumberAsString.Length).IsInRange(1, 5);
+
+```
+
+When the length of the string is invalid, the following calls are made to the `IErrorMessageReader`:
+
+```csharp
+
+reader.Add(errorMessage, "NumberAsString.Length", inheritanceLevel /* 0 */);
+reader.Add(errorMessage, "NumberAsString",        inheritanceLevel /* 1 */);
+reader.Add(errorMessage, "",                      inheritanceLevel /* 2 */);
+
+```
+
+Now, why should you want to add the same error message multiple times to the same reader like this? Well, the rationale behind this mechanism is that certain consumers of the error messages, such as those binding to the `IDataErrorInfo` interface, which is implemented by the returned `ErrorInfo` class, for example, only expect error messages to be returned for the direct child members of a message. In other words, when `NumberAsString.Length` is not valid, the resulting error message can only be picked up the by consumer if it's accessible under its parent `NumberAsString`:
+
+```csharp
+
+var validator = new ConstraintValidator<SomeMessage>();
+validator.VerifyThat(m => m.NumberAsString.Length).IsInRange(1, 5);
+
+IDataErrorInfo errorInfo = validator.Validate(message);
+var error = errorInfo["NumberAsString"];
+if (error != null)
+{
+    Console.WriteLine(error);
+}
+
+```
+
+In fact, because the message itself is the ultimate parent of every member, it automatically inherits _all_ error messages of constraints that failed. This means that if validation for a certain message fails, the `ErrorInfo.Error` property will always return _some_ error message - either from a failed message constraint or inherited from one of its invalid children.
+
+This, of course, raises the question of what happens when a parent _and_ one or more of its children are invalid, and multiple error messages are added to the reader for the same member. When building an `ErrorInfo` instance, the `ErrorInfoBuilder` used by the `ConstraintValidator<T>` (the builder that implements `IErrorMessageReader`), then by default selects the **first error message** with the **lowest inheritance** level for each member and uses that as the resulting error message. This means that if a parent inherits several error messages from its children (_inheritanceLevel > 0_), but also has a directly associated error message (_inheritanceLevel = 0_), it will output only its own error message. If it inherits multiple error messages from some children with the same inheritanceLevel, it simply selects the first one that was added to the reader.
+
+### Implementing a custom `ErrorInfoBuilder`
+You can change this behavior by creating a sub-class of the `ErrorInfoBuilder` class and overriding the `ConvertToSingleErrorMessage(SortedErrorMessageList)` method. This method takes a list of error messages for a certain member, sorted by inheritance level, and returns a single resulting error message that will be the resulting error message for that member. You could, for example, choose to concatenate all error messages instead of selecting the first one with the highest preference:
+
+```csharp
+
+public class ErrorMessageConcatenator : ErrorInfoBuilder
+{
+    public ErrorMessageConcatenator(IFormatProvider formatProvider)
+        : base(formatProvider) { }
+
+    protected override string ConvertToSingleErrorMessage(SortedErrorMessageList errorMessages)
+    {
+        return string.Join(Environment.NewLine, errorMessages.Select(errorMessage => errorMessage.Value);
+    }
+}
+
+```
+
+Then, in order to use this new concatenator, you must also createa sub-class of the `ConstraintValidator<T>` class and override its `CreateErrorInfoBuilder()` method to return an instance of your custom `ErrorInfoBuilder` class:
+
+```csharp
+
+public class CustomValidator<T> : ConstraintValidator<T>
+{
+    protected virtual ErrorInfoBuilder CreateErrorInfoBuilder(IFormatProvider formatProvider)
+    {
+        return new ErrorMessageConcatenator(formatProvider);
+    }
+}
+
+```
+
+This then finally concludes the four-part series on constraints, filters and validation.
