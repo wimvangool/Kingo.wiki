@@ -1,3 +1,4 @@
+---
 ### Overview
 * [Basic Usage](#basic-usage)
 * [Using the same placeholder multiple times](#using-the-same-placeholder-multiple-times)
@@ -9,6 +10,7 @@ The `StringTemplate` class extends the .NET Framework's standard support for for
 
 `StringTemplate` instances are **immutable** (like regular `strings`) and are created by parsing a (format) string through one of the `Parse`-methods. The placeholders in the string can then be replaced by using one of the `Format` overloads. The `Format`-methods replace all matching placeholders and then return a new `StringTemplate` instance. Any placeholders that were not matched by the arguments provided will remain present in the returned instance, so that a full format can be carried out with several (chained) calls to the `Format` methods. When you want to retrieve the formatted result as a regular `string`, just call the `ToString()` method on the instance.
 
+---
 ### Basic Usage
 
 ```csharp    
@@ -18,6 +20,7 @@ The `StringTemplate` class extends the .NET Framework's standard support for for
     var result = template.Format("name", "John Doe").Format("age", 32).ToString();
 ```
 
+---
 ### Using the same placeholder multiple times
 
 ```csharp    
@@ -27,6 +30,7 @@ The `StringTemplate` class extends the .NET Framework's standard support for for
     var result = template.Format("x", 1).Format("y", 2).ToString();
 ```
 
+---
 ### Accessing fields and properties within the template
 
 ```csharp    
@@ -37,6 +41,7 @@ The `StringTemplate` class extends the .NET Framework's standard support for for
     var result = template.Format("person", person).ToString();
 ```
 
+---
 ### Applying argument-specific formatting
 
 ```csharp    
@@ -46,6 +51,7 @@ The `StringTemplate` class extends the .NET Framework's standard support for for
     var result = template.Format("amount", 1234.5678, new CultureInfo("nl")).ToString();
 ```
 
+---
 ### Supplying multiple arguments in one call
 
 ```csharp    
@@ -61,6 +67,7 @@ The `StringTemplate` class extends the .NET Framework's standard support for for
     var result = template.Format(arguments).ToString();
 ```
 
+---
 ### Concatenation
 
 ```csharp    
