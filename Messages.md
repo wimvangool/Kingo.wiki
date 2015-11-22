@@ -1,3 +1,4 @@
+---
 ### Overview
 
 * [Messages - _the only way to travel_](#messages---the-only-way-to-travel)
@@ -9,6 +10,7 @@
 * [The `ConstraintValidator<T>` class](#the-constraintvalidatort-class)
 * [Implementing a custom validator](#implementing-a-custom-validator)
 
+---
 ### Messages - _the only way to travel_
 At the boundaries of any typical application, and sometimes within an application, communication is done through _messaging_. When I press a button on a screen, the user interface sends a message to a piece of code that will handle that request, like saving a file or sending my credentials to a domain controller to log me in. When I use a website to make a diner reservation, a message is sent to the webserver that will validate and confirm my reservation. As a result, that server may sent a message in the form of an e-mail to me with a written confirmation so that I don't loose my reservation details when I close my browser afterwards. In other words, messages are everywhere and are key to inter-process communication.
 
@@ -46,6 +48,7 @@ _reservationProxy.MakeReservation(command);
 
 Since most messages can become 'invalid' at some point, it is common to check the validity of a message at certain points in your code. The primary place where a message should be validated is near the code where the message is being processed - similar to an argument-check for a method. This could be, for example, upon arrival of the message at a WCF-service or MVC-controller. Since validating messages is relatively cheap - performing simple checks on its values only - invalid messages _should be discarded as soon as possible_ so that as little computing resources as possible are spent on requests that will fail somewhere down the road anyway.
 
+---
 ### The `IMessage` and `IMessage<TMessage>` interfaces
 Of course, you can implement message classes anyway you like. In fact, implementing the `MakeReservationCommand` class described earlier would be perfectly fine the way it is. However, if you want to add some extra functionality on your messages, such as validation-logic or copy behavior, then the `Kingo.BuildingBlocks` framework offers some help.
 
@@ -90,6 +93,7 @@ public sealed MakeReservationCommand : IMessage<MakeReservationCommand>
 
 ```
 
+---
 ### The `Message` and `Message<TMessage>` classes
 Naturally, the framework also provides default implementations of these interfaces in the form of the abstract base classes `Message` and `Message<TMessage>` where the latter is a sub-class of the former. Needless to say, the `Message` class implements the `IMessage` interface and the `Message<TMessage>` class implements the `IMessage<TMessage>` interface. The easiest way to implement a custom message is to inherit from the abstract `Message<TMessage>` class instead of implementing `IMessage<TMessage>` directly, because the base classes already provide default implementations for both the `Validate()` and the `Copy()` methods for you:
 
@@ -114,6 +118,7 @@ public sealed class MakeReservationCommand : Message<MakeReservationCommand>
 
 Another bonus from inheriting from the `Message<TMessage>` base class is that it (indirectly) implements the [IExtensibleDataObject](https://msdn.microsoft.com/en-us/library/system.runtime.serialization.iextensibledataobject(v=vs.110).aspx) interface from WCF, so that extra data that comes in and is not used to deserialize the values of your message is not lost in the process. Also note that the non-generic `Message` class was not designed to be inherited from directly, since its constructors are all internal.
 
+---
 ### Copying a message
 The default implementation of the `Copy()` method of the `Message<TMessage>` class copies the message using the [DataContractSerializer](https://msdn.microsoft.com/en-us/library/system.runtime.serialization.datacontractserializer(v=vs.110).aspx). This is because the `DataContractSerializer` is a reasonably fast serializer and it is capable of creating deep copies of a message without much configuration or programming hassle. This does require you, however, to mark your messages with the appropriate `[DataContract]` and `[DataMember]` attributes, and all relevant members must be serializable by the `DataContractSerializer`, as shown in the previous example.
 
@@ -161,6 +166,7 @@ public sealed class MakeReservationCommand : Message<MakeReservationCommand>
 
 If you pick this option, make sure you call the base constructor, or the extension data stored in your message is lost in the copy process.
 
+---
 ### Validating a message
 In contrast to the `Copy()` method, which provides a fully functional default implementation, the base implementation of the `Message<TValue>.Validate()` method does nothing. That is, it simply returns an empty `ErrorInfo` object, signaling that the message is valid. If you want to implement validation on your message, you don't override the `Validate()` method directly, but override the `CreateValidator<TMessage>` instead:
 
@@ -218,6 +224,7 @@ public abstract class Message<TMessage> : Message, IMessage<TMessage> where TMes
 
 This design makes it possible to apply different validation-strategies by using and/or implementing different types of validators. As you can see, though, the default implementation of the `CreateValidator()` method simply returns **null**, which means no validation is required or implemented. If you do want to add validation-logic to your message, you can use one of the built-in validators or implement your own.
 
+---
 ### The `Validator<TMessage>` class
 Since version 3.5, the .NET Framework ships with the abstract `ValidationAttribute` class that can be used to validate members of a class in a declarative fashion. Built-in are a few basic attributes that can be used to declare that a member is _required_ or that it's value must be compared to another property of the class. We could decorate our `MakeReservationCommand` class, for example, as follows:
 
@@ -256,6 +263,7 @@ Here, we have used the `RequiredAttribute` on the _ReferenceId_ member to define
 
 If you want more control over this type of validation, the `Validator<T>` class also accepts a delegate in its constructor which it will use to create a custom [ValidationContext](https://msdn.microsoft.com/en-us/library/system.componentmodel.dataannotations.validationcontext(v=vs.110).aspx). If you want to know more about how you can validate messages using `ValidationAttributes`, we refer to the documentation on MSDN.
 
+---
 ### The `ConstraintValidator<T>` class
 One advantage of using `ValidationAttributes` to validate the members of a class is that it easy to implement for simple validation. Another advantage is that many people may be familiar with this type of validation because its part of the .NET Framework and has been around for a while. However, for advanced scenario's, such as comparing members with each other or when validation-logic becomes less than trivial, working with validation attributes  is not ideal, because attributes cannot refer to members directly but work with strings and reflection.
 
@@ -343,6 +351,7 @@ Of course, you can also specify custom error messages. The error messages you su
 
 If you want to know more about the `ConstraintValidator<T>` class or what features it offers, we refer to [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)) on the topic of Constraints. If you haven't already done so, we advise you to first skim through parts [One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)) and [Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)) to understand on what fundaments the `ConstraintValidator<T>` is built.
 
+---
 ### Implementing a custom validator
 For those that require very specific control over validation or just like to code a lot, there is also the option of implementing a custom validator. All you need to do is to create a new class and implement the `IValidator<T>` interface. You can either implement a **generic validator** - like the `Validator<T>` and `ConstraintValidator<T>` - so that it can be re-used, or implement it for a **specific type**. The latter option might be a viable option if you have very specific needs and just want to code everything by hand for that specific message:
 
