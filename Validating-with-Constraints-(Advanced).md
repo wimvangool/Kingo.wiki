@@ -83,3 +83,48 @@ validator.VerifyThat(m => m.ToString(), "ToString").IsNotNullOrEmpty();
 
 This is possible because the `VerifyThat<TValue>(Func<T, TValue>, string)` overload does not take an `Expression` but an ordinary `Func<T, TValue>` as its first parameter. It will then use the supplied name as the name of the member inside the error message. Although its probably not very common to use this type of validation, it can come in handy when you want to put a constraint on a message that does not expose the value you want to validate through a field, property or indexer and you don't have access to the source code of the message to add it _or_ it would be poor design to do so purely to validate its value.
 
+### Apply entire constraint sets to child members
+There are cases when a simple check on a member constraint doesn't fill your needs. Suppose, for example, you have a message with a collection of child messages...
+
+```csharp
+
+public sealed class EventCollection
+{
+    public readonly IReadOnlyList<object> Events;
+
+    public EventCollection(IEnumerable<object> events)
+    {
+        Events = new List<object>(events);
+    }
+}
+
+```
+
+...and you have the following requirements...
+
+* The list of the events must not be null and contain one element.
+* The first event is an instance of type `AppointmentScheduledEvent`
+    * This event's _AppointmentId_ is not an empty `Guid`.
+    * This event's _OrganizerId_ equals a certain value.
+    * This event's _PeopleInvited_  
+
+...then we could write that down as follows:
+
+```csharp
+
+var validator = new ConstraintValidator<EventCollection>();
+
+validator.VerifyThat(m => m.Events.Count).IsEqualTo(1);
+validator.VerifyThat(m => m.Events[0]).IsInstanceOf<AppointmentScheduledEvent>().And(eventValidator =>
+{
+    eventValidator.VerifyThat(@event => @event.AppointmentId).IsNotEmpty();
+    eventValidator.VerifyThat(@event => @event.OrganizerId).IsEqualTo(ExpectedOrganizerId);    
+});
+
+```
+
+Whereas the first constraint immediately covers our first requirement (`Events` is not null and has exactly one item), the seconds constraint first checks whether or not that item is of the expected type and **then adds several child-constraints** to this event using the `And<TValue>(Action<IMemberConstraintSet<TValue>)` method. As you can see, this method effectively allows you to apply several constraints to the value that will be passed to it by the last outer constraint, in this case the `.InstanceOfFilter<AppointmentScheduledEvent>()` filter-constraint. Combining `And<TValue>(Action<IMemberConstraintSet<TValue>)` with filter-constraints is especially powerful because it allows you to easily declare multiple constraints on the converted value, like a casted value in this case.
+
+Naturally, the child constraints are only verified when the outer constraint passes; that is, if `Events[0]` is actually a type of `AppointmentScheduledEvent`, in this case. If such a nested constraint fails, the name of the associated child member is reconstructed from top to bottom:
+
+__
