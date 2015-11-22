@@ -1,3 +1,4 @@
+---
 ### Overview
 
 * [The `IConstraint<TValue>` interface](#the-iconstrainttvalue-interface)
@@ -13,6 +14,7 @@
 
 A few years ago, [Eric Evans](https://domainlanguage.com/) and [Martin Fowler](http://www.martinfowler.com/) talked about the [Specification Pattern](https://en.wikipedia.org/wiki/Specification_pattern). This **Design Pattern** uses `Specification<T>` classes to encapsulate bits and pieces of business logic for a certain type of `T`, essentially checking whether or not a certain instance of `T` satisfies the specification at hand. In the `Kingo.BuildingBlocks` framework, the Specification Pattern is implemented through _constraints_ and extends the pattern in several ways. 
 
+---
 ### The `IConstraint<TValue>` interface
 In the typical variant - the one Eric and Martin talk about - specifications are mere containers of the specification-logic. The `Kingo.BuildingBlocks` framework adds to this the notion of a **Name** and an **ErrorMessage** for each constraint. Before we explain why this has certain advantages, let's take a look at the (stripped down version of the) `IConstraint<TValue>` interface:
 
@@ -51,6 +53,7 @@ As you can see in the definition above, the `IConstraint<TValue>` interface larg
     }
 ```
 
+---
 ### The `IConstraintWithErrorMessage<TValue>` interface
 The observant reader may have noticed that the `.Or()` method does not return an instance of `IConstraint<TValue>` but of `IConstraintWithErrorMessage<TValue>`. This interface extends the `IConstraint<TValue>` interface by adding several methods to update the `Name` and/or `ErrorMessage` of a constraint:
 
@@ -65,6 +68,7 @@ The observant reader may have noticed that the `.Or()` method does not return an
 
 Note that the methods `.WithName(Identifier)` and `.WithErrorMessage(StringTemplate)` do not actually update the name or error message of the constraint, but return a copy of the constraint with the updated values. This is because every constraint should be **immutable**.
 
+---
 ### Invoking constraints
 The framework comes with many built-in constraints, mostly for basic comparison, null-checks, etc. Before we explain how to implement your own constraint, we will use these built-in constraints to show you how constraints can be used, how to specify your own error messages and how constraints can be combined to create _composite_ constraints. Let's take the generic `IsEqualToConstraint<TValue>` to check whether or not a certain integer is equal to a specific value and obtain an error message if it isn't:
 
@@ -88,6 +92,7 @@ The framework comes with many built-in constraints, mostly for basic comparison,
 
 The example shows that two numbers are entered and then compared. If they are not the same number, the error message returned by the constraint is printed. If you were to enter **8** and **10**, for example, the error message will be something like _'Value (8) must be equal to '10'.'_.
 
+---
 ### Supplying custom error messages
 If you want to supply your own error message, use the one of the `.WithErrorMessage()` overloads:
 
@@ -120,6 +125,7 @@ The error message you supply for a constraint must be a valid [StringTemplate](h
 
 The properties you can use on the **constraint** identifier of course depend on the type on constraint that failed. It is common, however, that all values you can supply to the constructor of a constraint will be exposed through a public property on that constraint by the same name of the associated constructor parameter in upper camel case; so _other_ becomes _Other_, _value_ becomes _Value_, etc.
  
+---
 ### Combining constraints using AND
 One of the primary design principles of the Specification Pattern is that you can combine several simple constraints into one _composite_ constraint using the `And()` and `.Or()` overloads on a constraint. Suppose, for example, that we want a value to be anywhere between **2** en **8** (inclusive), than we can do this as follows:
 
@@ -139,6 +145,7 @@ One of the primary design principles of the Specification Pattern is that you ca
 
 When either of the two child-constraints fail, the error message of the constraint that failed is forwarded to and returned by the composite constraint, enabling you to display a detailed message about which of the underlying constraints actually failed.
 
+---
 ### Combining constraints using OR
 You can also combine constraints using one of the logical `Or()` overloads:
 
@@ -205,6 +212,7 @@ In the example above, all leaf-constraints are assigned a unique name (**a**, **
 
 TODO: Image...
 
+---
 ### Inverting constraints
 The third and final logical operation you can apply to a constraint is _negation_ by calling one of the `.Invert()` overloads. As you would expect, these methods return a constraint that represents the logical opposite of the one that was inverted. Some overloads of the `Invert()` method accept an error message and/or a name that will be assigned to the inverted constraint:
 
@@ -221,9 +229,11 @@ The third and final logical operation you can apply to a constraint is _negation
 
 Note that you cannot change the error message or name of an inverted constraint once it has been created, because all `.Invert()` overloads return an instance of `IConstraint<TValue>` - not of `IConstraintWithErrorMessage<TValue>`. If you don't specify a custom name or error message to the `.Invert()` method, the returned constraint will use its default name or error message.
 
+---
 ### Built-in Constraints
 _TODO..._
 
+---
 ### Implementing a custom Constraint
 If you want to implement your own constraint it would, technically speaking, be sufficient to create a class that implements the `IConstraint<TValue>` interface. However, it is almost always better to just inherit from the abstract `Constraint<TValue>` class and fill in the blanks. Suppose, for example, you want to implement a constraint that checks whether or not a `Color` is equal to a predefined `Color` and you want to call this constraint the `IsColorConstraint`, then start by creating the `IsColorConstraint` class and let this class inherit from the generic `Constraint<TValue>` class as follows:
 
@@ -412,6 +422,7 @@ The entire class, after tidying it up a bit, would then look something like this
 
 ```
 
+---
 ### Implementing inverse constraints
 Another option you have is to implement custom constraints in _pairs_: one regular and one inverse constraint. In such scenario, both constraints will return an instance of each other when the `.Invert(StringTemplate, Identifier)` method is called. For some cases, this may feel like over-engineering it a bit, but it makes perfect sense when both constraints have a reason to exist in their own right. Recall from the previous paragraph that most built-in constraints come in pairs: `IsNullConstraint<T>` & `IsNotNullConstraint<T>`, `IsEqualToConstraint<T>` & `IsNotEqualToConstraint<T>` , etc. This means that if we create an instance of the `IsNullConstraint<T>` class and invert it, we will actually receive an instance of the `IsNotNullConstraint<T>` and vice versa.
 
