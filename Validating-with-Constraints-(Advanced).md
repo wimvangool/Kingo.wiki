@@ -1,3 +1,4 @@
+---
 ### Overview
 * [Validating members of members](#validating-members-of-members)
 * [Supported Expressions](#supported-expressions)
@@ -8,6 +9,7 @@
 
 In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) and [Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern) we explained how the `Kingo.BuildingBlocks` framework implements the  **Specification Pattern** using constraints and how it implements a form of the **Pipes-and-Filters Pattern** using filter-constraints. In [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)) we applied these constraints to perform basic validation of a message and its members. On this page, we will dig deeper into message validation using the `MemberConstraintSet<T>` and `ConstraintValidator<T>` classes and cover some more advanced topics.
 
+---
 ### Validating members of members
 On the previous page, we already [briefly mentioned](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)#option-3---combining-option-1-and-2) the ability to apply constraints to the 'members of a member' by placing a constraint on the `.Length` property of a `string`-member:
 
@@ -49,6 +51,7 @@ validator.VerifyThat(m => m.ChildMessage, "ChildMessage").IsNotNull()
 
 ```
 
+---
 ### Supported Expressions
 As you can see from the previous examples, the expression analyzer deduces the names of each member from the expression so that it can reconstruct the fully qualified name of a member when its constraint fails. However, it can only do this if the supplied expression is of the form **m(.MemberExpression)**\*, where **MemberExpression** is a _public_ **field**, **property** or **index** expression. When you refer to a **field** or **property**, the name of the (child) member will be equal to that field or property. When you use an indexer, either on an array or any other type that has a default indexer declared on it, the name of the child member will reflect the index, such as **[0]** or **[KeyOne, KeyTwo]**:
 
@@ -78,6 +81,7 @@ Moreover, indexers are broken down using the built-in `IConstraintMemberBuilder<
 
 _ChildMember (5 item(s)) contains no element at key or index [6]._
 
+---
 ### Putting constraints on calculated values
 It is also possible to put constraints on _calculated values_ by dynamically assigning a name to the calculated value:
 
@@ -89,6 +93,7 @@ validator.VerifyThat(m => m.ToString(), "ToString").IsNotNullOrEmpty();
 
 This is possible because the `VerifyThat<TValue>(Func<T, TValue>, string)` overload does not take an `Expression` but an ordinary `Func<T, TValue>` as its first parameter. It will then use the supplied name as the name of the member inside the error message. Although its probably not very common to use this type of validation, it can come in handy when you want to put a constraint on a message that does not expose the value you want to validate through a field, property or indexer and you don't have access to the source code of the message to add it _or_ it would be poor design to do so purely to validate its value.
 
+---
 ### Apply entire constraint sets to child members
 There are cases when a simple check on a member constraint doesn't fill your needs. Suppose, for example, you have a message with a collection of child messages...
 
@@ -154,6 +159,7 @@ validator.VerifyThat(m => m.XValue).IsInstanceOfType<X>().And(xValidator =>
 
 ```
 
+---
 ### Error Inheritance Levels
 On the previous page we introduced and explained the role of the [`IErrorMessageReader` interface](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)#the-ierrormessagereader-interface). This interface contains a couple of overloads that take an `ErrorInheritanceLevel` as a parameter, which we ignored deliberately earlier. When writing error messages of failed constraints to a reader, the `MemberConstraintSet<T>` uses this parameter to indicate whether or not the error message is directly associated to the specified member, of that the error message was _inherited_ from one of its child members. This makes sense when you realize that when a certain constraint fails, the `MemberConstraintSet<T>` class not only writes the error message to a reader for the member itself, but **also for all its parent members**.
 
@@ -195,6 +201,7 @@ In fact, because the message itself is the ultimate parent of every member, it a
 
 This, of course, raises the question of what happens when a parent _and_ one or more of its children are invalid, and multiple error messages are added to the reader for the same member. When building an `ErrorInfo` instance, the `ErrorInfoBuilder` used by the `ConstraintValidator<T>` (the builder that implements `IErrorMessageReader`), then by default selects the **first error message** with the **lowest inheritance** level for each member and uses that as the resulting error message. This means that if a parent inherits several error messages from its children (_inheritanceLevel > 0_), but also has a directly associated error message (_inheritanceLevel = 0_), it will output only its own error message. If it inherits multiple error messages from some children with the same inheritanceLevel, it simply selects the first one that was added to the reader.
 
+---
 ### Implementing a custom `ErrorInfoBuilder`
 You can change this behavior by creating a sub-class of the `ErrorInfoBuilder` class and overriding the `ConvertToSingleErrorMessage(SortedErrorMessageList)` method. This method takes a list of error messages for a certain member, sorted by inheritance level, and returns a single resulting error message that will be the resulting error message for that member. You could, for example, choose to concatenate all error messages instead of selecting the first one with the highest preference:
 
