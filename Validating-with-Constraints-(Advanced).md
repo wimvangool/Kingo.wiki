@@ -1,4 +1,10 @@
 ### Overview
+* [Validating members of members](#validating-members-of-members)
+* [Supported Expressions](#supported-expressions)
+* [Putting constraints on calculated values](#putting-constraints-on-calculated-values)
+* [Apply entire constraint sets to child members](#apply-entire-constraint-sets-to-child-members)
+* [ErrorInheritanceLevels](#errorinheritancelevels)
+* [Implementing a custom `ErrorInfoBuilder`](#implementing-a-custom-errorinfobuilder)
 
 In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) and [Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern) we explained how the `Kingo.BuildingBlocks` framework implements the  **Specification Pattern** using constraints and how it implements a form of the **Pipes-and-Filters Pattern** using filter-constraints. In [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)) we applied these constraints to perform basic validation of a message and its members. On this page, we will dig deeper into message validation using the `MemberConstraintSet<T>` and `ConstraintValidator<T>` classes and cover some more advanced topics.
 
