@@ -44,7 +44,7 @@ validator.VerifyThat(m => m.ChildMessage, "ChildMessage").IsNotNull()
 ```
 
 ### Supported Expressions
-As you can see from the previous examples, the expression analyzer deduces the names of each member from the expression so that it can reconstruct the fully qualified name of a member when its constraint fails. However, it can only do this if the supplied expression is of the form **m(.MemberExpression)**\*, where **MemberExpression** is a _public_ **field**, **property** or **index** expression. When you refer to a **field** or **property**, the name of the (child) member will be equal to that field or property. When use you an index, either on an array or any other type that has a default indexer declared on it, the name of the child member will reflect the index, such as **[0]** or **[KeyOne, KeyTwo]**:
+As you can see from the previous examples, the expression analyzer deduces the names of each member from the expression so that it can reconstruct the fully qualified name of a member when its constraint fails. However, it can only do this if the supplied expression is of the form **m(.MemberExpression)**\*, where **MemberExpression** is a _public_ **field**, **property** or **index** expression. When you refer to a **field** or **property**, the name of the (child) member will be equal to that field or property. When you use an indexer, either on an array or any other type that has a default indexer declared on it, the name of the child member will reflect the index, such as **[0]** or **[KeyOne, KeyTwo]**:
 
 ```csharp
 
@@ -130,7 +130,7 @@ Naturally, the nested constraints are only verified when the outer constraint pa
 
 _Events[0].AppointmentId (00000000-0000-0000-0000-000000000000) must not be empty._
 
-Just as you would expect, adding nested constraints can go down an arbitrary number of levels:
+Furthermore, adding nested constraints can also go down an arbitrary number of levels:
 
 ```csharp
 
@@ -207,7 +207,7 @@ public class ErrorMessageConcatenator : ErrorInfoBuilder
 
 ```
 
-Then, in order to use this new concatenator, you must also createa sub-class of the `ConstraintValidator<T>` class and override its `CreateErrorInfoBuilder()` method to return an instance of your custom `ErrorInfoBuilder` class:
+Then, in order to use this new concatenator, you must also create a sub-class of the `ConstraintValidator<T>` class and override its `CreateErrorInfoBuilder(IFormatProvider)` method to return an instance of your custom `ErrorInfoBuilder` class:
 
 ```csharp
 
