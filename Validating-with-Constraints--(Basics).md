@@ -391,4 +391,4 @@ validator.VerifyThat(m => m.ColorAsString).IsValidColor();
 
 ```
 
-This concludes the basics of applying constraints to members of a message using the `MemberConstraintSet<T>` and `ConstraintValidator<T>` classes. On the next page, we will look at some advanced features of these classes and all related types.
+This concludes the basics of applying constraints to members of a message using the `MemberConstraintSet<T>` and `ConstraintValidator<T>` classes. On the [next page](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints-(Advanced)), we will look at some advanced features of these classes and all related types.
