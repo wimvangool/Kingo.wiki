@@ -1,3 +1,4 @@
+---
 ### Overview
 
 * [Messages and DTO's](#messages-and-dtos)
@@ -14,6 +15,7 @@
 
 In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) we introduced the _Specification Pattern_ and how this pattern is implemented through the `IConstraint<TValue>` interface and `Constraint<TValue>` class. In [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern), we saw how you can use filter-constraints to create a _constraint pipeline_, where each filter-constraint validates and transforms a value and then hands it to the next constraint. These filter-constraints all implement the `IFilter<TValueIn, TValueOut>` interface and most inherit from the `Filter<TValueIn, TValueOut>` base class.  In this part, we'll be using constraints to **validate** on members of a certain type.
 
+---
 ### Messages and DTO's
 In virtually all software environments, _messages_ play an important role in exchanging information between processes and applications. In .NET, messages are often modeled as classes with public fields or properties, which are also known as _Data Transfer Objects_. Data Transfer Objects (DTO's) are objects that are merely meant to transport data from one place to another. In contrast to 'regular' objects in the Object-Oriented world, DTO's don't actively protect their data from corruption. Instead, they just allow any value to be assigned to their members, either through their constructor or through their properties:
 
@@ -92,6 +94,7 @@ if (errorInfo.HasErrors)
 
 These examples show only the basic usage of the `ConstraintValidator<T>` class. In the next few paragraphs we will provide more samples and explain how it all works in detail. It all starts with the `MemberConstraintSet<T>` class...
 
+---
 ### The `MemberConstraintSet<T>` class
 The `MemberConstraintSet<T>` class represents a set of constraints that have been specified for a specific type and its members. Its `.VerifyThatInstance()` method lets you specify a constraint for the whole type `T`, whereas the `.VerifyThat()` overloads lets you specify or add constraints for the members of `T`: 
 
@@ -169,6 +172,7 @@ constraintSet.VerifyThat(m => m.StartTime).Satisfies(m => new IsSmallerThanConst
 
 ...it is usually better to put constraints on members only if these constraints are not dependent on other members of a message. After all, if **StartTime** is not smaller than **EndTime**, which one of the two is invalid? Both perhaps? Note that is not necessarily wrong to assign a constraint to one or both members if their validity is interrelated, it's just that those interrelated constraints typically fit better on the message that on either specific member. This is why we use the `VerifyThatInstance()` method for this constraint.
 
+---
 ### The `IErrorMessageReader` interface
 Now, suppose we want to check whether or not a specific instance of the `ScheduleAppointmentCommand` class is valid using the `MemberConstraintSet<T>` class, then we can call its `WriteErrorMessages(ScheduleAppointmentCommand, IErrorMessageReader)` method and provide an `IErrorMessageReader`-instance to collect all error messages produced by the constraints. In order to collect these error messages, the `IErrorMessageReader` interface contains the following methods:
 
@@ -224,6 +228,7 @@ validator.VerifyThatInstance().Satisfies(m => m.StartTime < m.EndTime);
 
 Since the `MemberConstraintSet<T>` class is not smart enough to detect which members are used inside the instance constraints, it simply skips the instance constraints when a single member constraint has failed.
 
+---
 ### The `ConstraintValidator<T>` class
 The `ConstraintValidator<T>` class mentioned earlier is a sub-class of the `MemberConstraintSet<T>` class, thus inheriting all its features to dynamically add constraints for a type and its members. What it adds to this is an implementation of the `IValidator<T>` interface, so that a call to `Validate(T)` will capture all error messages and returns them as an `ErrorInfo` instance:
 
@@ -270,6 +275,7 @@ Console.WriteLine(errorInfo.Error);
 
 Incidentally, you may be wondering how an error message such as _"{member} is not valid."_ of an instance constraint is formatted, since a message has no name in and of itself. In these cases, the name of the **message type** is used as the name of the member, resulting in an error message like _"ScheduleAppointmentCommand is not valid."_
 
+---
 ### Using Extension Methods to add constraints
 Although a statement like this...
 
@@ -306,9 +312,11 @@ Note that it's always a good idea to provide an optional parameter for a custom 
 
 Now that we have covered the use of extension methods, we will stick to the use of extension methods in our examples, for it makes the code so much better to read.
 
+---
 ### Adding multiple constraints to a single member
 In some cases, checking the value of a member requires more than just a simple null-check or bounds-check. You may be want to check whether a value is equal to _either_ this _or_ that, or check that it is greater than this but _also_ smaller than that, etc. In these situations you have several options and we will discuss them here.
 
+---
 #### Option 1 - Call `VerifyThat()` multiple times
 The simplest solution to add multiple constraints for a single member is to just call `validator.VerifyThat(m => m.Member)` multiple times for this member:
 
