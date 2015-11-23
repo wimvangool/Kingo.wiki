@@ -317,22 +317,6 @@ If you must add multiple constraints to a single member, just add them one after
 
 ```
 
-_Or_, you can chain them using a [Fluent Interface](https://en.wikipedia.org/wiki/Fluent_interface):
-
-```csharp
-
-    protected override IValidator<MakeReservationCommand> CreateValidator()
-    {
-        var validator = new ConstraintValidator<MakeReservationCommand>();
-
-        validator.VerifyThat(m => m.ReservationId).IsNotNullOrEmpty().Length().IsInRange(5, 20);        
-        validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThanOrEqualTo(1);
-
-        return validator;
-    }
-
-```
-
 Of course, you can also specify custom error messages. The error messages you supply will be parsed as a  [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates), which enables you to refer to the **member** that is being validated or the **constraint** that performs the validation:
 
 ```csharp
