@@ -309,7 +309,7 @@ If you must add multiple constraints to a single member, just add them one after
         var validator = new ConstraintValidator<MakeReservationCommand>();
 
         validator.VerifyThat(m => m.ReservationId).IsNotNullOrEmpty();
-        validator.VerifyThat(m => m.ReservationId).Length().IsInRange(5, 20);        
+        validator.VerifyThat(m => m.ReservationId.Length).IsInRange(5, 20);        
         validator.VerifyThat(m => m.NumberOfPeople).IsGreaterThanOrEqualTo(1);
 
         return validator;
