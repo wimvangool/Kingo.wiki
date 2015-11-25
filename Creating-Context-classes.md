@@ -222,4 +222,4 @@ public sealed class Vehicle : IVehicle
 
 The actual design of the `Vehicle` class and whether or not a _Default_ value exists is not relevant. What matters is that you typically declare a **private static readonly** variable of type `Context<T>` inside the class and then expose it's `.Current` value through a static `.Current` property of your own class. You can then choose which of the three `CreateXXXScope(T)` methods you'd like to support yourself. In this case, we chose to only expose the thread local scope, but also to prevent any client code from storing a **null** value in the context.
 
-Note that the `Clock` class also uses this design to make the current clock accessible anywhere in your code through its static `Clock.Current` property.
+Note that the `Clock` class also uses this design to make the current clock accessible anywhere in your code through its static `Clock.Current` property. [Take a look](https://github.com/wimvangool/Kingo/wiki/Clocks) at it if you haven't already done so.
