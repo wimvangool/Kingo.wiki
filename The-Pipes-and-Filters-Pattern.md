@@ -11,7 +11,7 @@
 * [Built-in filter-constraints](#built-in-filter-constraints)
 * [Implementing a custom filter-constraint](#implementing-a-custom-filter-constraint)
 
-In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern), we discussed the _Specification Pattern_ and how this pattern is implemented in the framework using the following interfaces and classes:
+In [Part One](https://github.com/wimvangool/Kingo/wiki/The-Specification-Pattern), we discussed the _Specification Pattern_ and how this pattern is implemented in the framework using the following interfaces and classes:
 
 * The `IConstraint<TValue>` interface defines the basic members of a constraint.
 * The `IConstraintWithErrorMessage<TValue>` interface extends the `IConstraint<TValue>` interface by adding methods to update the name of error message of a constraint.
@@ -114,7 +114,7 @@ else
 
 ---
 ### The `IsInstanceOfFilter<TValueIn, TValueOut>` class
-Besides the `HasValueFilter<TValue>` class, the `Kingo.BuildingBlocks` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfFilter<TValueIn, TValueOut>` class. Needless to say, this constraint checks whether or not the input of type `TValueIn` can be converted (cast) to a value of type `TValueOut` and returns an error message if it can't. It's use is also straightforward:
+Besides the `HasValueFilter<TValue>` class, the `Kingo` framework comes with a few other built-in filter constraints. Probably the most useful one is the `IsInstanceOfFilter<TValueIn, TValueOut>` class. Needless to say, this constraint checks whether or not the input of type `TValueIn` can be converted (cast) to a value of type `TValueOut` and returns an error message if it can't. It's use is also straightforward:
 
 ```csharp
 
@@ -187,7 +187,7 @@ if (constraint.IsNotSatisfiedBy(value, out errorMessage))
 _TODO..._
 
 ### Implementing a custom filter-constraint
-It goes without saying that you can implement your own filter-constraint. Analogous to [implementing a regular constraint](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern#implementing-a-custom-constraint), filter-constraints can be implemented by implementing the `IFilter<TValueIn, TValueOut>` interface, but the easiest route to do so is to inherit from the generic abstract `Filter<TValueIn, TValueOut>` base class. Suppose, for example, we want to create a constraint that takes a `string` and checks if this value can be converted to an instance of the `System.Drawing.Color` struct, then start as follows:
+It goes without saying that you can implement your own filter-constraint. Analogous to [implementing a regular constraint](https://github.com/wimvangool/Kingo/wiki/The-Specification-Pattern#implementing-a-custom-constraint), filter-constraints can be implemented by implementing the `IFilter<TValueIn, TValueOut>` interface, but the easiest route to do so is to inherit from the generic abstract `Filter<TValueIn, TValueOut>` base class. Suppose, for example, we want to create a constraint that takes a `string` and checks if this value can be converted to an instance of the `System.Drawing.Color` struct, then start as follows:
 
 ```csharp
 
@@ -278,4 +278,4 @@ In this case, the documentation of the `Color.FromName(string name)` method tell
 
 When implementing filter-constraints, always look for opportunities like this to improve the performance of your constraint.
 
-This concludes Part Two. Next up is [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)), where we'll look at using constraints to implement **validation** logic.
+This concludes Part Two. Next up is [Part Three](https://github.com/wimvangool/Kingo/wiki/Validating-with-Constraints--(Basics)), where we'll look at using constraints to implement **validation** logic.
