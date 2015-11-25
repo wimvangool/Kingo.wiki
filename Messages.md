@@ -204,17 +204,12 @@ public abstract class Message<TMessage> : Message, IMessage<TMessage> where TMes
         
     public override ErrorInfo Validate()
     {
-        var validator = CreateValidator();
-        if (validator == null)
-        {
-            return ErrorInfo.Empty;
-        }
-        return validator.Validate(Copy());
+        return GetOrAddValidator(CreateValidator).Validate((TMessage) this);
     }
         
     protected virtual IValidator<TMessage> CreateValidator()
     {
-        return null;
+        return new NullValidator<TMessage>();
     }
 
     #endregion
@@ -222,7 +217,7 @@ public abstract class Message<TMessage> : Message, IMessage<TMessage> where TMes
 
 ```
 
-This design makes it possible to apply different validation-strategies by using and/or implementing different types of validators. As you can see, though, the default implementation of the `CreateValidator()` method simply returns **null**, which means no validation is required or implemented. If you do want to add validation-logic to your message, you can use one of the built-in validators or implement your own.
+This design makes it possible to apply different validation-strategies by using and/or implementing different types of validators. As you can see, though, the default implementation of the `CreateValidator()` returns a `NullValidator<TMessage>`, which doesn't perform any validation at all. If you do want to add validation-logic to your message, you can use one of the built-in validators or implement your own. Note that the validator you return will be **cached**, so that only a single validator is created for each type of message.
 
 ---
 ### The `Validator<TMessage>` class
