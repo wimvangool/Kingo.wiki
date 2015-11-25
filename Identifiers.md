@@ -1,4 +1,4 @@
-The `Identifier` class can be used to parse string literals that must conform to the naming specification of C# identifiers. Once created, `Identifier` instances are **immutable**. Their primary use is in safely passing around strings that are supposed to represent identifiers, such as names of [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates) arguments, fields and properties.
+The `Identifier` class can be used to parse string literals that must conform to the naming specification of C# identifiers. Once created, `Identifier` instances are **immutable**. Their primary use is in safely passing around strings that are supposed to represent identifiers, such as names of [StringTemplate](https://github.com/wimvangool/Kingo/wiki/StringTemplates) arguments, fields and properties.
 
 ---
 ### Basic Usage
