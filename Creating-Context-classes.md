@@ -1,8 +1,8 @@
 ---
 ### Overview
-* []()
-* []()
-* []()
+* [The `Context<T>` class](#the-contextt-class)
+* [Scope Limitations](#scope-limitations)
+* [Putting the `Context<T>` class to use](#putting-the-contextt-class-to-use)
 
 Whenever you need to pass data through your application, using _parameters_ is the most common and most explicit way to do this. There are, however, cases where parameters are not your best option. One of those cases is when certain data is needed almost anywhere or when you don't exactly know up front where that data is needed. In these situations it might be a good idea to make this data available through a **context**, which can then be accessed from almost anywhere in the application.
 
