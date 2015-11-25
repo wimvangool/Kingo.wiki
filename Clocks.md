@@ -11,7 +11,7 @@ However, the problem with directly calling these methods in your code is that it
 
 ---
 ### The Clock class
-For this reason, the `Kingo.BuildingBlocks` framework contains the `Clock` class. The `Clock` class can be used to obtain the current date and time through it static `Clock.Current` property:
+For this reason, the `Kingo` framework contains the `Clock` class. The `Clock` class can be used to obtain the current date and time through it static `Clock.Current` property:
 
 ```csharp
     var currentDateAndTime = Clock.Current.LocalDateAndTime();
