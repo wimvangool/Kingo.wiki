@@ -7,11 +7,11 @@
 * [Error Inheritance Levels](#error-inheritance-levels)
 * [Implementing a custom `ErrorInfoBuilder`](#implementing-a-custom-errorinfobuilder)
 
-In [Part One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Specification-Pattern) and [Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern) we explained how the `Kingo.BuildingBlocks` framework implements the  **Specification Pattern** using constraints and how it implements a form of the **Pipes-and-Filters Pattern** using filter-constraints. In [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)) we applied these constraints to perform basic validation of a message and its members. On this page, we will dig deeper into message validation using the `MemberConstraintSet<T>` and `ConstraintValidator<T>` classes and cover some more advanced topics.
+In [Part One](https://github.com/wimvangool/Kingo/wiki/The-Specification-Pattern) and [Two](https://github.com/wimvangool/Kingo/wiki/The-Pipes-and-Filters-Pattern) we explained how the `Kingo` framework implements the  **Specification Pattern** using constraints and how it implements a form of the **Pipes-and-Filters Pattern** using filter-constraints. In [Part Three](https://github.com/wimvangool/Kingo/wiki/Validating-with-Constraints--(Basics)) we applied these constraints to perform basic validation of a message and its members. On this page, we will dig deeper into message validation using the `MemberConstraintSet<T>` and `ConstraintValidator<T>` classes and cover some more advanced topics.
 
 ---
 ### Validating members of members
-On the previous page, we already [briefly mentioned](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)#option-3---combining-option-1-and-2) the ability to apply constraints to the 'members of a member' by placing a constraint on the `.Length` property of a `string`-member:
+On the previous page, we already [briefly mentioned](https://github.com/wimvangool/Kingo/wiki/Validating-with-Constraints--(Basics)#option-3---combining-option-1-and-2) the ability to apply constraints to the 'members of a member' by placing a constraint on the `.Length` property of a `string`-member:
 
 ```csharp
 
@@ -161,7 +161,7 @@ validator.VerifyThat(m => m.XValue).IsInstanceOfType<X>().And(xValidator =>
 
 ---
 ### Error Inheritance Levels
-On the previous page we introduced and explained the role of the [`IErrorMessageReader` interface](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Validating-with-Constraints--(Basics)#the-ierrormessagereader-interface). This interface contains a couple of overloads that take an `ErrorInheritanceLevel` as a parameter, which we ignored deliberately earlier. When writing error messages of failed constraints to a reader, the `MemberConstraintSet<T>` uses this parameter to indicate whether or not the error message is directly associated to the specified member, of that the error message was _inherited_ from one of its child members. This makes sense when you realize that when a certain constraint fails, the `MemberConstraintSet<T>` class not only writes the error message to a reader for the member itself, but **also for all its parent members**.
+On the previous page we introduced and explained the role of the [`IErrorMessageReader` interface](https://github.com/wimvangool/Kingo/wiki/Validating-with-Constraints--(Basics)#the-ierrormessagereader-interface). This interface contains a couple of overloads that take an `ErrorInheritanceLevel` as a parameter, which we ignored deliberately earlier. When writing error messages of failed constraints to a reader, the `MemberConstraintSet<T>` uses this parameter to indicate whether or not the error message is directly associated to the specified member, of that the error message was _inherited_ from one of its child members. This makes sense when you realize that when a certain constraint fails, the `MemberConstraintSet<T>` class not only writes the error message to a reader for the member itself, but **also for all its parent members**.
 
 To understand what's happening here, let's look back at validating the length of a simple `string` member:
 
