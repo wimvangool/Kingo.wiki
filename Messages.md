@@ -50,7 +50,7 @@ Since most messages can become 'invalid' at some point, it is common to check th
 
 ---
 ### The `IMessage` and `IMessage<TMessage>` interfaces
-Of course, you can implement message classes anyway you like. In fact, implementing the `MakeReservationCommand` class described earlier would be perfectly fine the way it is. However, if you want to add some extra functionality on your messages, such as validation-logic or copy behavior, then the `Kingo.BuildingBlocks` framework offers some help.
+Of course, you can implement message classes anyway you like. In fact, implementing the `MakeReservationCommand` class described earlier would be perfectly fine the way it is. However, if you want to add some extra functionality on your messages, such as validation-logic or copy behavior, then the `Kingo` framework offers some help.
 
 For starters, the framework contains two interfaces that you can implement to mark a type as a message in your application. The `IMessage` interface inherits from the `IValidateable` interface and thereby inherits the ability to _validate_ itself:
 
@@ -267,7 +267,7 @@ If you want more control over this type of validation, the `Validator<T>` class 
 ### The `ConstraintValidator<T>` class
 One advantage of using `ValidationAttributes` to validate the members of a class is that it easy to implement for simple validation. Another advantage is that many people may be familiar with this type of validation because its part of the .NET Framework and has been around for a while. However, for advanced scenario's, such as comparing members with each other or when validation-logic becomes less than trivial, working with validation attributes  is not ideal, because attributes cannot refer to members directly but work with strings and reflection.
 
-For this reason, the `Kingo.BuildingBlocks` framework also ships with the `ConstraintValidator<T>` class. The `ConstraintValidator<T>` uses _constraints_ to validate the members of a class and can be used as follows:
+For this reason, the `Kingo` framework also ships with the `ConstraintValidator<T>` class. The `ConstraintValidator<T>` uses _constraints_ to validate the members of a class and can be used as follows:
 
 ```csharp
 
@@ -317,7 +317,7 @@ If you must add multiple constraints to a single member, just add them one after
 
 ```
 
-Of course, you can also specify custom error messages. The error messages you supply will be parsed as a  [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates), which enables you to refer to the **member** that is being validated or the **constraint** that performs the validation:
+Of course, you can also specify custom error messages. The error messages you supply will be parsed as a  [StringTemplate](https://github.com/wimvangool/Kingo/wiki/StringTemplates), which enables you to refer to the **member** that is being validated or the **constraint** that performs the validation:
 
 ```csharp
 
@@ -333,7 +333,7 @@ Of course, you can also specify custom error messages. The error messages you su
 
 ```
 
-If you want to know more about the `ConstraintValidator<T>` class or what features it offers, we refer to [Part Three](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Three)) on the topic of Constraints. If you haven't already done so, we advise you to first skim through parts [One](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints--(Part-One)) and [Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/Constraints-(Part-Two)) to understand on what fundaments the `ConstraintValidator<T>` is built.
+If you want to know more about the `ConstraintValidator<T>` class or what features it offers, we refer to [Part Three](https://github.com/wimvangool/Kingo/wiki/Constraints-(Part-Three)) on the topic of Constraints. If you haven't already done so, we advise you to first skim through parts [One](https://github.com/wimvangool/Kingo/wiki/Constraints--(Part-One)) and [Two](https://github.com/wimvangool/Kingo/wiki/Constraints-(Part-Two)) to understand on what fundaments the `ConstraintValidator<T>` is built.
 
 ---
 ### Implementing a custom validator
