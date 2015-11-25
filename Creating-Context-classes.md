@@ -42,17 +42,17 @@ public sealed class Context<TValue> : IDisposable
         get { ... }
     }
 
-    public IDisposable CreateThreadLocalScope(TValue value)
+    public IDisposable OverrideThreadLocal(TValue value)
     {
         ...
     }
 
-    public IDisposable CreateAsyncLocalScope(TValue value)
+    public IDisposable OverrideAsyncLocal(TValue value)
     {
         ...
     }
 
-    public IDisposable CreateDefaultScope(TValue value)
+    public IDisposable Override(TValue value)
     {
         ...
     }
@@ -70,13 +70,13 @@ Assert.AreEqual(8, context.Current);
 
 ```
 
-If you want to change the value of the context, you can do so by one of it's `CreateXXXScope()` methods. If you want to override the value for the current thread only, use the `CreateThreadLocalScope(T)` method:
+If you want to change the value of the context, you can do so by one of it's `OverrideXyz()` methods. If you want to override the value for the current thread only, use the `OverrideThreadLocal(T)` method:
 
 ```csharp
 
 var context = new Context<int>(8);
 
-using (context.CreateThreadLocalScope(10))
+using (context.OverrideThreadLocal(10))
 {
     // The value has now changed to '10', but only on the current thread.
     // Other threads will still read the value '8'.
@@ -87,13 +87,13 @@ Assert.AreEqual(8, context.Current);
 
 ```
 
-If you use **async/await** extensively, thread local storage may be too limited. When you want the scope to span your entire asynchronous flow, use the `CreateAsyncLocalScope(T)` method, which changes a value on all threads that share the same `ExecutionContext`:
+If you use **async/await** extensively, thread local storage may be too limited. When you want the scope to span your entire asynchronous flow, use the `OverrideAsyncLocal(T)` method, which changes a value on all threads that share the same `ExecutionContext`:
 
 ```csharp
 
 var context = new Context<int>(8);
 
-using (context.CreateAsyncLocalScope(10))
+using (context.OverrideAsyncLocal(10))
 {
     var result = await GetSomethingAsync();
 
@@ -106,13 +106,13 @@ Assert.AreEqual(8, context.Current);
 
 ```
 
-Finally, if you simply want to perform a 'static' update of a value, visible to all threads that read the `.Current` property, use the `CreateDefaultScope(T)` method:
+Finally, if you simply want to perform a 'static' update of a value, visible to all threads that read the `.Current` property, use the `Override(T)` method:
 
 ```csharp
 
 var context = new Context<int>(8);
 
-using (context.CreateDefaultScope(10))
+using (context.Override(10))
 {
     // The Default Scope is like a static setter that makes its value visible on any thread
     // in your AppDomain.
@@ -128,13 +128,13 @@ Assert.AreEqual(8, context.Current);
 
 ---
 ### Scope Limitations
-In the previous paragraph explained how you can use the `CreateXXXScope(T)` methods to temporarily override or set the value of the context. There are, however, some limitations on how you can nest or combine these methods. First of all, scopes should always be **correctly nested**. That means that as soon as a scope is created, it must also be the disposed before its parent (outer) scope is disposed. So this is legal:
+In the previous paragraph explained how you can use the `OverrideXyz(T)` methods to temporarily override or set the value of the context. There are, however, some limitations on how you can nest or combine these methods. First of all, scopes should always be **correctly nested**. That means that as soon as a scope is created, it must also be the disposed before its parent (outer) scope is disposed. So this is legal:
 
 ```csharp
 
-using (context.CreateDefaultScope(5))
+using (context.Override(5))
 {
-    using (context.CreateDefaultScope(9))
+    using (context.Override(9))
     {
     }
 }
@@ -145,9 +145,9 @@ But this is not:
 
 ```csharp
 
-using (var outerScope = context.CreateDefaultScope(5))
+using (var outerScope = context.Override(5))
 {
-    using (context.CreateDefaultScope(9))
+    using (context.Override(9))
     {
         // Illegal! Exception is thrown here...
         outerScope.Dispose();
@@ -161,21 +161,21 @@ Another limitation is that a scope can only be created if it is at least as rest
 ```csharp
 
 // This is allowed: every nested scope is at least as restrictive as its parent scope.
-using (context.CreateDefaultScope(1))
+using (context.Override(1))
 {
-    using (context.CreateAsyncLocalScope(2))
+    using (context.OverrideAsyncLocal(2))
     {
-        using (context.CreateThreadLocalScope(3))
+        using (context.OverrideThreadLocal(3))
         {
         }
     }
 }
 
 // This is illegal, because the thread local scope is more restrictive than the async local scope.
-using (context.CreateThreadLocalScope(3))
+using (context.OverrideThreadLocal(3))
 {
     // Exception is thrown here...
-    using (context.CreateAsyncLocalScope(2))
+    using (context.OverrideAsyncLocal(2))
     {
     }
 }
@@ -206,13 +206,13 @@ public sealed class Vehicle : IVehicle
         get { return _Context.Current; }
     }
 
-    public static IDisposable CreateThreadLocalScope(IVehicle vehicle)
+    public static IDisposable OverrideThreadLocal(IVehicle vehicle)
     {
         if (vehicle == null)
         {
             throw new ArgumentNullException("vehicle");
         }
-        return _Context.CreateThreadLocalScope(vehicle);
+        return _Context.OverrideThreadLocal(vehicle);
     }
 
     #endregion
@@ -220,6 +220,6 @@ public sealed class Vehicle : IVehicle
 
 ```
 
-The actual design of the `Vehicle` class and whether or not a _Default_ value exists is not relevant. What matters is that you typically declare a **private static readonly** variable of type `Context<T>` inside the class and then expose it's `.Current` value through a static `.Current` property of your own class. You can then choose which of the three `CreateXXXScope(T)` methods you'd like to support yourself. In this case, we chose to only expose the thread local scope, but also to prevent any client code from storing a **null** value in the context.
+The actual design of the `Vehicle` class and whether or not a _Default_ value exists is not relevant. What matters is that you typically declare a **private static readonly** variable of type `Context<T>` inside the class and then expose it's `.Current` value through a static `.Current` property of your own class. You can then choose which of the three `OverrideXyz(T)` methods you'd like to support yourself. In this case, we chose to only expose the thread local scope, but also to prevent any client code from storing a **null** value in the context.
 
 Note that the `Clock` class also uses this design to make the current clock accessible anywhere in your code through its static `Clock.Current` property. [Take a look](https://github.com/wimvangool/Kingo/wiki/Clocks) at it if you haven't already done so.
