@@ -12,11 +12,11 @@
 * [Implementing a custom Constraint](#implementing-a-custom-constraint)
 * [Implementing inverse Constraints](#implementing-inverse-constraints)
 
-A few years ago, [Eric Evans](https://domainlanguage.com/) and [Martin Fowler](http://www.martinfowler.com/) talked about the [Specification Pattern](https://en.wikipedia.org/wiki/Specification_pattern). This **Design Pattern** uses `Specification<T>` classes to encapsulate bits and pieces of business logic for a certain type of `T`, essentially checking whether or not a certain instance of `T` satisfies the specification at hand. In the `Kingo.BuildingBlocks` framework, the Specification Pattern is implemented through _constraints_ and extends the pattern in several ways. 
+A few years ago, [Eric Evans](https://domainlanguage.com/) and [Martin Fowler](http://www.martinfowler.com/) talked about the [Specification Pattern](https://en.wikipedia.org/wiki/Specification_pattern). This **Design Pattern** uses `Specification<T>` classes to encapsulate bits and pieces of business logic for a certain type of `T`, essentially checking whether or not a certain instance of `T` satisfies the specification at hand. In the `Kingo` framework, the Specification Pattern is implemented through _constraints_ and extends the pattern in several ways. 
 
 ---
 ### The `IConstraint<TValue>` interface
-In the typical variant - the one Eric and Martin talk about - specifications are mere containers of the specification-logic. The `Kingo.BuildingBlocks` framework adds to this the notion of a **Name** and an **ErrorMessage** for each constraint. Before we explain why this has certain advantages, let's take a look at the (stripped down version of the) `IConstraint<TValue>` interface:
+In the typical variant - the one Eric and Martin talk about - specifications are mere containers of the specification-logic. The `Kingo` framework adds to this the notion of a **Name** and an **ErrorMessage** for each constraint. Before we explain why this has certain advantages, let's take a look at the (stripped down version of the) `IConstraint<TValue>` interface:
 
 ```csharp
     public interface IConstraint<TValue> : IConstraint
@@ -114,7 +114,7 @@ If you want to supply your own error message, use the one of the `.WithErrorMess
     }
 ```
 
-The error message you supply for a constraint must be a valid [StringTemplate](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/StringTemplates). When a constraint fails, it formats this template by supplying argument-values for the **member** and the **constraint** identifiers in the string. The **member** identifier can be used to display information about the member or value that was checked by the constraint, whereas the **constraint** identifier is replaced by the constraint that failed. Since the `StringTemplate` class supports access of fields and properties of the arguments provided, you can display things like name, value and type about a **member** or any parameters of the **constraint**, such as the _other_ value provided for the `IsEqualToConstraint<int>`. By default, you can access the following properties/information of a **member** inside the error message:
+The error message you supply for a constraint must be a valid [StringTemplate](https://github.com/wimvangool/Kingo/wiki/StringTemplates). When a constraint fails, it formats this template by supplying argument-values for the **member** and the **constraint** identifiers in the string. The **member** identifier can be used to display information about the member or value that was checked by the constraint, whereas the **constraint** identifier is replaced by the constraint that failed. Since the `StringTemplate` class supports access of fields and properties of the arguments provided, you can display things like name, value and type about a **member** or any parameters of the **constraint**, such as the _other_ value provided for the `IsEqualToConstraint<int>`. By default, you can access the following properties/information of a **member** inside the error message:
 
 * `member` (`string`) - The fully qualified name of a member, or a friendly format of the type of the member.
 * `member.DisplayName` (`string`) - Same as using `member`
@@ -437,4 +437,4 @@ Now if we were to take our `IsColorConstraint` class from the previous paragraph
 
 ```
 
-This concludes part one on the implementation of the Specification Pattern by constraints. In [Part Two](https://github.com/wimvangool/Kingo.BuildingBlocks/wiki/The-Pipes-and-Filters-Pattern) we discuss using constraints as _filters_ inside a **Pipes-and-Filters Pattern**.
+This concludes part one on the implementation of the Specification Pattern by constraints. In [Part Two](https://github.com/wimvangool/Kingo/wiki/The-Pipes-and-Filters-Pattern) we discuss using constraints as _filters_ inside a **Pipes-and-Filters Pattern**.
