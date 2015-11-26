@@ -36,21 +36,35 @@ The beauty of the `Clock` class is that is provides two methods to override the 
         var currentDateAndTime = Clock.Current.LocalDateAndTime();
 
     }
+
+    using (Clock.OverrideThreadLocal(clockToUse))
+    {
+        // Current date and time has now changed on the current thread only.
+        var currentDateAndTime = Clock.Current.LocalDateAndTime();
+
+    }
 ```
 
-The first method behaves somewhat like a **static override**: each and every thread in the current `AppDomain` will now obtain the current date and time based on the instance you have provided. The second method, `OverrideAsyncLocal(IClock)`, will do the same, but only for threads that share the current [LogicalCallContext](https://msdn.microsoft.com/en-us/library/system.runtime.remoting.messaging.logicalcallcontext(v=vs.110).aspx). This is particularly handy for controlling time in Unit Tests, where each test may run on it's own thread and `LogicalCallContext` and you don't want these tests to interfere with each other. (Take a look at the `AsyncLocal<T>` class to see how this is done.)
+The first method behaves somewhat like a **static override**: each and every thread in the current `AppDomain` will now obtain the current date and time based on the instance you have provided. This can useful if you want your application to use a different clock that the default one for its entire lifetime.
 
-It is important to note that a call to `Clock.OverrideAsyncLocal(IClock)` takes preference over `Clock.Override(IClock)`, which means that if you call both on the same thread, the instance provided to the AsyncLocal-variant will be returned by `Clock.Current` until the corresponding scope has been disposed.
+The second method, `OverrideAsyncLocal(IClock)`, will also override the current clock, but only for threads that share the current [LogicalCallContext](https://msdn.microsoft.com/en-us/library/system.runtime.remoting.messaging.logicalcallcontext(v=vs.110).aspx). This is particularly handy for controlling time in Unit Tests, where each test may run on it's own thread and you don't want these tests to interfere with each other. Because the clock is bound to the `LogicalCallContext`, the clock remain visible/accessible to all threads that participate in the async/await flow (assuming you don't use `ConfigureAwait(false)`).
+
+The third and final way to set the current clock is to use the `OverrideThreadLocal(IClock)` method. As its name suggests, this will only set the clock on the current thread. Its use is similar to that of the `OverrideAsyncLocal(IClock)` counterpart, but is slightly cheaper in its use because you prevent the overhead of copying the clock's reference from one `ExecutionContext` to another, which is better avoided if you don't need it.
+
+It is worth mentioning here that all `OverrideXyz(IClock)` methods can be nested and that `Clock.Current` will return the value of whatever scope is active at that time. For more on how scopes can be nested we refer to the [`Context<T>`](https://github.com/wimvangool/Kingo/wiki/Creating-Context-classes) on which the `Clock` class is based.
 
 ---
 ### Built-in Clock implementations
 The framework provides several built-in clocks that can be used for different purposes.
 
-#### The default Clock
+#### The Default Clock
 Naturally, the framework contains a default `IClock`-implementation, accessible through the static `Clock.Default` property. This is the instance that is returned by `Clock.Current` if it is not overridden by a custom implementation.
 
+#### The DelegateClock
+Another clock that you can use is the `DelegateClock`. This is a `Clock` implementation which takes a `Func<DateTimeOffset>` through its constructor that will returns that clock's UTC date and time. Basically, the `DelegateClock` can be used in unit tests, for example, where you want to return the current time using a delegate or private method in your unit test class without the need to implement your own `Clock` class in the process. Moreover, as of version 2.0.6, the `Clock` class provides `OverrideXyz(Func<DateTimeOffset>)` methods so that you can override the current system time using a delegate immediately.
+
 #### The StopwatchClock
-The second clock that you can use is the `StopwatchClock`. This clock is particularly useful for unit tests. The `StopwatchClock` accepts a certain point in time in its constructor, which will serve as its start time. You can then start and stop this clock as you like through its `.Start()` and `.Stop()` methods.
+Another clock that may be helpful in unit tests is the `StopwatchClock`. The `StopwatchClock` accepts a certain point in time in its constructor, which will serve as its start time. You can then start and stop this clock as you like through its `.Start()` and `.Stop()` methods.
 
 ```csharp
     // Set the start date of this clock the January 1st, 2000, UTC Time.
