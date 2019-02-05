@@ -6,7 +6,7 @@
 
 Whenever you need to pass data through your application, using _parameters_ is the most common and most explicit way to do this. There are, however, cases where parameters are not your best option. One of those cases is when certain data is needed almost anywhere or when you don't exactly know up front where that data is needed. In these situations it might be a good idea to make this data available through a **context**, which can then be accessed from almost anywhere in the application.
 
-The .NET Framework itself makes extensive use of contexts: `ExecutionContext`, `HttpContext`, `SecurityContext`, `OperationContext`, `Transaction`, etc. Most of these contexts make their data accessible through a static `.Current` property, which may or may not be initialized depending on when of where you access it:
+The .NET Framework itself makes extensive use of contexts: `ExecutionContext`, `HttpContext`, `SecurityContext`, `OperationContext`, `Transaction`, etc. Most of these contexts make their data accessible through a static `.Current` property, which may or may not be initialized depending on when or where you access it:
 
 ```csharp
 
