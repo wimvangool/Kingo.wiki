@@ -29,7 +29,7 @@ Note that the **Kingo** framework was designed to easily integrate with any othe
 - [Implementing Queries](https://github.com/wimvangool/Kingo/wiki/Implementing-Queries)
 - [Implementing Endpoints](https://github.com/wimvangool/Kingo/wiki/Implementing-Endpoints)
 - [Implementing a Custom MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Implementing-a-Custom-MicroProcessor)
-- [Building complex test scenarios]
+- [Building Composite, Behavior-Driven Tests](https://github.com/wimvangool/Kingo/wiki/Building-Composite,-Behavior-Driven-Tests)
 - [Implementing Aggregates & Repositories](https://github.com/wimvangool/Kingo/wiki/Implementing-Aggregates-&-Repositories)
 - [Understanding the UnitOfWork, ResourceManagers & Transactions](https://github.com/wimvangool/Kingo/wiki/Understanding-the-UnitOfWork,-Transactions-&-ResourceManagers)
 - [Publishing Events with the MicroServiceBus](https://github.com/wimvangool/Kingo/wiki/Publishing-Events-with-the-MicroServiceBus)
