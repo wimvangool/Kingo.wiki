@@ -18,8 +18,6 @@ However, if you see yourself regularly implementing MicroServices with the most 
 
 Note that the **Kingo** framework was designed to easily integrate with any other (infrastructural) framework of your choice and to not limit your choices in this area in any particular way.
 
-Whether it be messaging frameworks such as NServiceBus, MassTransit or RabbitMQ, ORM's like Entity Framework or NHibernate, or any dependency injection framework of your preference: they will all plug-in just fine. The main design principal of the framework was not to rely on any other (infrastructural) framework but only to build on Microsoft's common .NET Standard libraries.
-
 ### Guidance & Documentation
 
 - [Getting Started](https://github.com/wimvangool/Kingo/wiki/Getting-Started)
