@@ -12,6 +12,12 @@ Today, many people and organizations still have slightly different views on what
 - A service has its **own version** and can be **deployed**, **started**, **stopped**, **paused** or **updated** independently of other services.
 - A service communicates with other services through **messages**, either _synchronously_ or _asynchronously_.
 
+Note that all of these properties are completely platform and technology agnostic. This is why Service-Oriented systems can be built on any platform with any technology and using any programming language, as long a you follow the basic principles of Service-Orientation. One of big advantages of service-orientation is, in fact, that because services are so loosely coupled (if designed correctly), you can have a service landscape containing a mix of services running on different platforms, using different technology stacks and are implemented using a plethora of different programming languages (whether or not this is actually desirable is a whole other thing, but it's flexible nonetheless). 
+
+
+
+
+
 ### Creating a new MicroService
 
 ### Installing the Kingo packages
