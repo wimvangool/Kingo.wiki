@@ -16,7 +16,9 @@ Having said this, we won't pretend as if the principals or guidelines of the **K
 
 However, if you see yourself regularly implementing MicroServices with the most common frameworks and architectural patterns for .NET out there (such as ASP.NET/Owin, Entity Framework and a relational database to back it up), then the **Kingo** framework might help you become more productive and write cleaner code.
 
-Note that the **Kingo** framework was designed to easily integrate with any other (infrastructural) framework of your choice, whether it be messaging frameworks such as NServiceBus, MassTransit or RabbitMQ, ORM's like Entity Framework or NHibernate, or any dependency injection framework of your preference: they will all plug-in just fine. The main design principal of the framework was not to rely on any other (infrastructural) framework but only to build on Microsoft's common .NET Standard libraries.
+Note that the **Kingo** framework was designed to easily integrate with any other (infrastructural) framework of your choice and to not limit your choices in this area in any particular way.
+
+Whether it be messaging frameworks such as NServiceBus, MassTransit or RabbitMQ, ORM's like Entity Framework or NHibernate, or any dependency injection framework of your preference: they will all plug-in just fine. The main design principal of the framework was not to rely on any other (infrastructural) framework but only to build on Microsoft's common .NET Standard libraries.
 
 ### Guidance & Documentation
 
