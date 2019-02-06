@@ -4,10 +4,10 @@ February 5th, 2019.
 
 ---
 ### Overview
-The `Kingo.MicroServices` framework is a set of **.NET Standard 2.0** libraries meant to speed up the development of **event-driven** (micro-)services in a Service-Oriented landscape.
+The **Kingo** framework is a set of **.NET Standard 2.0** libraries meant to speed up the development of **event-driven** (micro-)services in a Service-Oriented landscape.
 
 - [Getting Started](https://github.com/wimvangool/Kingo/wiki/Getting-Started)
-  - MicroService Design, Implementation & Testing Philosophy
+  - [MicroService Design, Implementation & Testing Philosophy](https://github.com/wimvangool/Kingo/wiki/Getting-Started#MicroService-Design-Implementation-&-Testing Philosophy)
   - Creating a new MicroService
   - Testing & Implementing your first Command Handler
   - Testing & Implementing your first Query
