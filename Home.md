@@ -3,20 +3,25 @@ Documentation is still underway. I'm in the process of writing this documentatio
 February 5th, 2019.
 
 ---
-### Overview
-The **Kingo** framework is a set of **.NET Standard 2.0** libraries meant to speed up the development of **event-driven** (micro-)services in a Service-Oriented landscape.
+### Purpose, Principals & Scope
+The **Kingo** framework is a set of **.NET Standard 2.0** libraries meant to speed up the development of **event-driven** (micro-)services in a Service-Oriented landscape. We attempt to achieve this by combining a set of design, implementation and testing principals with a set of libraries that are specifically designed to follow these principals. Consequently, if you choose to adopt and adhere to the design guidelines of the framework, we promise you the following results:
+
+- A clear understanding on how MicroServices can be implemented in a way that is solid, structured and platform-agnostic.
+- A way to design and implement your MicroServices the same way over and over again, regardless of which architectural patterns use wish to apply (ranging from CRUD to Domain-Driven Design and from CQRS to Event-Sourcing).
+- A way to test your MicroServices using a layered approach, where each test-layer builds on its lower layers to integrate and test more components while re-using the lower layers tests, so that your tests become just as clean and maintainable as your application-code.
+
+### Guidance & Documentation
 
 - [Getting Started](https://github.com/wimvangool/Kingo/wiki/Getting-Started)
   - [MicroService Design, Implementation & Testing Philosophy](https://github.com/wimvangool/Kingo/wiki/Getting-Started#microservice-design-implementation--testing-philosophy)
-  - Creating a new MicroService
-  - Testing & Implementing your first Command Handler
-  - Testing & Implementing your first Query
-  - Testing & Implementing your first Endpoints
-  - Configuring the default MicroProcessor
-  - Implementing a custom MicroProcessor
+  - [Creating a new MicroService](https://github.com/wimvangool/Kingo/wiki/Getting-Started#creating-a-new-microservice)
+  - [Installing the Kingo packages](https://github.com/wimvangool/Kingo/wiki/Getting-Started#installing-the-kingo-packages)
 
 - [Implementing Message Handlers](https://github.com/wimvangool/Kingo/wiki/Implementing-Message-Handlers)
 - [Implementing Queries](https://github.com/wimvangool/Kingo/wiki/Implementing-Queries)
+- [Implementing Endpoints](https://github.com/wimvangool/Kingo/wiki/Implementing-Endpoints)
+- [Configuring & Implementing a MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Configuring-&-Implementing-a-MicroProcessor)
+- [Building complex test scenarios]
 - [Implementing Aggregates & Repositories](https://github.com/wimvangool/Kingo/wiki/Implementing-Aggregates-&-Repositories)
 - [Understanding the UnitOfWork, ResourceManagers & Transactions](https://github.com/wimvangool/Kingo/wiki/Understanding-the-UnitOfWork,-Transactions-&-ResourceManagers)
 - [Publishing Events with the MicroServiceBus](https://github.com/wimvangool/Kingo/wiki/Publishing-Events-with-the-MicroServiceBus)
