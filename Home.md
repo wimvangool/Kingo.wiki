@@ -28,7 +28,7 @@ Note that the **Kingo** framework was designed to easily integrate with any othe
 - [Implementing Message Handlers](https://github.com/wimvangool/Kingo/wiki/Implementing-Message-Handlers)
 - [Implementing Queries](https://github.com/wimvangool/Kingo/wiki/Implementing-Queries)
 - [Implementing Endpoints](https://github.com/wimvangool/Kingo/wiki/Implementing-Endpoints)
-- [Configuring & Implementing a MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Configuring-&-Implementing-a-MicroProcessor)
+- [Implementing a Custom MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Implementing-a-Custom-MicroProcessor)
 - [Building complex test scenarios]
 - [Implementing Aggregates & Repositories](https://github.com/wimvangool/Kingo/wiki/Implementing-Aggregates-&-Repositories)
 - [Understanding the UnitOfWork, ResourceManagers & Transactions](https://github.com/wimvangool/Kingo/wiki/Understanding-the-UnitOfWork,-Transactions-&-ResourceManagers)
