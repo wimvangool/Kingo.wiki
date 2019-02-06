@@ -8,11 +8,15 @@ The **Kingo** framework is a set of **.NET Standard 2.0** libraries meant to spe
 
 - A clear understanding on how MicroServices can be implemented in a way that is solid, structured, platform-agnostic and future-proof.
 
-- A way to design and implement your MicroServices the same way over and over again, regardless of which platforms, frameworks or architectural patterns use wish to apply (ranging from CRUD to Domain-Driven Design and from CQRS to Event-Sourcing).
+- A way to design and implement your MicroServices the same way over and over again, regardless of which platforms, frameworks or architectural patterns you wish to apply (ranging from CRUD to Domain-Driven Design and from CQRS to Event-Sourcing).
 
 - A way to test your MicroServices using a layered approach, where each test-layer builds on its lower layers to integrate and test more components while re-using the lower layers tests, so that your tests become just as clean and maintainable as your application-code.
 
-Having said this, we won't pretend as if the principals or guidelines of the **Kingo** framework are the _only_ way to implement MicroServices or if they are somehow the _Gold Standard_ of the day. If, for example, you love the Actor Model, then Akka.NET might be more for you. However, if you see yourself regularly implementing MicroServices with the most common frameworks and architectural patterns for .NET out there, the *Kingo* framework might help you be more productive and write cleaner code.
+Having said this, we won't pretend as if the principals or guidelines of the **Kingo** framework are the _only_ way to implement MicroServices or if they are somehow the _Gold Standard_ of the day. If, for example, you love the [Actor Model](https://en.wikipedia.org/wiki/Actor_model), then [Akka.NET](https://petabridge.com/bootcamp/) might be more for you.
+
+However, if you see yourself regularly implementing MicroServices with the most common frameworks and architectural patterns for .NET out there, then the *Kingo* framework might help you be more productive and write cleaner code.
+
+Note that the **Kingo** framework was designed to easily integrate with any other (infrastructural) framework of your choice, whether it be messaging frameworks such as NServiceBus, MassTransit or RabbitMQ, ORM's like Entity Framework or NHibernate, or any dependency injection framework of your preference: they will all plug-in just fine. The main design principal of the framework was not to rely on any other (infrastructural) framework but only to build on Microsoft's common .NET Standard libraries.
 
 ### Guidance & Documentation
 
