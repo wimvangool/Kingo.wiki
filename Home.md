@@ -10,7 +10,7 @@ The **Kingo** framework is a set of **.NET Standard 2.0** libraries meant to spe
 
 - A way to design and implement your MicroServices the same way over and over again, regardless of which platforms, frameworks or architectural patterns you wish to apply (ranging from CRUD to Domain-Driven Design and from CQRS to Event-Sourcing).
 
-- A way to test your MicroServices using a layered approach, where each test-layer builds on its lower layers to integrate and test more components while re-using the lower layers tests, so that your tests become just as clean and maintainable as your application-code.
+- A way to test your MicroServices using a layered approach, where each test-layer builds on its lower layers to integrate and test more components while re-using the lower layer's scenarios, so that your tests become just as clean and maintainable as your application-code.
 
 Having said this, we won't pretend as if the principals or guidelines of the **Kingo** framework are the _only_ way to implement MicroServices or if they are somehow the _Gold Standard_ of the day. If, for example, you love the [Actor Model](https://en.wikipedia.org/wiki/Actor_model), then [Akka.NET](https://petabridge.com/bootcamp/) might be more for you.
 
