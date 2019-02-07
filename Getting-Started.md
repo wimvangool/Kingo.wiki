@@ -23,7 +23,7 @@ So why is this so important to note here? Well, the main purpose of the **Kingo*
 #### Structure of a Service
 So given the description of a service so far, let's make it more concrete and look at the structural components of a service: what is it made of?
 
-First of all, each service must have a **public interface** or **contract** (1) that is then _implemented_ by one or more components that are **private** or hidden to the rest of the world:
+First of all, each service must have a **public interface** or **contract** (1) that is then _implemented_ by one or more components that are **private** or hidden to the rest of the world (2):
 
 [Image]
 
