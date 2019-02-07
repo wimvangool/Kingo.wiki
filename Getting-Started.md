@@ -11,23 +11,18 @@ Today, many people and organizations still have slightly different views on what
 5. A service is **run-time independent** from other services (i.e. if other services are temporarily unavailable, it should still be available itself and keep processing requests as well as it can).
 6. A service has its **own version** and can be **deployed**, **started**, **stopped**, **paused** or **updated** independently of other services.
 7. A service communicates with other services through **messages**, either _synchronously_ or _asynchronously_.
-
-Besides these common characteristics, we would like to add some extra properties to the definition of a service:
-
-- A service represents or is at least part of a single conceptual boundary, also known as a **[Bounded Context](https://martinfowler.com/bliki/BoundedContext.html)**, within which terms/language has a very specific meaning (also known as the **[Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html)**)
-
-This last characteric is derived from the world of Domain-Driven Design, where the entire service landscape is divided into one or more **Bounded Contexts** that are meant to define very clear language and communication boundaries, so that communication and terminology within those boundaries is clear and unambiguous, and where the need to _translate_ specific terms (in between these boundaries), either in speech or in technology between services, is also clearly defined.
+8. Services **add value** to the **business** in one or two ways: either _directly_ as a standalone application or _indirectly_ by supporting other services and/or handling one specific part of a (business) process - or both.
 
 So why is this so important to note here? Well, the main purpose of the **Kingo** framework is to define a set of principals and guidelines on how a **service** can be build - but before we can do that, we must have a very clear definition of what we think a service is, how it should behave and how it is structured.
 
 #### Structure of a Service
 So given the description of a service so far, let's make it more concrete and look at the structural components of a service: what is it made of?
 
-First of all, each service must have a **public interface** or **contract** (1) that is then _implemented_ by one or more components that are **private** or hidden to the rest of the world (2):
+First of all, each service must have a **public interface** or **contract** (1) that is then _implemented_ by one or more components that are **private** or hidden to the rest of the world (2). In standard UML, we can translate this into the following simple diagram:
 
 [Image]
 
-These parts are often called the **back-end** part of a service or application. In addition, each service may or may not have several **front-ends** (or front-end _components_) that are actually part of the same service. These front-end parts may be ...
+
 
 #### Behavior of a Service
 
