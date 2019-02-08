@@ -45,7 +45,7 @@ This meant that services, although being implemented and tested in isolation, we
 - service **B** depends on service **C** for _its_ operation,
 - and so on and so forth,
 
-then the call chain would become very fragile. Any glitch on the network, concurrency issue or timeout would cause the entire call-chain to fail. This problem was only magnified by using distributed transactions, which became long-running, resource intensive procedures and risky, because network failures could cause transactions to remain in doubt of the exact outcome.
+then the call chain would become very fragile very quickly. We even had circular call-chains in most systems for some reason. Any glitch on the network, concurrency issue or timeout would cause the entire call-chain to fail. This problem was only magnified by using distributed transactions, which became long-running, resource intensive procedures and risky, because network failures could cause transactions to remain in doubt of the exact outcome.
 
 And so, after some time, we invented a better architecture.
 
