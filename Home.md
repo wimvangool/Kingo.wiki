@@ -8,17 +8,25 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 ### Guidance & Documentation
 
 - [MicroService Design, Implementation & Testing Philosophy](https://github.com/wimvangool/Kingo/wiki/Getting-Started#microservice-design-implementation--testing-philosophy)
+
+#### Beginner
+
 - [Getting Started](https://github.com/wimvangool/Kingo/wiki/Getting-Started)
   - [Creating a new MicroService](https://github.com/wimvangool/Kingo/wiki/Getting-Started#creating-a-new-microservice)
   - [Installing the Kingo packages](https://github.com/wimvangool/Kingo/wiki/Getting-Started#installing-the-kingo-packages)
+  - [Implementing Message Handlers](https://github.com/wimvangool/Kingo/wiki/Implementing-Message-Handlers)
+  - [Implementing Queries](https://github.com/wimvangool/Kingo/wiki/Implementing-Queries)
+  - [Implementing Endpoints](https://github.com/wimvangool/Kingo/wiki/Implementing-Endpoints)
+  - [Implementing a Custom MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Implementing-a-Custom-MicroProcessor)
 
-- [Implementing Message Handlers](https://github.com/wimvangool/Kingo/wiki/Implementing-Message-Handlers)
-- [Implementing Queries](https://github.com/wimvangool/Kingo/wiki/Implementing-Queries)
-- [Implementing Endpoints](https://github.com/wimvangool/Kingo/wiki/Implementing-Endpoints)
-- [Implementing a Custom MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Implementing-a-Custom-MicroProcessor)
+#### Intermediate
+
 - [Building Composite, Behavior-Driven Tests](https://github.com/wimvangool/Kingo/wiki/Building-Composite,-Behavior-Driven-Tests)
 - [Implementing Aggregates & Repositories](https://github.com/wimvangool/Kingo/wiki/Implementing-Aggregates-&-Repositories)
 - [Service-Level Exception Handling](https://github.com/wimvangool/Kingo/wiki/Service-Level-Exception-Handling)
-- [Understanding the UnitOfWork, ResourceManagers & Transactions](https://github.com/wimvangool/Kingo/wiki/Understanding-the-UnitOfWork,-Transactions-&-ResourceManagers)
 - [Publishing Events with the MicroServiceBus](https://github.com/wimvangool/Kingo/wiki/Publishing-Events-with-the-MicroServiceBus)
+
+#### Advanced
+
+- [Understanding the UnitOfWork, ResourceManagers & Transactions](https://github.com/wimvangool/Kingo/wiki/Understanding-the-UnitOfWork,-Transactions-&-ResourceManagers)
 - [Understanding the MicroProcessor Pipeline](https://github.com/wimvangool/Kingo/wiki/Understanding-the-MicroProcessor-Pipeline)
