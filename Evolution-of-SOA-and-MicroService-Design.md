@@ -22,7 +22,7 @@ Note that services were purely functional units with a contract and an implement
 Having gained some experience in building these types of systems, we began to identity different **types** of services, where each type would indicate what specific role or purpose a service had in the service landscape. The most common types I encountered were the following:
 
 - Business Services (or Data Services), which were the foundational services that encapsulated a specific data-set and typically contained some business logic to safely manipulate this data.
-- Process Services, which would coordinate long running processes (which state was kept in a private database), and more often than not would use distributed transactions over several Business Services to ensure atomic changes over an entire subsystem.
+- Process Services, which would coordinate long running processes (which state was kept in a private database), and more often than not would use **distributed transactions** over several Business Services to ensure atomic changes over an entire subsystem.
 - Platform Services, which would be used for things like security/SSO, message brokers/service bus implementations, etc.
 - Integration Services, which would be used to integrate legacy systems, applications or external services (as a sort of gateway)
 
@@ -36,12 +36,12 @@ The step towards Service-Orientation was a big, positive development. But the sy
 
 This meant that services were still highly run-time dependent on each other: if, for example...
 
-- service **A** received a request and
-- needed to make a call to service **B** to fulfill that request and
-- service **B** would dependent on service **C** for _its_ operation,
+- service **A** receives a request and
+- needs to make a call to service **B** to fulfill that request and
+- service **B** depends on service **C** for _its_ operation,
 - and so on and so forth,
 
-the call chain would become very fragile. Any glitch on the network, concurrency issue or timeout would cause the entire call-chain to fail. This problem was only magnified by using distributed transactions, which became long-running, resource intensive procedures and risky, because network failures could cause transactions to remain in doubt of the exact outcome.
+then the call chain would become very fragile. Any glitch on the network, concurrency issue or timeout would cause the entire call-chain to fail. This problem was only magnified by using distributed transactions, which became long-running, resource intensive procedures and risky, because network failures could cause transactions to remain in doubt of the exact outcome.
 
 And so, after some time, we invented a better architecture.
 
