@@ -7,11 +7,11 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 
 ### MicroService Design, Implementation & Testing Philosophy
 
-- Evolution of SOA and MicroService Design
-- Implementing modern MicroServices
-- Testing modern MicroServices
+- [Evolution of SOA and MicroService Design](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design)
+- [Modern MicroService Design](https://github.com/wimvangool/Kingo/wiki/Modern-MicroService-Design)
+- [Testing MicroServices](https://github.com/wimvangool/Kingo/wiki/Testing-MicroServices)
 
-#### Beginner
+### Beginner
 
 - [Creating a new MicroService](https://github.com/wimvangool/Kingo/wiki/Getting-Started#creating-a-new-microservice)
 - [Installing the Kingo packages](https://github.com/wimvangool/Kingo/wiki/Getting-Started#installing-the-kingo-packages)
@@ -20,14 +20,14 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 - [Implementing Endpoints](https://github.com/wimvangool/Kingo/wiki/Implementing-Endpoints)
 - [Implementing a Custom MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Implementing-a-Custom-MicroProcessor)
 
-#### Intermediate
+### Intermediate
 
 - [Building Composite, Behavior-Driven Tests](https://github.com/wimvangool/Kingo/wiki/Building-Composite,-Behavior-Driven-Tests)
 - [Implementing Aggregates & Repositories](https://github.com/wimvangool/Kingo/wiki/Implementing-Aggregates-&-Repositories)
 - [Service-Level Exception Handling](https://github.com/wimvangool/Kingo/wiki/Service-Level-Exception-Handling)
 - [Publishing Events with the MicroServiceBus](https://github.com/wimvangool/Kingo/wiki/Publishing-Events-with-the-MicroServiceBus)
 
-#### Advanced
+### Advanced
 
 - [Understanding the UnitOfWork, ResourceManagers & Transactions](https://github.com/wimvangool/Kingo/wiki/Understanding-the-UnitOfWork,-Transactions-&-ResourceManagers)
 - [Understanding the MicroProcessor Pipeline](https://github.com/wimvangool/Kingo/wiki/Understanding-the-MicroProcessor-Pipeline)
