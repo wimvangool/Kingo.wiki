@@ -23,7 +23,7 @@ Note that services were purely functional units with a **contract** and an **imp
 
 [Image]
 
-Having gained some experience in building these types of systems, we began to identity different **types** of services, where each type would indicate what specific role or purpose a service had in the service landscape. The most common types I encountered were the following:
+Having gained some experience in building these types of systems, we began to identity different **types** of services, where each type would indicate what specific **role** or **purpose** a service had in the service landscape. The most common types I encountered were the following:
 
 - Business Services (or Data Services), which were the foundational services that encapsulated a specific data-set and typically contained some business logic to safely manipulate this data.
 - Process Services, which would coordinate long running processes (which state was kept in a private database), and more often than not would use **distributed transactions** over several Business Services to ensure atomic changes over an entire subsystem.
