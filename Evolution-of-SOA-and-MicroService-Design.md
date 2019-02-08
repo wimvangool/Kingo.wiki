@@ -13,11 +13,15 @@ I remember that _a part_ of that promise was kept (as is the case with most new 
 - Instead of having copies of data spread out over many application's databases and Excel-sheets, we now had a single source of truth which companies could rely on.
 - Integration between services and applications became much easier, because each service could expose its features to manipulate and/or retrieve specific pieces of data through its API, also providing the opportunity to add all the appropriate security, logging and performance features in one place.
 
-So at this time, a service looked something like this:
+To let services talk to each other, every service had its own formal **contract**, defined as a set of messages that were declared with [XML Schema's](https://en.wikipedia.org/wiki/XML_Schema_(W3C)) (XSD's, remember those?). These schema's were then used to generate the appropriate C# classes and what not, so that serialization and deserialization of these messages was easy and straightforward. The contract-library that was produced by a service was then automatically uploaded to a shared drive, so that other services could download them and use them.
+
+By sharing copies of a service's contract like this, we basically made **circular dependencies** between services possible while remaining **compile-time independent** from one another:
 
 [Image]
 
-Note that services were purely functional units with a contract and an implementation consisting of logic and data - the parts we have been referring to as the **back-end** or **server-side** of a system. **User Interfaces** or **clients** were built as separate units on top of the back-end services.
+Note that services were purely functional units with a **contract** and an **implementation** consisting of logic and data - the parts we have been referring to as the **back-end** or **server-side** of a system. **User Interfaces**, also known as **front-ends** or the **clients**, were built as separate units on top of the back-end services:
+
+[Image]
 
 Having gained some experience in building these types of systems, we began to identity different **types** of services, where each type would indicate what specific role or purpose a service had in the service landscape. The most common types I encountered were the following:
 
