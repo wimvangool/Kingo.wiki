@@ -5,19 +5,20 @@ February 5th, 2019.
 ---
 Welcome to the **Kingo** Wiki! Here you will hopefully find all information about the design principals of the framework and the guidance you need to start using the framework in your projects. We try hard to keep this documentation up-to-date, but if you miss something or have any other questions, please just send me an [e-mail](vangool.w+kingo@gmail.com).
 
-### Guidance & Documentation
+### MicroService Design, Implementation & Testing Philosophy
 
-- [MicroService Design, Implementation & Testing Philosophy](https://github.com/wimvangool/Kingo/wiki/Getting-Started#microservice-design-implementation--testing-philosophy)
+- Evolution of SOA and MicroService Design
+- Implementing modern MicroServices
+- Testing modern MicroServices
 
 #### Beginner
 
-- [Getting Started](https://github.com/wimvangool/Kingo/wiki/Getting-Started)
-  - [Creating a new MicroService](https://github.com/wimvangool/Kingo/wiki/Getting-Started#creating-a-new-microservice)
-  - [Installing the Kingo packages](https://github.com/wimvangool/Kingo/wiki/Getting-Started#installing-the-kingo-packages)
-  - [Implementing Message Handlers](https://github.com/wimvangool/Kingo/wiki/Implementing-Message-Handlers)
-  - [Implementing Queries](https://github.com/wimvangool/Kingo/wiki/Implementing-Queries)
-  - [Implementing Endpoints](https://github.com/wimvangool/Kingo/wiki/Implementing-Endpoints)
-  - [Implementing a Custom MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Implementing-a-Custom-MicroProcessor)
+- [Creating a new MicroService](https://github.com/wimvangool/Kingo/wiki/Getting-Started#creating-a-new-microservice)
+- [Installing the Kingo packages](https://github.com/wimvangool/Kingo/wiki/Getting-Started#installing-the-kingo-packages)
+- [Implementing Message Handlers](https://github.com/wimvangool/Kingo/wiki/Implementing-Message-Handlers)
+- [Implementing Queries](https://github.com/wimvangool/Kingo/wiki/Implementing-Queries)
+- [Implementing Endpoints](https://github.com/wimvangool/Kingo/wiki/Implementing-Endpoints)
+- [Implementing a Custom MicroProcessor](https://github.com/wimvangool/Kingo/wiki/Implementing-a-Custom-MicroProcessor)
 
 #### Intermediate
 
