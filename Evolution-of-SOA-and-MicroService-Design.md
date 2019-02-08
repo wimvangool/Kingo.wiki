@@ -25,10 +25,10 @@ Note that services were purely functional units with a **contract** and an **imp
 
 Having gained some experience in building these types of systems, we began to identity different **types** of services, where each type would indicate what specific **role** or **purpose** a service had in the service landscape. The most common types I encountered were the following:
 
-- Business Services (or Data Services), which were the foundational services that encapsulated a specific data-set and typically contained some business logic to safely manipulate this data.
-- Process Services, which would coordinate long running processes (which state was kept in a private database), and more often than not would use **distributed transactions** over several Business Services to ensure atomic changes over an entire subsystem.
-- Platform Services, which would be used for things like security/SSO, message brokers/service bus implementations, etc.
-- Integration Services, which would be used to integrate legacy systems, applications or external services (as a sort of gateway)
+- **Business Services** (or **Domain Services**), which were the foundational services that encapsulated a specific data-set and typically contained some business logic to safely manipulate this data.
+- **Process Services**, which would coordinate long running processes (which state was kept in a private database), and more often than not would use **distributed transactions** over several Business Services to ensure atomic changes over an entire subsystem.
+- **Platform Services**, which would be used for things like security/SSO, message brokers/service bus implementations, etc.
+- **Integration Services**, which would be used to integrate legacy systems, applications or external services (as a sort of gateway)
 
 So a typical architectural design of a service landscape looked something like this:
 
