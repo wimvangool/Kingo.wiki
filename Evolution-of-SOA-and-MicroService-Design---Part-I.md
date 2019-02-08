@@ -47,22 +47,4 @@ This meant that services, although being implemented and tested in isolation, we
 
 then the call chain would become very fragile very quickly. We even had circular call-chains in most systems for some reason. Any glitch on the network, concurrency issue or timeout would cause the entire call-chain to fail. This problem was only magnified by using distributed transactions, which became **long-running**, **resource intensive** operations and above-all **risky**, because network failures could and would cause transactions to remain in doubt, and let some developer manually investigate and fix the issue in production.
 
-And so, after some time, we invented a better architecture.
-
-#### SOA 2.0: Asynchronous by default
-
-Given the problems of RPC-style communucation, people began to realize that we needed to move towards **asynchronous communication** between services. Asyncronous communication, e.g. by using **events** to transfer data from one service to another, was not entirely new, but it was only used in special use cases, because asynchronous communication didn't play well with distributed transactions. You have to realize that the mindset of the time was to hang on to the [ACID-properties](https://en.wikipedia.org/wiki/ACID_(computer_science)) for data, even if that data was now spread out over multiple services and databases.
-
-Using asynchronous communication as the default communication-style between services (especially events), meant that services now became much more run-time independent, with the occiasional exception where synchronous communication was still required (e.g. requesting an access-token from an OAuth Service), but it also meant we had to drop the guarantees of absolute data consistency between services ([which guarantee we never truly got anyway](https://en.wikipedia.org/wiki/CAP_theorem)).
-
-Consequently, we had to accept that a change in one service would gradually ripple through the system, instead of updating **N** services pretty much at once (or none at all) - something that would quickly become know as **[eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency)**.
-
-At first, many people, primarily database administrators, who had been brought up in a world of atomicity and consistency, were worried we would end up with the same problems we were trying to solve in the first place: having multiple copies of data that were out-of-sync, resulting in lots of confusion and errors. Fortunately, these dark scenarios never really materialized, because people have been working with systems and sources that were eventual consistent for ages before computers even existed, and the requirement to retain full atomic consistency in a distributed system for it to function properly turned out to be an artificial one.
-
-The move towards asynchronous, event-driven architectures _did_ force us to rethink some patterns we used to apply, especially regarding implementation of long-running processes (or **[saga's](https://microservices.io/patterns/data/saga.html)** as they were now called), but it was well worth the effort. Instead of having process services that would coordinate or orchestrate an entire process top-down, we now much more often used [choreography](https://stackoverflow.com/questions/4127241/orchestration-vs-choreography) and local-state patterns to execute an entire process from begin to end.
-
-As such, the service types we defined in the first era remained for the most part, but their roles and design slightly changed over time, and since we no longer absolutely needed process services to support long running processes, we could build most systems without them. In my experience, the only cases where process services still make sense, is when you want to have a separate service that can monitor, display and steer the processes that are otherwise implemented through business service choreography.
-
-
-
-...
+And so, after some time, we invented [a better architecture]().
