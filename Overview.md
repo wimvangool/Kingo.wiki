@@ -3,12 +3,12 @@ Documentation is still underway. I'm in the process of writing this documentatio
 February 5th, 2019.
 
 ---
-
+Welcome to the **Kingo** Wiki! Here you will hopefully find all information about the design principals of the framework and the guidance you need to start using the framework in your projects. We try hard to keep this documentation up-to-date, but if you miss something or have any other questions, please just send me an [e-mail](vangool.w+kingo@gmail.com).
 
 ### Guidance & Documentation
 
+- [MicroService Design, Implementation & Testing Philosophy](https://github.com/wimvangool/Kingo/wiki/Getting-Started#microservice-design-implementation--testing-philosophy)
 - [Getting Started](https://github.com/wimvangool/Kingo/wiki/Getting-Started)
-  - [MicroService Design, Implementation & Testing Philosophy](https://github.com/wimvangool/Kingo/wiki/Getting-Started#microservice-design-implementation--testing-philosophy)
   - [Creating a new MicroService](https://github.com/wimvangool/Kingo/wiki/Getting-Started#creating-a-new-microservice)
   - [Installing the Kingo packages](https://github.com/wimvangool/Kingo/wiki/Getting-Started#installing-the-kingo-packages)
 
