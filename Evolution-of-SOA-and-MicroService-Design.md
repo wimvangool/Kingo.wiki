@@ -19,7 +19,7 @@ By sharing copies of a service's contract like this, we basically made **circula
 
 [Image]
 
-Note that services were purely functional units with a **contract** and an **implementation** consisting of logic and data - the parts we have been referring to as the **back-end** or **server-side** of a system. **User Interfaces**, also known as **front-ends** or the **clients**, were built as separate units on top of the back-end services:
+Note that services were purely functional units with a **contract** and an **implementation** consisting of **logic** and **data** - the parts we have been referring to as the **back-end** or **server-side** of a system. **User Interfaces**, also known as **front-ends** or the **clients**, were built as separate units on top of the back-end services:
 
 [Image]
 
