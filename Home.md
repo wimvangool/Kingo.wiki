@@ -7,7 +7,8 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 
 ### MicroService Design, Implementation & Testing Philosophy
 
-- [Evolution of SOA and MicroService Design](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design)
+- [Evolution of SOA and MicroService Design (Part I)](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-I))
+- [Evolution of SOA and MicroService Design (Part II)](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-II))
 - [Modern MicroService Design](https://github.com/wimvangool/Kingo/wiki/Modern-MicroService-Design)
 - [Testing MicroServices](https://github.com/wimvangool/Kingo/wiki/Testing-MicroServices)
 
