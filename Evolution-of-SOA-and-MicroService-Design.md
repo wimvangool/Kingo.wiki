@@ -38,7 +38,7 @@ So a typical architectural design of a service landscape looked something like t
 
 The step towards Service-Orientation was a big, positive development. But the systems were far from perfect yet. Not because the technologies and languages were lacking the awesome features or elegant syntax we have today, but because there was a major flaw in the architectural design of SOA 1.0: we were looking at services like distributed objects that would be mostly talking to each other using **[Remote Procedure Calls](https://en.wikipedia.org/wiki/Remote_procedure_call)** (like one object's method _invoking_ another object's method and _must wait_ for it to return).
 
-This meant that services were still highly run-time dependent on each other: if, for example...
+This meant that services, although being implemented and tested in isolation, were still highly **run-time dependent** on each other. If, for example...
 
 - service **A** receives a request and
 - needs to make a call to service **B** to fulfill that request and
