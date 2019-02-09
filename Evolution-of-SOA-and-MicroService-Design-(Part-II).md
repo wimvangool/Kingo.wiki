@@ -32,7 +32,7 @@ For example, by explicitly identifying [Bounded Contexts](https://martinfowler.c
 
 [Image]
 
-However, the **tactical design patterns** of DDD, such as **aggregates**, **repositories**, **entities**, **value objects**, **domain events** and so forth, are meant to guide the implementation of a **single** service. It is, in fact, encouraged to only apply the tactical design patterns where they are truly **worth the effort**, because applying these patterns are **an investment** that should somehow be returned in the long run. For very simple, CRUD-like applications, you may not want to spent a lot of time and money on modeling a complex **domain model**, but for services that are part of your **core domain**, having elegant domain models managing the complexity of your business may give you a strategic advantage over you competitors.
+However, the **tactical design patterns** of DDD, such as **aggregates**, **repositories**, **entities**, **value objects**, **domain events** and so forth, are meant to guide the implementation of a **single** service. It is, in fact, encouraged to only apply the tactical design patterns where they are truly **worth the effort**, because applying these patterns is **an investment** that should somehow be earned back. For very simple, CRUD-like applications, you may not want to spent a lot of time and money on modeling a complex **domain model**, but for services that are part of your **core domain**, having elegant domain models managing the complexity of your business may give you a strategic advantage over you competitors.
 
 
 ...
