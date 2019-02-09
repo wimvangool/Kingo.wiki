@@ -12,10 +12,9 @@ At first, many people, primarily database administrators, who had been brought u
 
 The move towards asynchronous, event-driven architectures _did_ force us to rethink some patterns we used to apply, especially regarding implementation of long-running processes (or **[saga's](https://microservices.io/patterns/data/saga.html)** as they were now called), but it was well worth the effort. Instead of having process services **coordinating** or **orchestrating** an entire process top-down, we now much more often used **[choreography](https://stackoverflow.com/questions/4127241/orchestration-vs-choreography)** to execute an entire process from begin to end.
 
-[The service types we defined in the first era](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-I)#service-types) remained for the most part, but their roles and design slightly changed over time, and since we no longer absolutely needed process services to implement long running processes, we could build many systems without them.
+[Image]
 
-> In my experience, the only cases where process services still make sense, is when you want to have a separate service that can monitor, display and steer the processes that are otherwise implemented through business service choreography.
-
+[The service types we defined in the first era](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-I)#service-types) remained for the most part, but their roles and design slightly changed over time. For example, since we no longer needed process services to implement long running processes, they were now used to _reconstruct_ the current state of a process by **monitoring** the events of a process. This way, the state or progress of a long running process can be displayed in a user interface and/or it can be used to manually or automatically _control_ these processes, if necessary.
 
 
 ...
