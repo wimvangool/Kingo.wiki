@@ -53,7 +53,7 @@ then the call chain would become very fragile very quickly: _any_ glitch on the 
 
 Moreover, imagine that every service kept hold of a bunch of server resources (memory, a thread, perhaps some locks on files or databases) while it was waiting for the response of another service.
 
-> Note that this was also before we the [TPL](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-parallel-library-tpl) and [async/await](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/) had been introduced, so most waits were blocking, with the possibility of running out of threadpool threads in busy times.
+> Note that this was also before the [Task Parallel Library](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-parallel-library-tpl) and [async/await](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/) had been introduced, so most waits were blocking, with the possibility of running out of threadpool threads in busy times.
 
 This problem was only magnified by using distributed transactions, which became **long-running**, **resource intensive** operations and above-all **risky**, because network failures could and would cause transactions to remain in doubt, and let some developer manually investigate and fix the issue in production.
 
