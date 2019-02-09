@@ -23,6 +23,8 @@ Note that services were seen as purely functional units with a **contract** and 
 
 [Image]
 
+#### Service Types
+
 Having gained some experience in building these types of systems, we began to identity different **types** of services, where each type would indicate what specific **role** or **purpose** a service had in the service landscape. The most common types I encountered were the following:
 
 - **Business Services** (or **Domain Services**), which were the foundational services that encapsulated a specific data-set and typically contained some business logic to safely manipulate this data.
