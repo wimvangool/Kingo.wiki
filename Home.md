@@ -8,8 +8,8 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 ### Evolution of SOA and MicroService Design
 
 - [SOA 1.0: The early days](https://github.com/wimvangool/Kingo/wiki/SOA-1.0:--The-early-days)
-- [SOA 2.0: Becoming scalable](https://github.com/wimvangool/Kingo/wiki/SOA-2.0:-Scalable-architecture))
-- [Implementing MicroServices](https://github.com/wimvangool/Kingo/wiki/Implementing-MicroServices))
+- [SOA 2.0: Scalable Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.0:-Scalable-Architecture)
+- [Implementing MicroServices](https://github.com/wimvangool/Kingo/wiki/Implementing-MicroServices)
 - [Testing MicroServices](https://github.com/wimvangool/Kingo/wiki/Testing-MicroServices)
 
 ### Beginner
