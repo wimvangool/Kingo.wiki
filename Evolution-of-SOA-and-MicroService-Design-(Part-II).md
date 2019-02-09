@@ -18,9 +18,13 @@ The move towards asynchronous, event-driven architectures _did_ force us to reth
 
 [The service types we defined in the first era](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-I)#service-types) remained for the most part, but their roles and design slightly changed. For example, since we no longer needed process services to implement long running processes, they were now used to **reconstruct** the current state of a process by **monitoring** the events of a process. This way, the state or progress of a long running process can be displayed in a user interface and/or it can be used to manually or automatically **control** these processes, if necessary.
 
+#### CQRS and Event-Sourcing
+
 In addition, building **BI Services** became much easier (or any other service type, for that matter), because the **event-driven** nature of systems served as a perfect **plug-in** kind-of-architecture, where you could just connect to the **service-bus**, listen to the events of interest, and build your internal state (i.e. a data warehouse) from those. Moreover, architectural patterns such as **[CQRS](https://martinfowler.com/bliki/CQRS.html)** in combination with **[Event-Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)** became much more popular, not only increasing the scalability of the architectures, but also allowing services to **replay historic events** so that other services such as BI Services could (re)build their state as if they had been part of the system from the start - _providing valuable answers to questions we only came to ask today_.
 
 [Image]
+
+#### Domain-Driven Design
 
 Last but not least, the theory and practice of **[Domain-Driven Design](https://en.wikipedia.org/wiki/Domain-driven_design)** had evolved and matured. [The book, concepts and mindset](https://www.google.com/search?q=domain-driven+design+book) of DDD had been around for years already, but its practice had now been interwoven with event-driven, service-oriented architecture completely, and so it had become another elegant architectural tool for the software developer to apply.
 
