@@ -1,4 +1,4 @@
-[<< Back to Part I](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-I))
+[<< Back to Part I - SOA 1.0](https://github.com/wimvangool/Kingo/wiki/SOA-1.0:--The-early-days)
 
 Given the problems of RPC-style communication, somewhere around 2014, people began to realize that we needed to move towards **asynchronous communication** between services. Asyncronous communication, e.g. using **[Publish/Subscribe](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern)** between services, was not entirely new, but at the time it was applied much less often, because asynchronous communication didn't play well with distributed transactions. You have to realize that the mindset of the time was to hang on to the [ACID-properties](https://en.wikipedia.org/wiki/ACID_(computer_science)) for data, even if that data was now spread out over multiple services and databases.
 
@@ -48,4 +48,4 @@ But, there is a cost to this, because every service, no matter how fat or tiny, 
 
 Whether or not to use MicroServices is a matter of choice that dependends on your specific situation. It's also not an all-or-nothing choice: you can have some fatty services or native applications live together with a few really small, focused services. There is no right or wrong here - just do what fits your situation best.
 
-This concludes our little journey through the history and evolution of services and service-oriented architecture. Now let's take a look on [how to actually build one >>](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-III)).
+This concludes our little journey through the history and evolution of services and service-oriented architecture. Now let's take a look on [how to actually build one >>](https://github.com/wimvangool/Kingo/wiki/Implementing-MicroServices).
