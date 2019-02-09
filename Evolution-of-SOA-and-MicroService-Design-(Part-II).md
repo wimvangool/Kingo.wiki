@@ -34,5 +34,6 @@ For example, by explicitly identifying [Bounded Contexts](https://martinfowler.c
 
 However, the **tactical design patterns** of DDD, such as **aggregates**, **repositories**, **entities**, **value objects**, **domain events** and so forth, are meant to guide the implementation of a **single** service. It is, in fact, encouraged to only apply the tactical design patterns where they are truly **worth the effort**, because applying these patterns is **an investment** that should somehow be earned back. For very simple, CRUD-like applications, you may not want to spent a lot of time and money on modeling a complex **domain model**, but for services that are part of your **core domain**, having elegant domain models managing the complexity of your business may give you a strategic advantage over you competitors.
 
+> Note that if you choose to apply the tactical design patterns of DDD in a service, then you should also apply CQRS, because we've learned that the Domain Model you will put so much effort into to get right it only meant to perform **business logic** (i.e. the _Command_-side of your service) and should not be concerned with data-retrieval (i.e. the _Query_-side of your service).
 
-...
+So let's have a look [where are today. >>](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-III))
