@@ -4,7 +4,7 @@ Given the problems of RPC-style communication, somewhere around 2014, people beg
 
 #### SOA 2.0: Asynchronous by default
 
-Using asynchronous communication - particulary events - as the default communication-style between services, meant that services now became much more **run-time independent**, with the occiasional exception where synchronous communication was still required (e.g. requesting an access-token from an OAuth Service), but it also meant we had to drop the guarantees of absolute data consistency between services ([which guarantee we never truly got anyway](https://en.wikipedia.org/wiki/CAP_theorem)).
+Using asynchronous communication - particulary **events** - as the default communication-style between services, meant that services now became much more **run-time independent**, with the occiasional exception where synchronous communication was still required (e.g. requesting an access-token from an OAuth Service), but it also meant we had to drop the guarantees of absolute data consistency between services ([which guarantee we never truly got anyway](https://en.wikipedia.org/wiki/CAP_theorem)).
 
 Consequently, we had to accept that a change in one service would gradually ripple through the system, instead of updating **N** services pretty much at once (or none at all) - something that is now commonly known as **[eventual consistency](https://en.wikipedia.org/wiki/Eventual_consistency)**.
 
