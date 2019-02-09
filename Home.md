@@ -5,11 +5,11 @@ February 5th, 2019.
 ---
 Welcome to the **Kingo** Wiki! Here you will hopefully find all information about the design principals of the framework and the guidance you need to start using the framework in your projects. We try hard to keep this documentation up-to-date, but if you miss something or have any other questions, please just send me an [e-mail](vangool.w+kingo@gmail.com).
 
-### MicroService Design, Implementation & Testing Philosophy
+### Evolution of SOA and MicroService Design
 
-- [Evolution of SOA and MicroService Design (Part I)](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-I))
-- [Evolution of SOA and MicroService Design (Part II)](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-II))
-- [Modern MicroService Design](https://github.com/wimvangool/Kingo/wiki/Modern-MicroService-Design)
+- [SOA 1.0: The early days](https://github.com/wimvangool/Kingo/wiki/SOA-1.0:--The-early-days)
+- [SOA 2.0: Becoming scalable](https://github.com/wimvangool/Kingo/wiki/SOA-2.0:-Scalable-architecture))
+- [Implementing MicroServices](https://github.com/wimvangool/Kingo/wiki/Implementing-MicroServices))
 - [Testing MicroServices](https://github.com/wimvangool/Kingo/wiki/Testing-MicroServices)
 
 ### Beginner
