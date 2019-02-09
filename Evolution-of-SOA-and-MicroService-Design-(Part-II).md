@@ -1,4 +1,6 @@
-Given the problems of RPC-style communucation, people began to realize that we needed to move towards **asynchronous communication** between services. Asyncronous communication, e.g. by using **events** to transfer data from one service to another, was not entirely new, but it was only used in special use cases, because asynchronous communication didn't play well with distributed transactions. You have to realize that the mindset of the time was to hang on to the [ACID-properties](https://en.wikipedia.org/wiki/ACID_(computer_science)) for data, even if that data was now spread out over multiple services and databases.
+[<< Back to Part I](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-I))
+
+Given the problems of RPC-style communication, people began to realize that we needed to move towards **asynchronous communication** between services. Asyncronous communication, e.g. by using **events** to transfer data from one service to another, was not entirely new, but it was only used in special use cases, because asynchronous communication didn't play well with distributed transactions. You have to realize that the mindset of the time was to hang on to the [ACID-properties](https://en.wikipedia.org/wiki/ACID_(computer_science)) for data, even if that data was now spread out over multiple services and databases.
 
 #### SOA 2.0: Asynchronous by default
 
