@@ -8,7 +8,7 @@ The promise of the Service-Oriented Architecture was that it would deliver syste
 
 That was also the time at which technologies such as **[SOAP](https://en.wikipedia.org/wiki/SOAP)**, **[WebServices](https://en.wikipedia.org/wiki/Web_service)**, **[WSDL](https://en.wikipedia.org/wiki/Web_Services_Description_Language)** and other XML-based integration technologies were popular, and the definition of SOA and its 'service' seemed to align perfectly with these technologies. Consequently, every service was built as a WebService, hosting a specific API through **asmx** to provide access to its features, such as performing a calculation, sending an e-mail, storing a document or returning a piece of data to show on a screen.
 
-I remember that _a part_ of that promise was kept (as is the case with most new technologies and ideas). By far the biggest improvement compared to the old systems was that every specific set of data was now encapsulated and managed by a single service across the entire domain, which had several big advantages:
+I remember that _a part_ of that promise was kept ([as is the case with most new technologies and ideas](https://en.wikipedia.org/wiki/Hype_cycle)). By far the biggest improvement compared to the old systems was that every specific set of data was now encapsulated and managed by a single service across the entire domain, which had several big advantages:
 
 - Instead of having copies of data spread out over many application's databases and Excel-sheets, we now had a single source of truth which companies could rely on.
 - Integration between services and applications became much easier, because each service could expose its features to manipulate and/or retrieve specific pieces of data through its API, also providing the opportunity to add all the appropriate security, logging and performance features in one place.
@@ -47,7 +47,15 @@ This meant that services, although being implemented and tested in isolation, we
 - service **B** depends on service **C** for _its_ operation,
 - and so on and so forth,
 
-then the call chain would become very fragile very quickly. We even had circular call-chains in most systems for some reason. Any glitch on the network, concurrency issue or timeout would cause the entire call-chain to fail. This problem was only magnified by using distributed transactions, which became **long-running**, **resource intensive** operations and above-all **risky**, because network failures could and would cause transactions to remain in doubt, and let some developer manually investigate and fix the issue in production.
+then the call chain would become very fragile very quickly: _any_ glitch on the network, concurrency issue, timeout or other problem in one of the services would cause the entire call-chain to fail, and the entire operation/transaction would be rolled back.
+
+[Image]
+
+Moreover, imagine that every service kept hold of a bunch of server resources (memory, a thread, perhaps some locks on files or databases) while it was waiting for the response of another service.
+
+> Note that this was also before we the [TPL](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-parallel-library-tpl) and [async/await](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/) had been introduced, so most waits were blocking, with the possibility of running out of threadpool threads in busy times.
+
+This problem was only magnified by using distributed transactions, which became **long-running**, **resource intensive** operations and above-all **risky**, because network failures could and would cause transactions to remain in doubt, and let some developer manually investigate and fix the issue in production.
 
 And so, after some time, we invented [a better architecture](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-II)).
 
