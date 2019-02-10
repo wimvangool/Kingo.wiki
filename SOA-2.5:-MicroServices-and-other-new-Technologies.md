@@ -26,7 +26,30 @@ Whether or not to use MicroServices is a matter of choice that dependends on you
 
 #### Containers
 
-Another technology that has been around for a while but has gotten some real traction nowadays is the **containerzation** or **sand-boxing** of each service so that each service is hosted inside a tiny, lightweight virtual box called a **container**.
+Another technology that has been around for a while but has gotten some real traction nowadays is the **containerization** or **sand-boxing** of each service so that each service is hosted inside a tiny, lightweight virtual box called a **container**. The advantage over placing each service in such a container over traditional deployment is that containers...
+
+- represent an isolated environment for a service, which can therefore be optimized and specifically configured for that service, including the use of an operation system that differs from the hosting environment (the environment the container is deployed to),
+- allow you to configure the external network connections and ports, adding firewall-like security by default,
+- allow you to ship each service as a simple package that can just be plugged into the environment where containers are deployed to.
+
+**[Docker](https://www.docker.com/)** is currently the most popular platform to package and host services inside containers. Some organizations have already made it company policy to deploy all their services as Docker-containers, and I expect this to be even more common in the future, as the capabilities and ease of use of containers keeps growing.
+
+#### NuGet
+
+**[NuGet](https://www.nuget.org/)** has been Microsoft's software-component/package distribution platform since 2010, allowing developers to download utility-software for their own development or [upload their own](https://www.nuget.org/packages?q=kingo.microservices). At first, it was primarily used to download and install libraries that were used as an addition or extension to the standard .NET Framework assemblies (which were always downloaded and installed separately), but today Microsoft has been using it more and more as their primary distribution of everything and NuGet has become _the_ standard way of downloading, installing and updating all packages and frameworks you require for your projects.
+
+In addition, developers can host and configure their own NuGet server. This has become a very useful way of sharing common software utilities within a single project or company. It has, in fact, become the natural way to share a service contract along with its version-information and some guidance, replacing the old habbit of uploading these contract-libraries to a specific network-share.
+
+[Image]
+
+#### The Future of SOA
+
+The improvements in technology, available platforms and patterns have yet again made it easier and more fun to implement event-driven, service-oriented systems, even though I feel they are more like _evolutions_ on the existing architectures rather than real _revolutions_ that the first two iterations of SOA were - hence I feel like we are somewhere at SOA 2.5 right now.
+
+It's of course impossible to look into the furture and see what the next big technology or paradigm shift will be, but I have a hunch that, given that the basic foundations and principles of the current architecture are very solid, the world will be focussing primarily on how to design, implement and test their services and surrounding platforms even faster and better than we do today.
+
+I wanted to make a contribution to that goal by implementing the **Kingo** framework. **Kingo** 
+
 
 
 
