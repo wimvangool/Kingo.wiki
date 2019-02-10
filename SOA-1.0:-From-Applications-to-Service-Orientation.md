@@ -4,7 +4,7 @@ When I first started working as a professional software developer in 2008, most 
 
 At that time, the IT-landscape of most companies consisted of a plethora of different, standalone applications - most of them purchased, some custom built. The main problem these companies faced was that these applications were isolated units that integrated poorly, had overlapping features and all had their own private copies of data, more often than not resulting in data-inconsistencies and trouble telling what the 'true' source of that data was.
 
-#### SOA 1.0: The first step to distributed application architecture
+#### The first step to distributed system architecture
 
 The promise of the Service-Oriented Architecture was that it would deliver systems where integration of features and synchronization of data would be improved and where the problem of overlap in features would be reduced, because each feature could be implemented in a single service that could be re-used anywhere. In addition, by storing all data into one or more databases, abstracted away by a service, consistency and integrity of data would be guaranteed. By marking those databases as the **master** of that data, other applications could just sync their state with these services to ensure they were up-to-date, and everybody would be happy.
 
