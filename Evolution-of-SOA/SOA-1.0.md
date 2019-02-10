@@ -58,7 +58,7 @@ then the call chain would become very fragile very quickly: _any_ glitch on the 
 
 ![RPC with Transactions](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/RPC-with-Transactions.png)
 
-Moreover, since service locked onto a bunch of server resources (memory, a thread, perhaps some locks on files or databases) while it was waiting for the response of another service, these resources could quickly become depleted on heavy server load. It also greatly increased chances on **deadlock** scenarios (again, with timeouts and errors as a result).
+Moreover, since every service locked onto a bunch of **server resources** (memory, a thread, perhaps some locks on files or databases) while waiting for the response of the other service, these resources would quickly become depleted on heavy server load. It also greatly increased chances on **deadlock** scenarios (again, with timeouts and errors as a result).
 
 > Note that this was also before the [Task Parallel Library](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-parallel-library-tpl) and [async/await](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/) had been introduced, so most waits were blocking, with the possibility of running out of threadpool threads in busy times.
 
