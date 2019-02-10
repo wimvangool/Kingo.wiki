@@ -1,4 +1,4 @@
-[<< Back to Part I - SOA 1.0](https://github.com/wimvangool/Kingo/wiki/SOA-1.0:--The-early-days)
+[<< SOA 1.0: From Applications to Service-Orientation](https://github.com/wimvangool/Kingo/wiki/SOA-1.0:-From-Applications-to-Service-Orientation)
 
 Given the problems of RPC-style communication, somewhere around 2014, people began to realize that we needed to move towards **asynchronous communication** between services. Asyncronous communication, e.g. using **[Publish/Subscribe](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern)** between services, was not entirely new, but at the time it was applied much less often, because asynchronous communication didn't play well with distributed transactions. You have to realize that the mindset of the time was to hang on to the [ACID-properties](https://en.wikipedia.org/wiki/ACID_(computer_science)) for data, even if that data was now spread out over multiple services and databases.
 
@@ -36,16 +36,6 @@ However, the **tactical design patterns** of DDD, such as **aggregates**, **repo
 
 > Note that if you choose to apply the tactical design patterns of DDD in a service, then you should also apply CQRS, because we've learned that the Domain Model you will put so much effort into to get right it only meant to perform **business logic** (i.e. the _Command_-side of your service) and should not be concerned with data-retrieval (i.e. the _Query_-side of your service).
 
-#### MicroServices
+With all these new patterns & technologies, we made another big leap forward in building robust, agile and scalable architectures for our customers. But of course, the journey doesn't end here. Let's take a look at where we are today.
 
-One of the most recent developments in SOA are **[MicroServices](https://martinfowler.com/articles/microservices.html)**. But what are MicroServices? What makes a MicroService different from a regular **service** in the service landscape? Are they simply smaller versions of the latter, or something different entirely?
-
-The answer is: yes - they are just smaller versions of the same thing. Architecturally speaking, MicroServices are no different from any other services: they are both independent units that have some kind of logic and private state, interacting through messaging patterns.
-
-The term MicroService has been introduced to steer towards a design where services become so small that they really only support one specific feature and do this really, really well (such as sending e-mails). By chopping up your service-landscape into tiny little pieces, every service can be focused on a single thing. You also gain the ability to develop, test and update these little pieces independently from one another. It feels like ultimate agility.
-
-But, there is a cost to this, because every service, no matter how fat or tiny, has a specific footprint and overhead in terms of code, maintainance costs, configuration and resources required to host it in production. For example, instead of maintaining a few builds and release pipelines, you now have to manage and maintain _many_.
-
-Whether or not to use MicroServices is a matter of choice that dependends on your specific situation. It's also not an all-or-nothing choice: you can have some fatty services or native applications live together with a few really small, focused services. There is no right or wrong here - just do what fits your situation best.
-
-This concludes our little journey through the history and evolution of services and service-oriented architecture. Now let's take a look on [how to actually build one >>](https://github.com/wimvangool/Kingo/wiki/Implementing-MicroServices).
+[SOA 2.5: MicroServices and other new technologies >>](https://github.com/wimvangool/Kingo/wiki/SOA-2.5:-MicroServices-and-other-new-Technologies)
