@@ -1,6 +1,6 @@
 [<< Home](https://github.com/wimvangool/Kingo/wiki)
 
-This is the start of a 3-part series on how I experienced the evolution of service-oriented architecture in the last 10 to 12 years. It's not really required to read this series to be able to understand and use the **Kingo** framework, but I've written it to provide a little context and just to share my thoughts on the matter.
+> This is the start of a 3-part series on how I experienced the evolution of service-oriented architecture in the last 10 to 12 years. It's not really required to read this series to be able to understand and use the **Kingo** framework, but I've written it to provide a little context and just to share my thoughts on the matter.
 
 ***
 
