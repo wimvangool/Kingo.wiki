@@ -2,7 +2,7 @@
 
 Given the problems of RPC-style communication, somewhere around 2014, people began to realize that we needed to move towards **asynchronous communication** between services. Asyncronous communication, e.g. using **[Publish/Subscribe](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern)** between services, was not entirely new, but at the time it was applied much less often, because asynchronous communication didn't play well with distributed transactions. You have to realize that the mindset of the time was to hang on to the [ACID-properties](https://en.wikipedia.org/wiki/ACID_(computer_science)) for data, even if that data was now spread out over multiple services and databases.
 
-#### SOA 2.0: Asynchronous by default
+#### Asynchronous by default
 
 Using asynchronous communication - particulary **events** - as the default communication-style between services, meant that services now became much more **run-time independent**, with the occiasional exception where synchronous communication was still required (e.g. requesting an access-token from an OAuth Service), but it also meant we had to drop the guarantees of absolute data consistency between services ([which guarantee we never truly got anyway](https://en.wikipedia.org/wiki/CAP_theorem)).
 
