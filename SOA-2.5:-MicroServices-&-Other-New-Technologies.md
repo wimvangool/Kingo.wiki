@@ -12,6 +12,18 @@ All things combined, the modern, service-oriented architecture can be depicted a
 
 [Image]
 
+#### MicroServices
+
+One of the most recent developments in SOA are **[MicroServices](https://martinfowler.com/articles/microservices.html)**. But what are MicroServices? What makes a MicroService different from a regular **service** in the service landscape? Are they simply smaller versions of the latter, or something different entirely?
+
+The answer is: yes - they are just smaller versions of the same thing. Architecturally speaking, MicroServices are no different from any other services: they are both independent units that have some kind of logic and private state, interacting through messaging patterns.
+
+The term MicroService has been introduced to steer towards a design where services become so small that they really only support one specific feature and do this really, really well (such as sending e-mails). By chopping up your service-landscape into tiny little pieces, every service can be focused on a single thing. You also gain the ability to develop, test and update these little pieces independently from one another. It feels like ultimate agility.
+
+But, there is a cost to this, because every service, no matter how fat or tiny, has a specific footprint and overhead in terms of code, maintainance costs, configuration and resources required to host it in production. For example, instead of maintaining a few builds and release pipelines, you now have to manage and maintain _many_.
+
+Whether or not to use MicroServices is a matter of choice that dependends on your specific situation. It's also not an all-or-nothing choice: you can have some fatty services or native applications live together with a few really small, focused services. There is no right or wrong here - just do what fits your situation best.
+
 #### Designing and Implementing MicroServices
 
 So now that we have a little context and understand what services or MicroServices are, how do we implement them? Well, the answer depends on what you mean by _how_. Just focusing on .NET and Microsoft technologies, there really are numerous...
