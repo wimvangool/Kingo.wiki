@@ -1,5 +1,9 @@
 [<< Home](https://github.com/wimvangool/Kingo/wiki)
 
+This is the start of a 3-part series on how I experienced the evolution of service-oriented architecture in the last 10 to 12 years. It's not really required to read this series to be able to understand and use the **Kingo** framework, but I've written it to provide a little context and just to share my thoughts on the matter.
+
+***
+
 When I first started working as a professional software developer in 2008, most companies were slowly migrating and refactoring their old, fat, monolithic applications into smaller components, inspired by the promise of the **Service-Oriented Architecture**: a system composed entirely of a **set of distributed services**, talking to each other over a network.
 
 At that time, the IT-landscape of most companies consisted of a plethora of different, standalone applications - most of them purchased, some custom built. The main problem these companies faced was that these applications were isolated units that integrated poorly, had overlapping features and all had their own private copies of data, more often than not resulting in data-inconsistencies and trouble telling what the 'true' source of that data was.
