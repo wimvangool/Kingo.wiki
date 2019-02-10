@@ -7,9 +7,9 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 
 ### Evolution of Service-Oriented Architectures
 
-- [SOA 1.0: From Applications to Service-Orientation](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA/SOA-1.0)
-- [SOA 2.0: Moving towards Scalable Architectures](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA/SOA-2.0)
-- [SOA 2.5: MicroServices and other new Technologies](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA/SOA-2.5)
+- [SOA 1.0: From Applications to Service-Orientation](https://github.com/wimvangool/Kingo/wiki/SOA-1.0)
+- [SOA 2.0: Moving towards Scalable Architectures](https://github.com/wimvangool/Kingo/wiki/SOA-2.0)
+- [SOA 2.5: MicroServices and other new Technologies](https://github.com/wimvangool/Kingo/wiki/SOA-2.5)
 
 ### MicroService Implementation & Testing Philosophy
 

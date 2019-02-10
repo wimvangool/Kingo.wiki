@@ -1,4 +1,4 @@
-[<< SOA 2.0: Moving towards Scalable Architectures](https://github.com/wimvangool/Kingo/wiki/SOA-2.0:-Moving-towards-Scalable-Architectures)
+[<< SOA 2.0: Moving towards Scalable Architectures](https://github.com/wimvangool/Kingo/wiki/SOA-2.0)
 
 Today, the world has fully embraced the **event-driven, service-oriented architecture**. People use different names for it - EDA, SOA, Web-Scale Architecture, MicroService Architecture, Reactive Systems - depending on which characteristic or specific flavour of the architecture they want to highlight, but in essence I now see pretty much any system build as...
 

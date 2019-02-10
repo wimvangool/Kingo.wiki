@@ -23,11 +23,11 @@ To let services talk to each other, every service had its own formal **contract*
 
 By sharing copies of a service's contract like this, we basically made **circular dependencies** between services possible while remaining **compile-time independent** from one another:
 
-[Image]
+![Sharing Service Contracts through a network share](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Contract-Sharing.png)
 
 Note that services were seen as purely functional units with a **contract** and an **implementation** consisting of **logic** and **data** - the parts we have been referring to as the **back-end** or **server-side** of a system. **User Interfaces**, also known as **front-ends** or **clients**, were built as separate units on top of the back-end services:
 
-[Image]
+![Clients and Services](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Clients-and-Services.png)
 
 #### Service Types
 
@@ -41,7 +41,7 @@ Having gained some experience in building these types of systems, we began to id
 
 So a typical architectural design of a service landscape looked something like this:
 
-[Image]
+![Service Types](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Types.png)
 
 #### Limitations of SOA 1.0
 
@@ -56,7 +56,7 @@ This meant that services, although being implemented and tested in isolation, we
 
 then the call chain would become very fragile very quickly: _any_ glitch on the network, concurrency issue, timeout or other problem in one of the services would cause the entire call-chain to fail, and the entire operation/transaction would be rolled back.
 
-[Image]
+![RPC with Transactions](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/RPC-with-Transactions.png)
 
 Moreover, imagine that every service kept hold of a bunch of server resources (memory, a thread, perhaps some locks on files or databases) while it was waiting for the response of another service.
 
@@ -66,4 +66,4 @@ This problem was only magnified by using distributed transactions, which became 
 
 In short, we did make a big step towards building elegant, distributed systems, but the current architecture just wasn't good enough (i.e. **scalable**) yet. And so, after some time, we invented a better architecture.
 
-[SOA 2.0: Moving towards Scalable Architectures >>](https://github.com/wimvangool/Kingo/wiki/SOA-2.0:-Moving-towards-Scalable-Architectures)
+[SOA 2.0: Moving towards Scalable Architectures >>](https://github.com/wimvangool/Kingo/wiki/SOA-2.0)

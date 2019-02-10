@@ -1,4 +1,4 @@
-[<< SOA 1.0: From Applications to Service-Orientation](https://github.com/wimvangool/Kingo/wiki/SOA-1.0:-From-Applications-to-Service-Orientation)
+[<< SOA 1.0: From Applications to Service-Orientation](https://github.com/wimvangool/Kingo/wiki/SOA-1.0)
 
 Given the problems of RPC-style communication, somewhere around 2014, people began to realize that we needed to move towards **asynchronous communication** between services. Asyncronous communication, e.g. using **[Publish/Subscribe](https://en.wikipedia.org/wiki/Publish%E2%80%93subscribe_pattern)** between services, was not entirely new, but at the time it was applied much less often, because asynchronous communication didn't play well with distributed transactions. You have to realize that the mindset of the time was to hang on to the [ACID-properties](https://en.wikipedia.org/wiki/ACID_(computer_science)) for data, even if that data was now spread out over multiple services and databases.
 
@@ -16,7 +16,7 @@ The move towards asynchronous, event-driven architectures _did_ force us to reth
 
 [Image]
 
-[The service types we defined in the first era](https://github.com/wimvangool/Kingo/wiki/Evolution-of-SOA-and-MicroService-Design-(Part-I)#service-types) remained for the most part, but their roles and design slightly changed. For example, since we no longer needed process services to implement long running processes, they were now used to **reconstruct** the current state of a process by **monitoring** the events of a process. This way, the state or progress of a long running process can be displayed in a user interface and/or it can be used to manually or automatically **control** these processes, if necessary.
+[The service types we defined in the first era](https://github.com/wimvangool/Kingo/wiki/SOA-1.0#service-types) remained for the most part, but their roles and design slightly changed. For example, since we no longer needed process services to implement long running processes, they were now used to **reconstruct** the current state of a process by **monitoring** the events of a process. This way, the state or progress of a long running process can be displayed in a user interface and/or it can be used to manually or automatically **control** these processes, if necessary.
 
 #### CQRS and Event-Sourcing
 
@@ -38,4 +38,4 @@ However, the **tactical design patterns** of DDD, such as **aggregates**, **repo
 
 With all these new patterns & technologies, we made another big leap forward in building robust, agile and scalable architectures for our customers. But of course, the journey doesn't end here. Let's take a look at where we are today.
 
-[SOA 2.5: MicroServices and other new technologies >>](https://github.com/wimvangool/Kingo/wiki/SOA-2.5:-MicroServices-and-other-new-Technologies)
+[SOA 2.5: MicroServices and other new technologies >>](https://github.com/wimvangool/Kingo/wiki/SOA-2.5)
