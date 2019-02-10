@@ -44,11 +44,15 @@ In addition, developers can host and configure their own NuGet server. This has 
 
 #### The Future of SOA
 
-The improvements in technology, available platforms and patterns have yet again made it easier and more fun to implement event-driven, service-oriented systems, even though I feel they are more like _evolutions_ on the existing architectures rather than real _revolutions_ that the first two iterations of SOA were - hence I feel like we are somewhere at SOA 2.5 right now.
+With the introduction of Service-Oriented Architecture a bit more than a decade ago, we made big step towards a landscape of services and applications that integrated much better than before. We also got more grip on data, business logic, security and many other aspects related to IT systems. But the systems didn't scale very well yet.
 
-It's of course impossible to look into the furture and see what the next big technology or paradigm shift will be, but I have a hunch that, given that the basic foundations and principles of the current architecture are very solid, the world will be focussing primarily on how to design, implement and test their services and surrounding platforms even faster and better than we do today.
+In the next iteration, asynchronous communication and event-driven services became the norm, and this helped us build truly scalable systems and services that were really run-time independent. In the means time, new architectural patterns emerged or matured, aligning perfectly with the generic notion of service-orientation.
 
-I wanted to make a contribution to that goal by implementing the **Kingo** framework. **Kingo** 
+Nowadays, the improvements in technology, available platforms and patterns have made it even easier and more fun to implement event-driven, service-oriented systems. 
+
+It's of course impossible to look into the future and see what the next big technology or paradigm shift will be. Nonetheless, I have a hunch that, given the solid basic foundations and principles of the current architecture, we will not see any real revolutionary changes to the basic architectural prin any time soon: I think the world will be focussing primarily on how to design, implement and test their services and surrounding platforms **even faster and better** than we do today.
+
+I really feel that the **Kingo** framework can make a tiny contribution to that goal, because it will hopefully help you implementing services or MicroServices faster and better. [So let we share you my view on MicroService Design & Implementation](https://github.com/wimvangool/Kingo/wiki/Implementing-MicroServices).
 
 
 
