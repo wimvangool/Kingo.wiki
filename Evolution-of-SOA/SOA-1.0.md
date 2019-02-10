@@ -58,11 +58,11 @@ then the call chain would become very fragile very quickly: _any_ glitch on the 
 
 ![RPC with Transactions](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/RPC-with-Transactions.png)
 
-Moreover, imagine that every service kept hold of a bunch of server resources (memory, a thread, perhaps some locks on files or databases) while it was waiting for the response of another service.
+Moreover, since service locked onto a bunch of server resources (memory, a thread, perhaps some locks on files or databases) while it was waiting for the response of another service, these resources could quickly become depleted on heavy server load. It also greatly increased chances on **deadlock** scenarios (again, with timeouts and errors as a result).
 
 > Note that this was also before the [Task Parallel Library](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-parallel-library-tpl) and [async/await](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/) had been introduced, so most waits were blocking, with the possibility of running out of threadpool threads in busy times.
 
-This problem was only magnified by using distributed transactions, which became **long-running**, **resource intensive** operations and above-all **risky**, because network failures could and would cause transactions to remain in doubt, and let some developer manually investigate and fix the issue in production.
+This problem was only magnified by using **[distributed transactions](https://en.wikipedia.org/wiki/Distributed_transaction)**, which became **long-running**, **resource intensive** operations and above-all **risky**, because network failures could and _would_ cause transactions to remain in doubt, and let some developer manually investigate and fix the issue in production.
 
 In short, we did make a big step towards building elegant, distributed systems, but the current architecture just wasn't good enough (i.e. **scalable**) yet. And so, after some time, we invented a better architecture.
 
