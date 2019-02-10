@@ -62,4 +62,4 @@ This problem was only magnified by using distributed transactions, which became 
 
 In short, we did make a big step towards building elegant, distributed systems, but the current architecture just wasn't good enough (i.e. **scalable**) yet. And so, after some time, we invented a better architecture.
 
-[SOA 2.0: Scalable Architecture >>](https://github.com/wimvangool/Kingo/wiki/SOA-2.0:-Scalable-Architecture)
+[SOA 2.0: Moving towards Scalable Architectures >>](https://github.com/wimvangool/Kingo/wiki/SOA-2.0:-Moving-towards-Scalable-Architectures)
