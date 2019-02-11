@@ -6,7 +6,7 @@ Today, the world has fully embraced the **event-driven, service-oriented archite
 - that are developed, tested and deployed in isolation and
 - that communicate with each other primarily through asynchronous messaging patterns (e.g. [a service-bus](https://en.wikipedia.org/wiki/Enterprise_service_bus) or [message-broker](https://en.wikipedia.org/wiki/Message_broker)).
 
-Each service represents one slice of the layered cake that's called the IT-landscape, taking on a specific, focussed responsibility. Services can be grouped together in Bounded Contexts and can be assigned a specific service-type. Also, depending on their type, features or specific context they are part of, the platform, frameworks, programming language or design patterns applied may differ from one service to another.
+Each service represents one slice of the layered cake that's called the IT-landscape, taking on a specific, focussed responsibility. Services can be grouped together in Bounded Contexts and can be assigned a specific service-type. Also, depending on their type, features or specific context they are part of, the platform, frameworks, programming languages and design patterns applied may differ from one service to another.
 
 All things combined, the modern, service-oriented architecture can be depicted as follows:
 
