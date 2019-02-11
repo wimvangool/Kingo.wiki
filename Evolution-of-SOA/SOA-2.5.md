@@ -24,6 +24,8 @@ The term **MicroService** has been introduced to steer towards a design where se
 
 But, there is a cost to this, because every service, no matter how fat or tiny, has a specific footprint and overhead in terms of code, maintainance costs, configuration and resources required to host it in production. For example, instead of maintaining a few builds and release pipelines, you now have to manage and maintain _many_.
 
+Furthermore, fatty services have another advantage: their components are grouped and often compiled and tested together, ensuring they integrate perfectly. When disintegrating services into tiny bits, you gain some flexibility on one end but loose some compile-time safety on the other, and you will have to perform (more costly) service-integrations tests to ensure everything works together.
+
 Whether or not to use MicroServices is a matter of choice that dependends on your specific situation. It's also not an all-or-nothing choice: you can have some fatty services or native applications live together with a few really small, focused services. There is no right or wrong here - just do what fits your situation best.
 
 #### Containers
