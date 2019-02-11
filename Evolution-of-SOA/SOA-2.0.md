@@ -86,7 +86,7 @@ Secondly, even though storage has become relatively cheap, it's not free, and Ev
 
 #### Domain-Driven Design
 
-Last but not least, the theory and practice of **[Domain-Driven Design](https://en.wikipedia.org/wiki/Domain-driven_design)** had evolved and matured. [The book, concepts and mindset](https://www.google.com/search?q=domain-driven+design+book) of DDD had been around for years already, but its practice had now been interwoven with event-driven, service-oriented architecture completely, and so it had become another elegant architectural tool for the software developer to apply.
+Last but not least, the theory and practice of **[Domain-Driven Design](https://en.wikipedia.org/wiki/Domain-driven_design)** has evolved and matured over the last few years. [The book, concepts and mindset](https://www.google.com/search?q=domain-driven+design+book) of DDD had been around for years already, but its practice had now been interwoven with event-driven, service-oriented architecture completely, and so it had become another elegant architectural tool for the software developer to apply.
 
 For example, by explicitly identifying [Bounded Contexts](https://martinfowler.com/bliki/BoundedContext.html) within an organization and consistently applying the [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html) inside those contexts, the software architect could now draw a fine, high level overview of a service landscape. By **grouping** services into these bounded contexts, an architect can make well-argumented, strategic decisions on how or when to **build**, **integrate** or just **buy** parts of the system. As such, the Bounded Context and Ubiquitous Language are so-called **strategic design patterns**.
 
