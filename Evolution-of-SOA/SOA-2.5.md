@@ -12,6 +12,8 @@ All things combined, the modern, service-oriented architecture can be depicted a
 
 [Image]
 
+There are, however, a few more developments and technologies I would like to mention to complete the whole story.
+
 #### MicroServices
 
 One of the most recent developments in SOA are **[MicroServices](https://martinfowler.com/articles/microservices.html)**. But what are MicroServices? What makes a MicroService different from a regular **service** in the service landscape? Are they simply smaller versions of the latter, or something different entirely?
