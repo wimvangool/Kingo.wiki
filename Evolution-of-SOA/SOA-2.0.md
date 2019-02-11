@@ -20,9 +20,13 @@ The move towards asynchronous, event-driven architectures _did_ force us to reth
 
 [Image]
 
+This pattern of reconstructing or rebuilding a service's internal state by listening to the events of interest isn't something exclusively reserved for Process Services: it can be used by any service and is also particularly useful for **BI Services**. BI Services typically build a large data-warehouse and all the necessary reports from the business data that is managed by Business Services, and since these Business Services will publish any change or update of their data through events, BI Services only have to plug-in to the service bus and start gathering that data - another nice feature of event-driven architectures.
+
 #### CQRS and Event-Sourcing
 
-In addition, building **BI Services** became much easier (or any other service type, for that matter), because the **event-driven** nature of systems served as a perfect **plug-in** kind-of-architecture, where you could just connect to the **service-bus**, listen to the events of interest, and build your internal state (i.e. a data warehouse) from those. Moreover, architectural patterns such as **[CQRS](https://martinfowler.com/bliki/CQRS.html)** in combination with **[Event-Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)** became much more popular, not only increasing the scalability of the architectures, but also allowing services to **replay historic events** so that other services such as BI Services could (re)build their state as if they had been part of the system from the start - _providing valuable answers to questions we only came to ask today_.
+In this era, another architectural pattern known as **[CQRS](https://martinfowler.com/bliki/CQRS.html)** become popular, which stands for Command-Query Responsibility Segregation. It was first coined by [Greg Young]() and represents a variation of the much older [Command-Query Separation]() design pattern, which encourages you to write functions that either **only mutate data** (known as the **commands**) or **only retrieve data** (known as the **queries**).
+
+Moreover, architectural patterns such as  in combination with **[Event-Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)** became much more popular, not only increasing the scalability of the architectures, but also allowing services to **replay historic events** so that other services such as BI Services could (re)build their state as if they had been part of the system from the start - _providing valuable answers to questions we only came to ask today_.
 
 [Image]
 
