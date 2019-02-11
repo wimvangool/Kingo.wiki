@@ -24,7 +24,41 @@ This pattern of reconstructing or rebuilding a service's internal state by liste
 
 #### CQRS and Event-Sourcing
 
-In this era, another architectural pattern known as **[CQRS](https://martinfowler.com/bliki/CQRS.html)** become popular, which stands for Command-Query Responsibility Segregation. It was first coined by [Greg Young]() and represents a variation of the much older [Command-Query Separation]() design pattern, which encourages you to write functions that either **only mutate data** (known as the **commands**) or **only retrieve data** (known as the **queries**).
+Also in this era, another architectural pattern known as **[CQRS](https://martinfowler.com/bliki/CQRS.html)** became popular, which stands for **Command-Query Responsibility Segregation**. It was first coined by [Greg Young](https://twitter.com/gregyoung?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor) and represents a variation of the much older [Command-Query Separation](https://en.wikipedia.org/wiki/Command%E2%80%93query_separation) design pattern, which encourages you to write functions that either **only mutate data** (known as the **commands**) or **only retrieve data** (known as the **queries**), so that functions never cause any hidden **side effects** that will make a program obscure, hard to understand and thus prone to errors. As such, CQS says you should not do this:
+
+```csharp
+public sealed class Counter
+{
+    private int _value;
+
+    // Increment and return new value.
+    public int Increment() =>
+        ++_value;
+}
+```
+
+But this:
+
+```csharp
+public sealed class Counter
+{
+    private int _value;
+
+    // Property for reading the current value.
+    public int Value =>
+        _value;
+
+    // Only increment - no return value.
+    public void Increment() =>
+        _value++;
+}
+```
+
+CQRS is the same pattern, but instead of focussing on single functions of a programming language, it tells you that the functions (endpoints) of a service should either only mutate data or retrieve data. The advantage of this pattern is that it allows you to separate all the code that is specialized in mutation data (i.e. your business logic and domain model) from the code that is meant to only retrieve data from (typically) your database:
+
+[Image]
+
+
 
 Moreover, architectural patterns such as  in combination with **[Event-Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)** became much more popular, not only increasing the scalability of the architectures, but also allowing services to **replay historic events** so that other services such as BI Services could (re)build their state as if they had been part of the system from the start - _providing valuable answers to questions we only came to ask today_.
 
