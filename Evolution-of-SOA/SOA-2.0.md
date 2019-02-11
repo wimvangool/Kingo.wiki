@@ -62,7 +62,7 @@ CQRS is the same pattern, but instead of focussing on single functions of a prog
 
 [Image]
 
-Basically, it's a form of clear separation of concerns, allowing you to implement, test, optimize and even deploy both sides of a service separately, if desired.
+Basically, it's another form of **separation of concerns** in your code and/or architecture, allowing you to implement, test, optimize and even deploy both sides of a service separately, if desired.
 
 Note that there are some variations to choose from when applying CQRS to your service. The most basic version of CQRS is to only **separate the code that handles commands** (i.e. the business logic and your domain model) from **the code that executes the queries**, and to read from and write to **the same database (schema)**.
 
