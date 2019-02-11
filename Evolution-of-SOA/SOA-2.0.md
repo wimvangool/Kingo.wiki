@@ -76,7 +76,7 @@ One of the techniques that is often combined with CQRS - especially with the mor
 
 [Image]
 
-The are several advantages of Event-Sourcing. The first one I already mentioned is **performance**: because the code only appends data to the end of stream, database locks are almost never required and writes and **super-fast**. Another benefit is that you automatically obtain a full history of mutations (events). You can use this history for **audit**-purposes (**who** changed **what** and **when**), but it also gives you the opportunity to **replay the entire event-history** to, for example, seed a **BI Service** with all historic data, possibly gaining insights you would otherwise had to wait years for to obtain.
+The are several advantages to Event-Sourcing. The first one I already mentioned is **performance**: because the code only appends data to the end of stream, database locks are almost never required and writes and **super-fast**. Another benefit is that you automatically obtain a full history of mutations (events). You can use this history for **audit**-purposes (**who** changed **what** and **when**), but it also gives you the opportunity to **replay the entire event-history** to, for example, seed a **BI Service** with all historic data, possibly gaining insights you would otherwise had to wait years for to obtain.
 
 [Image]
 
