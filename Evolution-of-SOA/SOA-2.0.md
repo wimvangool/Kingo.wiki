@@ -27,11 +27,13 @@ This pattern of reconstructing or rebuilding a service's internal state by liste
 Also in this era, another architectural pattern known as **[CQRS](https://martinfowler.com/bliki/CQRS.html)** became popular, which stands for **Command-Query Responsibility Segregation**. It was first coined by [Greg Young](https://twitter.com/gregyoung?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor) and represents a variation of the much older [Command-Query Separation](https://en.wikipedia.org/wiki/Command%E2%80%93query_separation) design pattern, which encourages you to write functions that either **only mutate data** (known as the **commands**) or **only retrieve data** (known as the **queries**), so that functions never cause any hidden **side effects** that will make a program obscure, hard to understand and thus prone to errors. As such, CQS says you should not do this:
 
 ```csharp
+
+// Strictly speaking, this is not allowed by CQS.
 public sealed class Counter
 {
     private int _value;
 
-    // Increment and return new value.
+    // Increment and return new value - both 'command' and 'query'.
     public int Increment() =>
         ++_value;
 }
@@ -40,29 +42,39 @@ public sealed class Counter
 But this:
 
 ```csharp
+
+// This implementation follows the CQS-pattern.
 public sealed class Counter
 {
     private int _value;
 
-    // Property for reading the current value.
+    // Property for reading the current value (query).
     public int Value =>
         _value;
 
-    // Only increment - no return value.
+    // Only increment - no return value (command).
     public void Increment() =>
         _value++;
 }
 ```
 
-CQRS is the same pattern, but instead of focussing on single functions of a programming language, it tells you that the functions (endpoints) of a service should either only mutate data or retrieve data. The advantage of this pattern is that it allows you to separate all the code that is specialized in mutation data (i.e. your business logic and domain model) from the code that is meant to only retrieve data from (typically) your database:
+CQRS is the same pattern, but instead of focussing on single functions of a programming language, it tells you that the functions (endpoints) of a service should either only mutate data or retrieve data. The advantage of this pattern is that it allows you to separate all the code that is **specialized** in mutating data (i.e. your business logic and domain model) from the code that is **optimized** to retrieve data from (typically) your database:
 
 [Image]
 
+Basically, it's a form of clear separation of concerns, allowing you to implement, test, optimize and even deploy both sides of a service separately, if desired.
 
+Note that there are some variations to choose from when applying CQRS to your service. The most basic version of CQRS is to only separate the code that handles commands (i.e. the business logic and your domain model) from the code that executes the queries, and to read from and write to the same database schema. The most elaborate version of CQRS is to completely separate both code, endpoints and database of your service to handle commands and queries separately. The command-side of your service will write to a specialized database, and then update to other database that are optimized for reads asynchronously - meaning that the query-side of your service has become **eventual consistent** with its command-side.
 
-Moreover, architectural patterns such as  in combination with **[Event-Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)** became much more popular, not only increasing the scalability of the architectures, but also allowing services to **replay historic events** so that other services such as BI Services could (re)build their state as if they had been part of the system from the start - _providing valuable answers to questions we only came to ask today_.
+There are also versions in between which I will no go into right now, but the point is that there are variations that are simple and provide some benefits regarindg test and development and variantations that are more complex and elaborate, but have the added benefit of making your services **highly scalable** (i.e. because the query-side can easily be **scaled-out** in production if desired).
+
+One of the techniques that is often combined with CQRS - especially in the more scalable variations where performance is critical - is **[Event-Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)**. Event-Sourcing is the technique where the command-side of your service does not persist the state of your domain _as-is_ but as **a series of events**, **never updating** previous data but **only appending** to the end of the stream(s). The database that is used to store these stream is typically called an **Event-Store**.
+
+The are several advantages of Event-Sourcing. The first one I already mentioned is **performance**: because the code only appends data to the end of stream, database locks are almost never required and writes and **super-fast**. Another benefit is that you automatically obtain a full history of mutations (events). You can use this history for **audit**-purposes (**who** changed **what** and **when**), but it also gives you the opportunity to **replay the entire event-history** to, for example, seed a **BI Service** with all historic data, possibly gaining insights you would otherwise had to wait years for to obtain.
 
 [Image]
+
+Of course, Event-Sroucing also has it's costs. First of all, it typically makes the application-code a little more complex, and the developers working on that code should really understand the pattern and how to implement and test it. Secondly, even though storage has become relatively cheap, its not free, and Event-Stores can **really** grow quickly when a lot of data/mutations/events are being stored. And so it's like all other technical decisions: it's a trade-off.
 
 #### Domain-Driven Design
 
