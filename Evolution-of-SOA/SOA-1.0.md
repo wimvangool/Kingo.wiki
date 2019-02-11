@@ -45,25 +45,38 @@ So a typical architectural design of a service landscape looked something like t
 
 #### Limitations of SOA 1.0
 
-The step towards Service-Orientation was a big, positive development. But the systems were far from perfect yet. Not because the technologies and languages were lacking the awesome features or elegant syntax we have today, but because there was a major flaw in the architectural design of SOA 1.0: we were looking at services like distributed objects that would be mostly talking to each other using **[Remote Procedure Calls](https://en.wikipedia.org/wiki/Remote_procedure_call)** (like one object's method _invoking_ another object's method and _must wait_ for it to return).
+The step towards Service-Orientation was a big, positive development. But the systems were far from perfect yet. Not because the technologies and
+languages were lacking those awesome features or elegant syntax we have today, but because there was a major flaw in the architectural design of
+SOA 1.0: we were looking at services like distributed objects that would be mostly talking to each other using
+**[Remote Procedure Calls](https://en.wikipedia.org/wiki/Remote_procedure_call)** (like one object's method _invoking_ another object's method
+and _must wait_ for it to return).
 
-This meant that services, although being implemented and tested in isolation, were still highly **run-time dependent** on each other. If, for example...
+This meant that services, although being implemented and tested in isolation, were still highly **run-time dependent** on each other.
+If, for example...
 
 - service **A** receives a request and
 - needs to make a call to service **B** to fulfill that request and
 - service **B** depends on service **C** for _its_ operation,
 - and so on and so forth,
 
-then the call chain would become very fragile very quickly: _any_ glitch on the network, concurrency issue, timeout or other problem in one of the services would cause the entire call-chain to fail, and the entire operation/transaction would be rolled back.
+then the call chain would become very fragile very quickly: _any_ glitch on the network, concurrency issue, timeout or other problem in one of
+the services would cause the entire call-chain to fail, and the entire operation/transaction would be rolled back.
 
 ![RPC with Transactions](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/RPC-with-Transactions.png)
 
-Moreover, since every service locked onto a bunch of **server resources** (memory, a thread, perhaps some locks on files or databases) while waiting for the response of the other service, these resources would quickly become depleted on heavy server load. It also greatly increased chances on **deadlock** scenarios (again, with timeouts and errors as a result).
+Moreover, since every service locked onto a bunch of **server resources** (memory, a thread, perhaps some locks on files or databases) while
+waiting for the response of the other service, these resources would quickly become depleted on heavy server load. It also greatly increased
+chances on **deadlock** scenarios (again, with timeouts and errors as a result).
 
-> Note that this was also before the [Task Parallel Library](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-parallel-library-tpl) and [async/await](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/) had been introduced, so most waits were blocking, with the possibility of running out of threadpool threads in busy times.
+> Note that this was also before the [Task Parallel Library](https://docs.microsoft.com/en-us/dotnet/standard/parallel-programming/task-parallel-library-tpl) 
+> and [async/await](https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/) had been introduced, so most waits were blocking, with
+> the possibility of running out of threadpool threads in busy times.
 
-This problem was only magnified by using **[distributed transactions](https://en.wikipedia.org/wiki/Distributed_transaction)**, which became **long-running**, **resource intensive** operations and above-all **risky**, because network failures could and _would_ cause transactions to remain in doubt, and let some developer manually investigate and fix the issue in production.
+This problem was only magnified by using **[distributed transactions](https://en.wikipedia.org/wiki/Distributed_transaction)**, which became **long-running**,
+**resource intensive** operations and above-all **risky**, because network failures could and _would_ cause transactions to remain in doubt, and let some 
+developer manually investigate and fix the issue in production.
 
-In short, we did make a big step towards building elegant, distributed systems, but the current architecture just wasn't good enough (i.e. **scalable**) yet. And so, after some time, we invented a better architecture.
+In short, we did make a big step towards building elegant, distributed systems, but the current architecture just wasn't good enough (i.e. **scalable**) yet.
+And so, after some time, we invented a better architecture.
 
 [SOA 2.0: Moving towards Scalable Architectures >>](https://github.com/wimvangool/Kingo/wiki/SOA-2.0)
