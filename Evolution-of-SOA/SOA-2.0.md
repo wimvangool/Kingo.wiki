@@ -72,7 +72,7 @@ The most elaborate version of CQRS, on the other hand, is to **completely separa
 
 There are also versions in between which I will not go into right now, but the point is that on the left there are variations that are **simple and already provide some benefits to testing and developing** your services and on the right there are variations that are more **complex and elaborate**, but have the added benefit of making your services **highly scalable** (i.e. because the query-side can easily be **scaled-out** in production if desired).
 
-One of the techniques that is often combined with CQRS - especially with the more scalable variations where performance is critical - is **[Event-Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)**. Event-Sourcing is the technique where the command-side of your service does not persist the state of your domain _as-is_ but as **a series of events**, **never updating** previous data but **only appending** to the end of the stream(s). The database that is used to store these stream is typically called an **Event-Store**.
+One of the techniques that is often combined with CQRS - especially with the more scalable variations where performance is critical - is **[Event-Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)**. Event-Sourcing is the technique where the command-side of your service does not persist the state of your domain _as-is_ but as **a series of events**, **never updating** previous data but **only appending** to the end of the stream(s). The database that is used to store these streams is typically called an **Event-Store**.
 
 [Image]
 
