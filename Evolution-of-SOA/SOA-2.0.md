@@ -16,7 +16,7 @@ The move towards asynchronous, event-driven architectures _did_ force us to reth
 
 [Image]
 
-[The service types we defined in the first era](https://github.com/wimvangool/Kingo/wiki/SOA-1.0#service-types) remained for the most part, but their roles and design slightly changed. For example, since we no longer needed process services to implement long running processes, they were now used to **reconstruct** the current state of a process by **monitoring** the events of a process. This way, the state or progress of a long running process can be displayed in a user interface and/or it can be used to manually or automatically **control** these processes, if necessary.
+[The service types we defined in the first era](https://github.com/wimvangool/Kingo/wiki/SOA-1.0#service-types) remained for the most part, but their roles and design slightly changed. For example, since we no longer needed process services to **coordinate** long running processes, they were now used to **reconstruct** the current state of a process by **monitoring** the events of a process. This way, the state or progress of a long running process can be displayed in a user interface and/or it can be used to manually or automatically **control** these processes, if necessary.
 
 #### CQRS and Event-Sourcing
 
