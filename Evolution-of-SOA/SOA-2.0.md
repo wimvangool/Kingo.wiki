@@ -24,7 +24,7 @@ This pattern of reconstructing or rebuilding a service's internal state by liste
 
 #### CQRS and Event-Sourcing
 
-Also in this era, another architectural pattern known as **[CQRS](https://martinfowler.com/bliki/CQRS.html)** became popular, which stands for **Command-Query Responsibility Segregation**. It was first coined by [Greg Young](https://twitter.com/gregyoung?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor) and represents a variation of the much older [Command-Query Separation](https://en.wikipedia.org/wiki/Command%E2%80%93query_separation) design pattern, which encourages you to write functions that either **only mutate data** (known as the **commands**) or **only retrieve data** (known as the **queries**), so that functions never cause any hidden **side effects** that will make a program obscure, hard to understand and thus prone to errors. As such, CQS says you should not do this:
+Also in this era, the architectural pattern known as **[CQRS](https://martinfowler.com/bliki/CQRS.html)** became popular, which stands for **Command-Query Responsibility Segregation**. It was first coined by [Greg Young](https://twitter.com/gregyoung?ref_src=twsrc%5Egoogle%7Ctwcamp%5Eserp%7Ctwgr%5Eauthor) and represents a variation of the much older [Command-Query Separation](https://en.wikipedia.org/wiki/Command%E2%80%93query_separation) design pattern, which encourages you to write functions that either **only mutate data** (known as the **commands**) or **only retrieve data** (known as the **queries**), so that functions never cause any hidden **side effects** that will make a program obscure, hard to understand and thus prone to errors. As such, CQS says you should not do this:
 
 ```csharp
 
