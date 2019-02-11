@@ -64,7 +64,9 @@ CQRS is the same pattern, but instead of focussing on single functions of a prog
 
 Basically, it's a form of clear separation of concerns, allowing you to implement, test, optimize and even deploy both sides of a service separately, if desired.
 
-Note that there are some variations to choose from when applying CQRS to your service. The most basic version of CQRS is to only separate the code that handles commands (i.e. the business logic and your domain model) from the code that executes the queries, and to read from and write to the same database schema. The most elaborate version of CQRS is to completely separate both code, endpoints and database of your service to handle commands and queries separately. The command-side of your service will write to a specialized database, and then update to other database that are optimized for reads asynchronously - meaning that the query-side of your service has become **eventual consistent** with its command-side.
+Note that there are some variations to choose from when applying CQRS to your service. The most basic version of CQRS is to only **separate the code that handles commands** (i.e. the business logic and your domain model) from **the code that executes the queries**, and to read from and write to **the same database (schema)**.
+
+The most elaborate version of CQRS is to **completely separate both code, endpoints and databases** of your service to handle commands and queries separately. The command-side of your service will then write the mutations to a specialized database, and consequently update the other database(s) - that are optimized for queries - **asynchronously** through the events it publishes. This implies that the query-side of your service has become **eventual consistent** with its command-side.
 
 There are also versions in between which I will no go into right now, but the point is that there are variations that are simple and provide some benefits regarindg test and development and variantations that are more complex and elaborate, but have the added benefit of making your services **highly scalable** (i.e. because the query-side can easily be **scaled-out** in production if desired).
 
@@ -74,7 +76,7 @@ The are several advantages of Event-Sourcing. The first one I already mentioned 
 
 [Image]
 
-Of course, Event-Sroucing also has it's costs. First of all, it typically makes the application-code a little more complex, and the developers working on that code should really understand the pattern and how to implement and test it. Secondly, even though storage has become relatively cheap, its not free, and Event-Stores can **really** grow quickly when a lot of data/mutations/events are being stored. And so it's like all other technical decisions: it's a trade-off.
+Of course, Event-Sroucing also has it's costs. First of all, it typically makes the application-code a little more complex, and the developers working on that code should really understand the pattern and how to implement and test it. Secondly, even though storage has become relatively cheap, its not free, and Event-Stores can **really** grow quickly when a lot of data/mutations/events are being stored. Another added complexity of Event-Stores is that, athough is technically possible to query data from them using **[projections over event-stream]()**, you are usually better off implementing and deploying specialized query-databases as discussed earlier. Technically it's not very complex, but it does add a bit of extra mental complexity to the solution and it typically costs a little more to have two (or more) databases than just one. And so it's like all other technical decisions: it's a trade-off.
 
 #### Domain-Driven Design
 
