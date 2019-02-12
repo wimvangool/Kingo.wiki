@@ -21,7 +21,7 @@ All things combined, the modern, service-oriented architecture can be depicted a
 In this view, **services** as seen as independent, logical units, primarily communicating with each other over a service bus or broker via **events**,
 although in some cases they may still use RPC-style communication to send each other **commands** or **query** each other for data.
 
-The **clients** are depicted as a separate layer on top of the **services** (but _not as part of_ the services themselves), possible overarching
+The **clients** are depicted as a separate layer on top of the **services** (but _not as part of_ the services themselves), possibly overarching
 multiple services. In contrast to inter-service communication, clients typically default to synchronous communication by sending **commands**
 to services or **query** them for data, although **commands** can also be sent asynchronously (fire-and-forget).
 
