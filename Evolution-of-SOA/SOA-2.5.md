@@ -29,7 +29,7 @@ to services or **query** them for data, although **commands** can also be sent a
 
 A slightly **alternate view** to this architecture is to have each service contain **it's own UI-components**, either as standalone clients
 (scoped only to that service) or as **UI parts** that can be included in a bigger, separate user interface known as the **Composite UI**.
-The rationale behind the Composite UI is that the UI parts of each service automatically are updated with each update of the service's back-end,
+A benefit of the Composite UI is that the UI parts of each service are automatically updated with each update of the service's back-end,
 strengthening the relationship between the UI and its server-side parts. In addition, multiple user interfaces can choose to re-use
 existing UI-parts of different services, thereby increasing the modularity of the whole solution.
 
