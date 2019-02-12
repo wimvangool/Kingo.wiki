@@ -16,9 +16,26 @@ from one service to another.
 
 All things combined, the modern, service-oriented architecture can be depicted as follows:
 
-[Image]
+![Event-Driven Architecture Overview](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Event-Driven-Architecture-Overview.png)
 
-There are, however, a few more developments and technologies I would like to mention to complete the whole story.
+In this view, **services** as seen as independent, logical units, primarily communicating with each other over a service bus or broker via **events**,
+although in some cases they may still use RPC-style communication to send each other **commands** or **query** each other for data.
+
+The **clients** are depicted as a separate layer on top of the **services** (but _not as part of_ the services themselves), possible overarching
+multiple services. In contrast to inter-service communication, clients typically default to synchronous communication by sending **commands**
+to services or **query** them for data, although **commands** can also be sent asynchronously (fire-and-forget).
+
+#### Composite UI
+
+A slightly **alternate view** to this architecture is to have each service contain **it's own UI-components**, either as standalone clients
+(scoped only to that service) or as **UI parts** that can be included in a bigger, separate user interface known as the **Composite UI**.
+The rationale behind the Composite UI is that the UI parts of each service automatically are updated with each update of the service's back-end,
+strengthening the relationship between the UI and its server-side parts. In addition, multiple user interfaces can choose to re-use
+existing UI-parts of different services, thereby increasing the modularity of the whole solution.
+
+The downside of the Composite UI is that its not really straightforward to implement it, given the various different UI-technologies
+(web, native) and the fact that each Composite UI may want to apply it's own style or UI-template for rendering, demanding that the
+design of the UI-parts allow this.
 
 #### MicroServices
 
@@ -72,9 +89,9 @@ everything and NuGet has become _the_ standard way of downloading, installing an
 
 In addition, developers can host and configure their own NuGet server. This has become a very useful way of sharing common software utilities
 within a single project or company. It has, in fact, become the natural way to share a service contract along with its version-information and
-some guidance, replacing the old habbit of uploading these contract-libraries to a specific network-share.
+some guidance, replacing the old habbit of uploading these contract-libraries to a specific network-share:
 
-[Image]
+![Contract-Sharing via NuGet](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Contract-Sharing-via-NuGet.png)
 
 #### The Future of SOA
 

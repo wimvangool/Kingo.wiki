@@ -123,7 +123,7 @@ One of the techniques that is often combined with CQRS - especially with the mor
 service does not persist the state of your domain _as-is_ but as **a series of events**, **never updating** previous data but
 **only appending** to the end of the stream(s). The database that is used to store these streams is typically called an **Event-Store**.
 
-[Image]
+![Event-Store](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Event-Store.png)
 
 The are several advantages to Event-Sourcing. The first one I already mentioned is **performance**: because the code only appends data to
 the end of stream, database locks are almost never required and writes and **super-fast**. Another benefit is that you automatically obtain a
@@ -131,7 +131,7 @@ the end of stream, database locks are almost never required and writes and **sup
 gives you the opportunity to **replay the entire event-history** to, for example, seed a **BI Service** with all historic data, possibly gaining
 insights you would otherwise have had to wait years for to obtain.
 
-[Image]
+![Historic Event Replay](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Historic-Event-Replay.png)
 
 Of course, Event-Sourcing also has its costs. First of all, it typically makes the application-code a little more complex, because to execute
 any business logic, the internal state of your domain model **has to rebuild from the historic events** before new ones can be applied. Not
@@ -157,9 +157,9 @@ For example, by explicitly identifying [Bounded Contexts](https://martinfowler.c
 consistently applying the [Ubiquitous Language](https://martinfowler.com/bliki/UbiquitousLanguage.html) inside those contexts, the software
 architect could now draw a fine, high level overview of a service landscape. By **grouping** services into these bounded contexts, an architect
 can make well-argumented, strategic decisions on how or when to **build**, **integrate** or just **buy** parts of the system. As such, the Bounded
-Context and Ubiquitous Language are so-called **strategic design patterns**.
+Context and Ubiquitous Language are so-called **[strategic design patterns](https://www.infoq.com/articles/ddd-contextmapping)**.
 
-[Image]
+![Bounded Contexts](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Bounded-Contexts.png)
 
 In contrast, the **tactical design patterns** of DDD, such as **aggregates**, **repositories**, **entities**, **value objects**, **domain events**
 and so forth, are meant to **guide the implementation of a single service**. It is, in fact, encouraged to _only_ apply the tactical design
