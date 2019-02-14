@@ -21,7 +21,7 @@ The contract of a service is a library that contains all **messages** that can e
 
 #### Commands
 
-**Commands** are messages that represent a **request** to a service to perform a specific operation over a specific piece of data, usually **mutating** that data in the process and saving those changes back to the database (or wherever that data is stored). The logic (or code) that **checks** whether or not the mutations are **allowed** and, if granted, then performs those changes to the data is called the **business logic** of a service. (Along the same lines, the **rules** that serve to check whether or not the mutations are allowed are typically called the **business rules**).
+**Commands** are messages that represent a **request** to a service to perform a specific (business) operation. These operations usually involve **mutation** of data and saving/committing those changes back to the database (or wherever that data is stored). The logic (or code) that **checks** whether or not the mutations are **allowed** and, if granted, then performs those changes to the data is called the **business logic** of a service. (Along the same lines, the **rules** that serve to check whether or not the mutations are allowed are typically called the **business rules**).
 
 If the operation succeeds, then the changes are not only persisted back to the data-store of that service, but they are also echoed to the service-landscape by **publishing a set of events**, so that other services can see that those changes occurred and act accordingly (which is the foundation of event-driven architecture):
 
