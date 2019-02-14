@@ -1,16 +1,25 @@
-[So now that we have a little context and understand what services or MicroServices are](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), how do we implement them? Well, the answer depends on what you mean by _how_. If you are talking about which platforms, technologies or frameworks to pick, there really is numerous stuff to choose from:
+[So now that we have a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **internal structure** of a MicroService. As discussed earlier, a MicroService is a single, logical unit that consists of a **public contract** or **interface** that is implemented by a **private** or **hidden** implementation-component. In addition, the service (i.e. its visible part, the **contract**) is **versioned**, so that services can **integrate** with a specific version of another service. How to version a service is beyond the scope of this chapter (we discuss that [here]()), but for now it's useful to know that applying NuGet's **[semantic versioning](https://docs.microsoft.com/en-us/nuget/reference/package-versioning)** model works quite well for service-contracts. which implies that every service has a version-number of **x.y.z** (e.g. 1.2.7) and an optional post-fix that can be used to indicate the contract is a **pre-release version** (e.g. 3.5.0-beta). As such every MicroService can be modeled as depicted below:
 
-- platforms (.NET Standard, .NET Core, .NET Framework, Azure),
-- frameworks (ASP.NET, Owin, WCF, Entity Framework, NHibernate),
-- database types (Relational Databases, Key-Value Stores, Graph Databases, Document Databases, Event-Stores),
-- service-bus or message-broker products (Azure Service Bus, NServiceBus, MassTransit, RabbitMQ),
-- programming languages (C#, VB, F#) and
-- architectural patterns (CQRS, DDD, Event-Sourcing)
+[Image]
 
-And which ones you pick really depends on your particular project or situation what's the best combination, so there's no common answer for that.
+### Service Contracts
 
-However, if you are talking about how to **design and structure** your service and its internal components so that you can easily integrate whatever platform, database or framework you pick for the rest of the implementation, then I'd always recommend the [Onion Architecture](https://www.google.com/search?q=onion+architecture).
+The contract of a service is a library that contains all **messages** that can either be **sent** or **received** by that service. There are basically **four** types of messages that can be defined inside a contract:
 
-_TODO..._
+- **Commands**, which represent a **request** to perform a specific operation (i.e. execute business logic/mutate data).
+- **Events**, which represent that 'something happened' or 'something changed'.
+- **Request** and **Response**-pairs of **Queries**, where the **Request**-messages represent a **request** to get some data (represented by the **Response**) from a service. The request contains the parameters of the query and the response the results (data). Note that request-messages are optional, since queries _can_ be parameterless (e.g. **FindAllOfSomething**-queries), although you can also choose to implement parameterless requests as empty objects.
+
+#### Commands
+
+**Commands** are messages that represent a **request** to a service to perform a specific operation over a specific piece of data, usually **mutating** that data in the process and saving those changes back to the database (or wherever that data is stored). The logic (or code) that **checks** whether or not the mutations are **allowed** and, if granted, then performs those changes to the data is called the **business logic** of a service. (Along the same lines, the **rules** that serve to check whether or not the mutations are allowed are typically called the **business rules**).
+
+If the operation succeeds, then the changes are not only persisted back to the data-store of that service, but they are also echoed to the service-landscape by **publishing a set of events**, so that other services can see that those changes occurred and act accordingly (which is the foundation of event-driven architecture):
+
+[Image]
+
+ 
+
+
 
 
