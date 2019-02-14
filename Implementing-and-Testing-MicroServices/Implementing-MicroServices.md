@@ -2,6 +2,8 @@
 
 In addition, the service (i.e. its visible part, the **contract**) is **versioned**, so that services can **integrate** with a specific version of another service. _How_ to version a service is beyond the scope of this chapter (we discuss that [here]()), but for now it's useful to know that applying NuGet's **[semantic versioning](https://docs.microsoft.com/en-us/nuget/reference/package-versioning)** model works quite well for service-contracts. This versioning strategy suggests that every service should have a version-number of **Major.Minor.Revision** (e.g. 1.2.7) and an optional post-fix that can be used to indicate that the contract is a **pre-release version** (e.g. 3.5.0-beta).
 
+> This are the architectural guidelines that make each service **compile-time independent** from one another.
+
 As such every MicroService can be modeled as depicted below:
 
 [Image]
