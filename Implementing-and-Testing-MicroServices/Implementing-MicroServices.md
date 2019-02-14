@@ -19,15 +19,21 @@ The contract of a service is a library that contains all **messages** that can e
 > Not every query requires parameters to be executed, so some queries may only have a **Response**-message associated
 > with them.
 
-#### Commands
+### Commands
 
-**Commands** are messages that represent a **request** to a service to perform a specific (business) operation. These operations usually involve **mutation** of data and saving/committing those changes back to the database (or wherever that data is stored). The logic (or code) that **checks** whether or not the mutations are **allowed** and, if granted, then performs those changes to the data is called the **business logic** of a service. (Along the same lines, the **rules** that serve to check whether or not the mutations are allowed are typically called the **business rules**).
+**Commands** are messages that represent a **request** to a service to perform a specific (business) operation. These operations usually involve **mutation** of data and saving/committing those changes back to the database (or wherever that data is stored). The code that performs those changes to the data is called the **business logic** of a service. (Along the same lines, the **rules** that serve to check whether or not the mutations are allowed are typically called the **business rules**).
 
-If the operation succeeds, then the changes are not only persisted back to the data-store of that service, but they are also echoed to the service-landscape by **publishing a set of events**, so that other services can see that those changes occurred and act accordingly (which is the foundation of event-driven architecture):
+If the operation succeeds, then the changes are not only persisted back to the data-store of that service, but they are also **published a set of events**. Each event typically reflects the change or mutation of a specific piece of data (e.g. **OrderPlacedEvent**), but it can also represent other events of interest to the business (e.g. **FirstEverOrderPlaced**).
+
+If we look at a service as a **black box**, then we can depict it as follows:
 
 [Image]
 
- 
+Of course, Commands can also **fail**. If for some reason the command could not be processed, the service will return an error. Reasons for returning an error are when someone is not authorized to execute the command, when the command self is invalid (e.g. required fields are missing) or certain business rules were violated while processing the command. In all such cases, no mutations are performed and no events are published. This can be depected as follows:
+
+[Image]
+
+
 
 
 
