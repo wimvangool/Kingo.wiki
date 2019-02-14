@@ -8,7 +8,7 @@ The contract of a service is a library that contains all **messages** that can e
 
 - **Commands**, which represent a **request** to perform a specific operation (i.e. execute business logic/mutate data).
 - **Events**, which represent that 'something happened' or 'something changed'.
-- **Request** and **Response**-pairs of **Queries**, where the **Request**-messages represent a **request** to get some data (represented by the **Response**) from a service. The request contains the parameters of the query and the response the results (data). Note that request-messages are optional, since queries _can_ be parameterless (e.g. **FindAllOfSomething**-queries), although you can also choose to implement parameterless requests as empty objects.
+- **Request** and **Response**-pairs of **Queries**, where the **Request**-messages represent a **request** to get some data from a service and the **Response**-messages represent the carrier  The request contains the parameters of the query and the response the results (data). Note that request-messages are optional, since queries _can_ be parameterless (e.g. **FindAllOfSomething**-queries), although you can also choose to implement parameterless requests as empty objects.
 
 #### Commands
 
