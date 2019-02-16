@@ -27,7 +27,7 @@ The contract of a service is a library that contains all **messages** that can e
 
 As we will discuss later in more detail, every message that is consumed by a service (especially the **request** types like Commands and Queries), will need to be **validated** by the service before it will process it. **Validation** of a message is just the act of checking whether or not the message contains all the required data and whether or not that data is valid (i.e. contains sensible values, such as an age that is not negative or a start- and end-date forming a valid period).
 
-It is encouraged to include all **validation logic** to the service-contract along with the messages. First of all, they are intimately related, so only for that reason it makes sense to keep them in the same package. Secondly, it allows the consumers of your contract to (re)use this validation-logic to validate each message (e.g. a Command) before they send it to your service (if they use a compatible platform where they can just compile against your contract, of course).
+It is encouraged to include all **validation logic** into the service-contract along with the messages. First of all, they are intimately related, so only for that reason it makes sense to keep them in the same package. Secondly, it allows the consumers of your contract to (re)use this validation-logic to validate each message (e.g. a Command) before they send it to your service (if they use a compatible platform where they can just compile against your contract, of course).
 
 Aside from the messages and their validation logic, a service contract can also contain **interfaces**, **proxies** and other components that are helpful for clients or other consumers of a service to connect and integrate with it. In fact, it is highly desirable to define and share as much utilities as possible in your contract that would make the life of your consumers (i.e. clients and other services) easier.
 
@@ -86,7 +86,7 @@ So Events can be triggered by Commands, but Events themselves can also trigger o
 
 > This mechanism is at the heart of event-driven systems, where each service can publish and subscribe to events independently. As such, **business processes** are implemented implicitly [through choreography](https://github.com/wimvangool/Kingo/wiki/SOA-2.0#Asynchronous-by-default) instead of implemented explicitly in separate services, coordinating the whole thing. It is also what makes services inherently **run-time independent** from each other.
 
-Although both Command and Events can be processed by a service and result in changes and new Events being published, there is, however, one **major difference** between processing Commands and Events: whereas Commands may **fail** (that is, be denied **by design**), Events **cannot fail**. The reason for this is that Commands represent a **request**, and requests can be denied for reasons mentioned above (authorization, validation or business rules). Events, on the other hand, represent a simple **fact** or **change**, and so a service can _choose_ to act upon that Event, but it wouldn't make sense for a service to return an error or deliberately throw an exception while processing an Event. Consequently, a service can either perform certain operations and publish new Events as a result, or just do nothing when processing an Event:
+Although both Commands and Events can trigger business logic and changes in the system, there is, however, one **major difference** between processing Commands and Events: whereas Commands may **fail** (that is, be denied **by design**), Events **cannot fail**. The reason for this is that Commands represent a **request**, and requests can be denied for reasons mentioned above (authorization, validation or business rules). Events, on the other hand, represent a simple **fact** or **change**, and so a service can _choose_ to act upon that Event, but it wouldn't make sense for a service to return an error or deliberately throw an exception while processing an Event. Consequently, a service can either perform certain operations and publish new Events as a result, or just do nothing when processing an Event:
 
 ![Event Processor](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor.png)
 
@@ -107,9 +107,15 @@ However, just as Commands, Queries represent a **request**, so they can **fail**
 
 ![Query Processor Error](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/QueryProcessor-Error.png)
 
-Note that since queries do not trigger any business logic, they cannot fail for a business rule violation. In addition, Queries are typically implemented in such way that the data returned in the Response **is filtered** based on the rights, roles or claims a user has, instead of returning an error. For example, suppose I am logged into a web-shop and I navigate to **https://www.thewebshop.com/Orders** to see all the orders I have placed in the past. Instead of returning all orders in the system, it will filters the orders based on my account and just leave out the orders I am not supposed to see. As such, returning errors from Queries is much less common than from Commands. That being said, its still possible and the sender or client should be aware of that.
+Note that since queries do not trigger any business logic, they cannot fail for a business rule violation. In addition, Queries are typically implemented in such way that the data returned in the Response **is filtered** based on the rights, roles or claims a user has, instead of returning an error. For example, suppose I am logged into a web-shop and I navigate to **https://www.thewebshop.com/Orders** to see all the orders I have placed in the past. Instead of returning all orders in the system, it will **filter the orders** based on my account and just _leave out_ the orders I am not supposed to see. As such, returning errors from Queries is much less common than from Commands. That being said, its still possible and the sender or client should be aware of that.
 
 Lastly, another difference between Commands and Queries is that Queries **can only be executed synchronously**, because they always return a **Response**, and so it would not make sense to execute them asynchronously.
+
+### Synchronous versus Asynchronous communication
+
+
+
+### Functional versus Technical Errors 
 
 
 
