@@ -20,10 +20,23 @@ The contract of a service is a library that contains all **messages** that can e
 
 - **Commands**, which represent a **request** to perform a specific operation (i.e. execute business logic/mutate data).
 - **Events**, which represent an occurrence of some sort (i.e. an operation that has been performed, a timer that has gone off, etc).
-- **Request** and **Response**-pairs of **Queries**, where the **Request**-messages represent a **request** to get some data from a service and contain the **parameters** of a query, whereas the **Response**-messages represent the **result** of the query, carrying the requested **data**.
+- **Queries**, which are read-operations on a service that are actually represented by **Request**/**Response**-message pairs, where the **Request**-messages represent a **request** to get some data from a service and contain the **parameters** of the Query, and where the **Response**-messages represent the **result** of the query in the form of some **data**.
 
 > Not every query requires parameters to be executed, so some queries may only have a **Response**-message associated
 > with them.
+
+As we will discuss later in more detail, every message that is consumed by a service (especially the **request** types like Commands and Queries), will need to be **validated** by the service before it will process it. **Validation** of a message is just the act of checking whether or not the message contains all the required data and whether or not that data is valid (i.e. contains sensible values, such as an age that is not negative or a start- and end-date forming a valid period).
+
+It is encouraged to include all **validation logic** to the service-contract along with the messages. First of all, they are intimately related, so only for that reason it makes sense to keep them in the same package. Secondly, it allows the consumers of your contract to (re)use this validation-logic to validate each message (e.g. a Command) before they send it to your service (if they use a compatible platform where they can just compile against your contract, of course).
+
+Aside from the messages and their validation logic, a service contract can also contain **interfaces**, **proxies** and other components that are helpful for clients or other consumers of a service to connect and integrate with it. In fact, it is highly desirable to define and share as much utilities as possible in your contract that would make the life of your consumers (i.e. clients and other services) easier.
+
+Suppose, for example, you expose the features of your service through a **web-api**. It can then be very helpful if your contract contains a proxy that consumers can just configure with the correct URL and call your API through that proxy, instead of having them implement their own proxies.
+
+In summary, a service contract contains of the following components:
+
+- All messages that your service can send or receive, along with their validation logic
+- Some interfaces, proxies and other utilities that are helpful for consumers of your service (optional) 
 
 ### Commands
 

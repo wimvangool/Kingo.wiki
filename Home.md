@@ -13,8 +13,9 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 
 ### MicroService Implementation & Testing Philosophy
 
-- [Implementing MicroServices](https://github.com/wimvangool/Kingo/wiki/Implementing-MicroServices)
-- [Testing MicroServices](https://github.com/wimvangool/Kingo/wiki/Testing-MicroServices)
+- [MicroService Design - Service Contract](https://github.com/wimvangool/Kingo/wiki/MicroService-Design-Contract)
+- [MicroService Design - Service Implementation](https://github.com/wimvangool/Kingo/wiki/MicroService-Design-Implementation)
+- [MicroService Testing Strategy](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy)
 
 ### Beginner
 
