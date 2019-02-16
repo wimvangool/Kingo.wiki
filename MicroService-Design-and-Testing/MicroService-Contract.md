@@ -111,13 +111,23 @@ Note that since queries do not trigger any business logic, they cannot fail for 
 
 Lastly, another difference between Commands and Queries is that Queries **can only be executed synchronously**, because they always return a **Response**, and so it would not make sense to execute them asynchronously.
 
-### Synchronous versus Asynchronous communication
-
-
-
 ### Functional versus Technical Errors 
 
+So far, we've talked about the possibility that Commands and Queries may fail **for functional reasons**, in which
+case services return an error to the sender of that request. These types of errors are known as **Functional Errors**, and they are returned **by design**. However, there are also many things that can go wrong while processing a Command, Event or Query that we cannot reasonably foresee - things that are typically concerned with the infrastructure, platform or network the software is running on. Examples of such errors are:
 
+- Network failures, disallowing your service to connect to its database or publish its events.
+- Insufficient memory (either in RAM or on disk).
+- Memory or disk failures.
+- Problems related to the operation system, resulting in a sudden shutdown of our service.
+
+These kinds of errors are known as **Technical Errors**, and they can occur anywhere and at anytime. Since we, as application developers, have no control over them, the only thing we can do is can do is handle them as gracefully as possible and make sure we do everything in our power to protect the integrity of our data (e.g. making backups of and use transactions where possible). When a **Technical Error** occurs, all the service can do is attempt to roll back all the changes it made so far and return a technical error to the sender of the message, if possible. (Using the **http-protocol**, that would be a **500 (Internal Server Error)** response, for example.)
+
+From a client's perspective, when a service returns a technical error, all it can do is re-attempt to send the request in the hope it will be processed successfully the second of third time. If the message is sent asynchronously, such as with Events, for example, it is usually delivered through some sort of **persistent queue** that keeps a copy of the message until it is processed successfully by the service. In these cases, when the service fails with a technical error, the message is simply placed back in this queue and redelivered later.
+
+It is common in these scenarios to configure some sort of **retry-policy** so that messages are redelivered a mostly **N** times, and if still unsuccessful, are then **dead-lettered** (i.e. placed in a **dead-letter queue**), so that when a service fails completely or is unavailable for a considerable amount of time, the infrastructure is not spending all its resources on redelivering the same messages over and over again. Once a message gets **dead-lettered**, manual intervention is typically required. What typically happens in these cases is that the failure of the service gets investigated, gets fixed, and once the service is up and running again, all dead-lettered messages are moved back to their original queue again, so that the service can start processing them normally again (and no information is lost).
+
+     
 
 
 
