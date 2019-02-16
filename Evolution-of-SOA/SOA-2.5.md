@@ -111,8 +111,7 @@ that, given the solid basic foundations and principles of the current architectu
 architectural principles any time soon: I think the world will be focusing primarily on how to design, implement and test their services and surrounding
 platforms **even faster and better** than we do today.
 
-I **Kingo** framework was designed implementation with that goal in mind. Therefore, I hope it will help you implement and test your services or
-MicroServices faster and better. [So let we share my view on designing & testing MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract).
+The **Kingo** framework was designed and implementated with that goal in mind. Therefore, I hope it will help you implement and test your (micro)services or faster and better. [So let me share my view on designing & testing MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior).
 
 
 
