@@ -112,7 +112,7 @@ architectural principles any time soon: I think the world will be focusing prima
 platforms **even faster and better** than we do today.
 
 I **Kingo** framework was designed implementation with that goal in mind. Therefore, I hope it will help you implement and test your services or
-MicroServices faster and better. [So let we share my view on designing & testing MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Design-Contract).
+MicroServices faster and better. [So let we share my view on designing & testing MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract).
 
 
 

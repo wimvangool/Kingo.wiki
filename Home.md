@@ -11,10 +11,10 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 - [SOA 2.0: Moving towards Scalable Architectures](https://github.com/wimvangool/Kingo/wiki/SOA-2.0)
 - [SOA 2.5: MicroServices and other new Technologies](https://github.com/wimvangool/Kingo/wiki/SOA-2.5)
 
-### MicroService Implementation & Testing Philosophy
+### MicroService Design & Testing Philosophy
 
-- [MicroService Design - Service Contract](https://github.com/wimvangool/Kingo/wiki/MicroService-Design-Contract)
-- [MicroService Design - Service Implementation](https://github.com/wimvangool/Kingo/wiki/MicroService-Design-Implementation)
+- [MicroService Contract](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract)
+- [MicroService Implementation](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation)
 - [MicroService Testing Strategy](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy)
 
 ### Beginner

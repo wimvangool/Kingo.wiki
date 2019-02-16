@@ -1,4 +1,4 @@
-[So now that we have a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **design** of a MicroService. We will do this in two steps. On this page, we will mainly look at the **externally** visible components and behavior of a service. [In the follow-up](https://github.com/wimvangool/Kingo/wiki/MicroService-Design-Internal), we will look at the **internal structure** of a service. Once we have a clear understanding of the behavior and structure of a service, we will discuss [how we can **test** a service](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Philosophy).
+[So now that we have a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **design** of a MicroService. We will do this in two steps. On this page, we will mainly look at the **externally** visible components and behavior of a service. [In the follow-up](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation), we will look at the **internal structure** of a service. Once we have a clear understanding of the behavior and structure of a service, we will discuss [how we can **test** a service](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy).
 
 ### Main Components of a Service
 
@@ -12,7 +12,7 @@ Furthermore, some services may have a few **clients** or **UI-components** attac
 
 Conclusively, the main components of each service can be depicted as follows:
 
-[Image]
+![Service Components](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Components.png)
 
 ### Service Contract
 
@@ -52,7 +52,7 @@ In an event-driven system, if a Command is processed successfully, any changes i
 
 If we look at a service as a **black box** or simple **state machine**, then we can depict this behavior as follows:
 
-[Image]
+![Command Processor](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandProcessor.png)
 
 Of course, Commands can also **fail**. If for some reason the command cannot not be processed, the service will **return an error**. Reasons for returning an error are when...
 
@@ -62,7 +62,7 @@ Of course, Commands can also **fail**. If for some reason the command cannot not
  
 In all such cases, no mutations are performed and no events are published. This can be depicted as follows:
 
-[Image]
+![Command Processor Error](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandProcessor-Error.png)
 
 Note that returning errors works well if Commands are sent **synchronously**, so that the sender of that command can receive and act upon the returned error. A typical use case of this is when a Command is sent from a **web-client** by a **http-request** and then receives back a **http-response** from the service with status-code **400 (Bad Request)**. The client could then, for example, show an error to the user and let the user fix the error, if possible.
 
@@ -82,13 +82,13 @@ The **naming convention for Events** is **_Noun-Verb_-Command** in passed tense,
 
 So Events can be triggered by Commands, but Events themselves can also trigger operations that produce even more Events - either in the service that published the first event, or in other services. Suppose, for example, than an **OrderService** publishes the **OrderPlacedEvent**, then an **EmailService** may handle this event by sending an e-mail to the customer and publish an **OrderConfirmationEmailSentEvent**:
 
-[Image] 
+![Choreography Flow](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Choreography-Flow.png) 
 
 > This mechanism is at the heart of event-driven systems, where each service can publish and subscribe to events independently. As such, **business processes** are implemented implicitly [through choreography](https://github.com/wimvangool/Kingo/wiki/SOA-2.0#Asynchronous-by-default) instead of implemented explicitly in separate services, coordinating the whole thing. It is also what makes services inherently **run-time independent** from each other.
 
 Although both Command and Events can be processed by a service and result in changes and new Events being published, there is, however, one **major difference** between processing Commands and Events: whereas Commands may **fail** (that is, be denied **by design**), Events **cannot fail**. The reason for this is that Commands represent a **request**, and requests can be denied for reasons mentioned above (authorization, validation or business rules). Events, on the other hand, represent a simple **fact** or **change**, and so a service can _choose_ to act upon that Event, but it wouldn't make sense for a service to return an error or deliberately throw an exception while processing an Event. Consequently, a service can either perform certain operations and publish new Events as a result, or just do nothing when processing an Event:
 
-[Image]
+![Event Processor](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor.png)
 
 ### Queries
 
@@ -98,14 +98,14 @@ Although both Command and Events can be processed by a service and result in cha
 
 As mentioned above, every query is represented by a (optional) **Request**-message and a **Response**-message in the contract of a service. Since queries are not allowed to make any changes, a service will also **never publish any Events** when it executes a Query. As such, Queries are very simple operations on a service-level:
 
-[Image]
+![Query Processor](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/QueryProcessor.png)
 
 However, just as Commands, Queries represent a **request**, so they can **fail** for almost the same reasons a Command can fail:
 
 - The sender or user **is not authorized** to execute the query, or
 - The request of the query **is not valid**.
 
-[Image]
+![Query Processor Error](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/QueryProcessor-Error.png)
 
 Note that since queries do not trigger any business logic, they cannot fail for a business rule violation. In addition, Queries are typically implemented in such way that the data returned in the Response **is filtered** based on the rights, roles or claims a user has, instead of returning an error. For example, suppose I am logged into a web-shop and I navigate to **https://www.thewebshop.com/Orders** to see all the orders I have placed in the past. Instead of returning all orders in the system, it will filters the orders based on my account and just leave out the orders I am not supposed to see. As such, returning errors from Queries is much less common than from Commands. That being said, its still possible and the sender or client should be aware of that.
 
