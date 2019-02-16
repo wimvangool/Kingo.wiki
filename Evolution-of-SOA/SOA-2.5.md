@@ -108,11 +108,11 @@ service-oriented systems.
 
 It's of course impossible to look into the future and see what the next big technology or paradigm shift will be. Nonetheless, I have a hunch
 that, given the solid basic foundations and principles of the current architecture, we will not see any real revolutionary changes to the basic
-architectural prin any time soon: I think the world will be focussing primarily on how to design, implement and test their services and surrounding
+architectural principles any time soon: I think the world will be focusing primarily on how to design, implement and test their services and surrounding
 platforms **even faster and better** than we do today.
 
-I really feel that the **Kingo** framework can make a tiny contribution to that goal, because it will hopefully help you implementing services or
-MicroServices faster and better. [So let we share you my view on MicroService Design & Implementation](https://github.com/wimvangool/Kingo/wiki/Implementing-MicroServices).
+I **Kingo** framework was designed implementation with that goal in mind. Therefore, I hope it will help you implement and test your services or
+MicroServices faster and better. [So let we share my view on designing & testing MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Design-External).
 
 
 
