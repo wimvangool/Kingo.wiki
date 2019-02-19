@@ -4,21 +4,21 @@ In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Beh
 
 ![Service Components](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Components.png)
 
-On this page, Part II, we will look at the **internal structure** of the **Implementation**-component of a MicroService and explain the responsibilities of each layer, internal component and their relationships with one another.
+On this page, Part II, we will look at the **internal structure** of the **Implementation**-component of a MicroService and explain the responsibilities of each layer, internal components and their relationships with one another.
 
 ### The Onion Architecture
 
-The primary design or architecture of a MicroService is **layered architecture**, where each layer...
+The primary design or architecture of a MicroService is a **layered architecture**, where each layer...
 
 - has a **specific responsibility**,
 - contains **specific components**, and
-- has a **specific dependencies** on other layers.
+- has **specific dependencies** on other layers.
 
-However, whereas a typical layered architecture would be drawn as a stack of layers, each layer _depends_ (i.e. references) on its lower layer(s), the layered architecture of a MicroService is drawn as a **circular layered model**, with the 'lowest' layer at the center and the 'upper layers' encircling the inner layers. Because this architecture looks a bit like a sliced onion showing its rings, its often called the **Onion Architecture**:
+However, whereas a typical layered architecture would be drawn as a stack of layers, each layer _depending on_ (i.e. referencing) its lower layer(s), the layered architecture of a MicroService is drawn as a **hexagonal layered model**, with the 'lowest' layer at the center and the 'upper layers' encircling the inner layers. Because this architecture looks a bit like a sliced onion showing its rings, its often called the **Onion Architecture**:
 
 ![Onion Architecture](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Onion-Architecture.png)
 
-The basic principle of the Onion Architecture is to put the **business logic** at the center and put all code related to infrastructure (e.g. you database(s)) and network-communication (e.g. your API, service-bus, proxies to talk to other services) in the outer layers. The main advantages of this design is that it makes it very easy to (unit) test your **business logic** without requiring to setup any infrastructure, because your business logic does not directly depends o it. As we will see in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy), you can then slowly work your way to the outer layers when writing automated tests, gradually integrating more layers and components in your tests.  
+The basic principle of the Onion Architecture is to put the **business logic** at the center and put all code related to infrastructure (e.g. your database(s)) and network-communication (e.g. your API, service-bus, proxies to talk to other services) in the outer layers. The main advantage of this design is that it makes it very easy to (unit) test your **business logic** without requiring to setup any infrastructure, because your business logic does not directly depend on it. As we will see in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy), you can just replace the outer layers with a **Test Layer** and then slowly work your way to the outer layers when writing automated tests, gradually integrating more layers and components in your tests.  
 
 As depicted in the image above, the back-end of a MicroService has **three** main layers:
 
@@ -43,7 +43,7 @@ If we zoom into this Business Logic Layer, we can see itself actually consists o
 - The **Application Layer**, and
 - The **Domain Layer**
 
-The **Application Layer** is the layer that will actually **receive** and **handle** the Commands and Events that will be passed to it by the outer layer. The Application Layer typically contains so-called **MessageHandlers** to perform this task, where each MessageHandler is specialized in handling a small number of messages. Here's a small snippet of how such a MessageHandler could look like when it handles the **PlaceOrderCommand**:
+The **Application Layer** is the layer that will actually **receive** and **handle** the Commands and Events. These will be passed to it by the outer layer(s). The Application Layer contains so-called **MessageHandlers** to perform handle these messages, where each MessageHandler is specialized in handling one (or just a few) specific message(s). Here's a small snippet of how such a MessageHandler could look like when it handles the **PlaceOrderCommand**:
 
 ```csharp
 
@@ -69,14 +69,14 @@ When a MessageHandler receives a message, it typically follows the following com
 3. It saves the changes back to the database.
 4. It publishes a set of events.
 
-When **loading and saving** Entities, a MessageHandler requires access to the database. However, since the Business Logic Layer has no (direct) access to the database, the MessageHandlers are **injected with** one or more **Repositories** - usually through their constructor - which are components that specialize in loading and saving specific Entities from and to a database (or other persistent data-store):
+When **loading and saving** Entities, a MessageHandler requires access to the database. However, since the Business Logic Layer has no (direct) access to the database, the MessageHandlers are **injected with** one or more **Repositories** - usually through their constructor - which are components that specialize in loading and saving specific Entities from and to a database (or another persistent data-store):
 
 ```csharp
 
 public sealed class PlaceOrderHandler : IMessageHandler<PlaceOrderCommand>
 {
     private readonly ICustomerRepository _customers;
-	private readonly IOrderRepository _orders;
+    private readonly IOrderRepository _orders;
 
     publc PlaceOrderHandler(ICustomerRepository customers, IOrderRepository orders)
     {
@@ -93,13 +93,13 @@ public sealed class PlaceOrderHandler : IMessageHandler<PlaceOrderCommand>
 
 ```
 
-Note that MessageHandlers only refer to an **abstract representation** of these Repositories: their **interfaces**. These **Repository Interfaces** are declared in the **Domain Layer** along with the **Domain Model**, so that MessageHandlers (i.e. the Application Layer) can reference them. Most repositories provide at least two methods, one for loading an entity in memory by its **id**, and one for saving it back to the data-store:
+Note that MessageHandlers only refer to an **abstract representation** of these Repositories: their **interfaces**. These **Repository Interfaces** are declared in the **Domain Layer** along with the **Domain Model**, so that MessageHandlers (i.e. the Application Layer) can reference them. Most Repositories provide at least two methods, one for loading an entity in memory by its **id**, and one for saving it back to the data-store:
 
 ```
 
 public interface ICustomerRepository
 {
-    Task GetByIdAsync(Guid customerId);
+    Task<Customer> GetByIdAsync(Guid customerId);
 
     Task SaveAsync(Customer customer);
 }
@@ -116,7 +116,7 @@ Besides the **Repositories**, MessageHandlers may also have other dependencies, 
 public sealed class PlaceOrderHandler : IMessageHandler<PlaceOrderCommand>
 {
     private readonly ICustomerRepository _customers;
-	private readonly IOrderRepository _orders;
+    private readonly IOrderRepository _orders;
     private readonly IServiceBus _bus;
 
     publc PlaceOrderHandler(ICustomerRepository customers, IOrderRepository orders, IServiceBus bus)
@@ -144,7 +144,7 @@ public sealed class PlaceOrderHandler : IMessageHandler<PlaceOrderCommand>
 
 ```
 
-As such, a MessageHandler can contain **business logic**, but the Domain Model itself (i.e. its Entities) can **also** contain business logic. Its basically a matter of style, pattern or practice that determines where a specific piece of business logic is implemented. For exampe, in our **PlaceOrderHandler** above, the **Customer** entity contains a **PlaceOrder**-method that creates and returns a new **Order** based on the **OrderId** and **ShoppingCart** that were defined on the **PlaceOrderCommand**. This method may contain some logic to check whether or not this customer is allowed to place this order and throw an exception if some business rule is violated (e.g. the customer is behind on his payments and should first pay off previous orders before he can place new ones).
+Each MessageHandler can contain **business logic**, but the Domain Model itself (i.e. its Entities) can **also** contain business logic. Its basically a matter of style, pattern or practice that determines where a specific piece of business logic is implemented. For exampe, in our **PlaceOrderHandler** above, the **Customer** entity contains a **PlaceOrder**-method that creates and returns a new **Order** based on the **OrderId** and **ShoppingCart** that are defined on the **PlaceOrderCommand**. This method may contain some logic (i.e. **business rules**) to check whether or not this customer is allowed to place this order. As a resukt, it could throw an exception if a business rule is violated (e.g. the customer is behind on his payments and should first pay off previous orders before he can place new ones).
 
 In short, the Business Logic Layer and its components can be depicted as follows:
 
@@ -161,13 +161,13 @@ Fundamentally, this layer performs two tasks to fulfill this responsibility:
 
 #### Repositories
 
-So where the **Business Logic Layer** defines a set of **Repository Interfaces** such that MessageHandlers can load and save Entities from the Domain Model, the Data Access Layer will contain the actual **Repository Implementations**. How these Repositories are implemented depends on which kind of data-store(s) you have chosen to use and which technology or framework you use to read and write the Entities from and back to the data-store.
+So as mentioned previously, the Data Access Layer contains the actual **Repository Implementations** of the **Repository Interfaces** that are defined in the **Business Logic Layer**. How these Repositories are implemented depends on which kind of data-store(s) you have chosen and which technology or framework you use to read and write the Entities from and back to the data-store.
 
-One of the most common combinations today is to use a [relational database](https://en.wikipedia.org/wiki/Relational_database) together with some [ORM](https://en.wikipedia.org/wiki/Object-relational_mapping). In that case, the Repositories would have a reference to the ORM-framework and each Repository would manage one (main) Entity that has been mapped to one or more tables of the database. There are, however, many more database-types and storage-types possible, such as [Graph Databases](https://en.wikipedia.org/wiki/Graph_database), [Key/Value Stores](https://en.wikipedia.org/wiki/Key-value_database), [Document Databases](https://en.wikipedia.org/wiki/Document-oriented_database) or [Event-Stores](https://en.wikipedia.org/wiki/Event_store). You may even just use **plain files (blobs)** to serialize and deserialize your Domain Model, if desired. Moreover, each Repository/Entity could potentially be stored in very different way, using a different database or technology, for example.
+One of the most common combinations today is to use a [relational database](https://en.wikipedia.org/wiki/Relational_database) together with some [ORM](https://en.wikipedia.org/wiki/Object-relational_mapping). In that case, the Repositories would have a reference to the ORM-framework and each Repository would manage one (main) Entity that has been mapped to one or more tables of the database. There are, however, many more database-types and storage-types possible, such as [Graph Databases](https://en.wikipedia.org/wiki/Graph_database), [Key/Value Stores](https://en.wikipedia.org/wiki/Key-value_database), [Document Databases](https://en.wikipedia.org/wiki/Document-oriented_database) or [Event-Stores](https://en.wikipedia.org/wiki/Event_store). You may even just use **plain files (blobs)** to serialize and deserialize your Domain Model, if desired. Moreover, each Repository/Entity could potentially be stored in a different (type of) database or data-store - you don't have to stick to one data-storage solution for your entire Domain Model (although it is quite common to do so, just because such a hybrid solution should be really well-suited for your service).
 
-An important thing to keep in mind when implementing Repositories is that the should be focused on loading and saving Entities **only**. Preferably, Entities are **only ever loaded** by **id** (primary key) or some sort of **surrogate key**, but never queried based on several different parameters. As such, Repositories should rarely if ever load more than one Entity into memory at a time. If you need to retrieve a list of Entities, typically for displaying lists in the UI, then you should use **Queries** for that instead.
+An important thing to keep in mind when implementing Repositories is that they should be focused on loading and saving Entities **only**. Preferably, Entities are **only ever loaded** by **id** (primary key) or some sort of **surrogate key**, but never queried based on several different parameters. In addition, Repositories should rarely if ever load more than one Entity into memory at a time. If you need to retrieve a list of Entities, for displaying a list of Entities in the UI, for example, you should use **Queries** for that instead.
 
-Another important thing to note is that, although Repositories are infrastructural components that directly talk to a database or file, it is recommended that you **inject** all the dependencies a Repository may have for itself, such as a piece of configuration, a connection string, a logger or the reference to an ORM framework. The reason for this is that you can centralize the configuration of all these components to one place and then just inject them everywhere you need:
+Another important thing to note is that, although Repositories are infrastructural components that directly talk to a database or file, it is recommended that you **inject** all _its_ dependencies, such as a piece of configuration, a connection string, a logger or the reference to an ORM framework, into its constructor. The reason for this is that you can then centralize the configuration of all these components into one place and then just inject them everywhere you need them:
 
 ```csharp
 
@@ -180,10 +180,11 @@ public sealed class CustomerRepository : ICustomerRepository
         _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory)); 
     }
 
-    public async Task<Customer> GetById(Guid customerId)
+    public async Task<Customer> GetByIdAsync(Guid customerId)
     {
         using (var connection = _connectionFactory.CreateConnection())
         {
+            // Read Customer from database.
             ...
         }
     }
@@ -192,6 +193,7 @@ public sealed class CustomerRepository : ICustomerRepository
     {
         using (var connection = _connectionFactory.CreateConnection())
         {
+            // Save Customer to database.
             ...
         }
     }
@@ -201,13 +203,13 @@ public sealed class CustomerRepository : ICustomerRepository
 
 #### Queries
 
-**Queries** are the components or functions of a service that simply return a specific data-set, typically requested by a **client** or **other service**. Just like Repositories, Queries are infrastructural components that connect directly to the service's databases, files or other data-stores. However, in contract to Repositories, Queries are not tied to a specific Entity. As a matter of fact, Queries should **bypass the Domain Model** entirely and not reference any code or components declared in the Business Logic Layer.
+**Queries** are the components or functions of a service that simply return a specific data-set, typically requested by a **client** or **other service**. Just like Repositories, Queries are infrastructural components that connect directly to the service's databases, files or other data-stores. However, in contrast to Repositories, Queries are not tied to a specific Entity. As a matter of fact, Queries should **bypass the Domain Model** entirely and not reference any code or components declared in the Business Logic Layer.
 
-In the early days, a typical service would perform any operation, whether it was read or write, through a _central_ Domain Model. In the first few iterations of development, when the service or application was still simple, this would be no problem, and many features were just about adding, updating and showing lists of Entities. However, when things get more complex and features get more elaborate, the Queries get more complex as well, requiring all sorts of grouping, aggregation and projections over the data. In these cases, the Domain Model is no longer suited to express the results of Queries, so what typically happens is that the clean Domain Model you worked so hard on to get right gets appended with all sorts of extra properties, aggregation- and projection-functions and what not, just to support these more complex queries. If you wait long enough, the entire Domain Model becomes a massively complex, unmaintainable monster.
+In the early days, a typical service would perform any operation, whether it was read or write, through a _central_ Domain Model. In the first few iterations of development, when the service or application was still simple, this would be no problem, and many features were just about adding, updating and showing lists of Entities. However, when things get more complex and features get more elaborate, the Queries get more complex as well, requiring all sorts of grouping, aggregation and projections over the data. In these cases, the Domain Model is no longer suited to express the results of Queries. So if you keep implementing your Queries through your Domain Model, what typically happens is that the clean Domain Model gets polluted with all sorts of extra properties, aggregation- and projection-functions and what not, just to support these more complex queries. If you wait long enough, the entire Domain Model _and_ your Queries become a massively complex, unmaintainable monster.
 
-As such, it is much better to separate Queries from the Domain Model entirely. Whereas the Domain Model is meant as a **write model**, whereas the Queries represent **read models**, each optimized for their own purpose.
+As such, it is much better to separate Queries from the Domain Model entirely. Whereas the Domain Model is meant as a **write model**, the Queries are designed as **read models**, each optimized for their own purpose.
 
-> The observant reader may have already noticed that this is also the basic principle behind [CQRS](https://martinfowler.com/bliki/CQRS.html), the pattern [we discussed earlier](https://github.com/wimvangool/Kingo/wiki/SOA-2.0#CQRS-and-Event-Sourcing): to separate the code that handles **reads** (the **Queries**) from the code that handles **writes** (the **MessageHandlers** and the **Domain Model**).
+> The observant reader may have noticed that this is approach is following the basic principle behind [CQRS](https://martinfowler.com/bliki/CQRS.html), the pattern [we discussed earlier](https://github.com/wimvangool/Kingo/wiki/SOA-2.0#CQRS-and-Event-Sourcing): to separate the code that handles **reads** (the **Queries**) from the code that handles **writes** (the **MessageHandlers** and the **Domain Model**).
 
 Queries can be implemented in many ways, but in their basic form, they are just functions with an input (**Request**) and an output (**Response**), both specific to that Query. This is why I'd like to implement each Query as a class, containing one method to execute it. This also opens up the opportunity to inject some dependencies into the constructor of the query, should it need it, similar to how dependencies are injected into Repositories:
 
@@ -226,6 +228,7 @@ public sealed class GetOrdersQuery : IQuery<GetOrdersRequest, GetOrdersResponse>
     {
         using (var connection = _connectionFactory.CreateConnection())
         {
+            // Read the orders from the database and returns the result.
             ...
         }
     }
@@ -258,21 +261,27 @@ In conclusion, the Data Access Layer can be depicted as follows:
 
 ### The Endpoint Layer
 
-The outermost layer of a service's back-end is the **Endpoint Layer**. The Endpoint Layer is like the shell of a service's back-end, encapsulating and protecting all the internal components of the Data Access Layer and the Business Logic Layer.
+The outermost layer of a service's back-end is the **Endpoint Layer**. The Endpoint Layer is like the shell of the back-end, encapsulating and protecting all the internal components of the Data Access Layer and the Business Logic Layer.
 
-Technically, the main responsibility of the Endpoint Layer is to handle all communication with **clients** and **other services**, both in sending and receiving **messages**. The classes or methods that ultimately receive or send these messages are called **Endpoints**, hence the name of this layer. The most commonly known _inbound_ Endpoints of a service include API-endpoints (i.e. methods of a Mvc or Restful ApiController) and Endpoints that subscribe to events of a service-bus. **Proxies** are a good example of _outbound_ Endpoints, typically used to send Commands to other services or retrieve data from them (through that service's Queries). The connection to a service-bus to (physically) publish a service's Events can also be seen as an _outbound_ Endpoint. However, the Endpoint Layer does more than just sending and receiving messages.
+Technically, the main responsibility of the Endpoint Layer is to handle all communication with **clients**, **other services** and the **Service-Bus**, both in sending and receiving **messages**. The classes or methods that ultimately receive or send these messages are called **Endpoints**, hence the name of this layer.
+
+The most commonly known _inbound_ Endpoints of a service include API-endpoints (i.e. methods of a Mvc or Restful ApiController) and Endpoints that subscribe to events of a service-bus. **Proxies** are a good example of _outbound_ Endpoints, typically used to send messages to another service's API. The connection to the **Service-Bus** to (physically) publish a service's Events can also be seen as an _outbound_ Endpoint.
+
+#### The Message Pipeline
+
+Next to sending and receiving messages, the Endpoint Layer also has some tasks related to the internal processing of these messages.
 
 First of all, the Endpoint Layer is there to **protect** the service from malicious users or clients. Since its the outermost layer, it is the first line of defense and so it plays an important role in **securing** the service. It does this by always **authorizing** the sender or user that has sent us a message before it does anything else. If the authorization fails, an error is returned as the message is discarded.
 
-Secondly, the Endpoint Layer always **validates** the message. If the message is not valid (e.g. is does not have all the required data or contains senseless values), an error is returned and the message is discarded as well.
+Secondly, the Endpoint Layer always **validates** the message. If the message is not valid (e.g. it does not have all the required data or contains senseless values), an error is returned and the message is discarded as well.
 
-> In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior#The-Service-Contract), we explained that the **validation logic** of each message should be implemented in the **service contract**; it is the Endpoint Layer, however, that actually _executes_ this logic when it receives a message. This also implies that when a MessageHandler or Query is about to process a Command, Event or Request, it can assume the message is valid, because the Endpoint Layer already validated it.
+> In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior#The-Service-Contract), we explained that the **validation logic** of each message should be implemented in the **service contract**; it is the Endpoint Layer, however, that actually _executes_ this logic when it receives a message. This also implies that when a MessageHandler or Query is about to process a Command, Event or Request, it can assume the message is valid, because the Endpoint Layer has already validated it.
 
 In the third step, the Endpoint Layer will either **create and invoke the appropriate MessageHandler** (if the message is a Command or Event), or it will **create and execute the appropriate Query** (if the message is a Request). When creating a **MessageHandler** or **Query**, the Endpoint Layer is responsible for **injecting all necessary dependencies** into these components.
 
-> Note that the Endpoint Layer nowadays typically uses a **[Dependency Injection Framework](https://en.wikipedia.org/wiki/Dependency_injection)** to perform this task, which makes it possible to configure all components and their dependencies in one place (a dependency _container_), and to use this framework to **resolve** all the required objects at run-time.
+> Note that **[Dependency Injection Frameworks](https://en.wikipedia.org/wiki/Dependency_injection)** have become really popular these days and are typically integrated into the Endpoint Layer to construct (i.e. __resolve__) all components it needs to process the messages it receives.
 
-Finally, the Endpoint Layer will attempt to return the expected results to the sender and/or publish the Events that resulted from the changes that were made. In case anything went wrong (that is, either a [**Functional** or **Technical Exception**](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior#Functional-versus-Technical-Errors) was thrown while processing the message), the Endpoint Layer is also responsible for correctly handling that Exception (e.g. by logging it) and making sure the appropriate error (code) is returned to the sender. 
+Finally, the Endpoint Layer will attempt to return the expected results to the sender and/or publish the Events that were published/returned by the Business Logic Layer. In case anything went wrong (that is, either a [**Functional** or **Technical Exception**](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior#Functional-versus-Technical-Errors) was thrown while processing the message), the Endpoint Layer is also responsible for correctly handling that Exception (e.g. by logging it) and making sure the appropriate error (code) is returned to the sender. 
 
 This whole **process** can be modeled as a **pipeline** as shown in the diagram below:      
 
@@ -280,9 +289,9 @@ This whole **process** can be modeled as a **pipeline** as shown in the diagram 
 
 You should read this diagram as follows:
 
-- A Client, other Service or the Service-Bus sends a message (Command, Events or Request) to a specific Endpoint
+- A **Client**, other **Service** or the **Service-Bus** sends a message (Command, Events or Request) to a specific Endpoint.
 - The message enters the **Exception Handling Stage**, which may log its entry and then forwards it to the next stage.
-  * If the next stage returns a successful result, such as a set of Events published by the Business Logic Layer or Response returned by a Query, it simply returns the result to the sender and/or publishes to events on the Service-Bus.
+  * If the next stage returns a successful result, such as a set of Events (published by the Business Logic Layer) or Response (returned by a Query), it simply returns the result to the sender and/or publishes the events on the **Service-Bus**.
   * If the next stage returns a **Functional** (orange) or **Technical Error** (red), it logs the error and translates the internal error into the appropriate error-response for the sender. 
 - The message enters the **Authorization Stage** where the sender is authorized.
   * If successful, the message is forwarded to the next stage.
@@ -292,18 +301,18 @@ You should read this diagram as follows:
   * If not successful, a **Functional Error** is returned.
 - The message enters the **Processing Stage**, where either a **MessageHandler** or **Query** is invoked.
   * In case of a MessageHandler:
-    + If the operation succeeds, the appropriate **Events** are published/returned
-    + If the operation does not succeed, the appropriate **Functional Error** is returned
+    + If the operation succeeds, the appropriate **Events** are published/returned.
+    + If the operation does not succeed, the appropriate **Functional Error** is returned.
   * In case of a Query:
     + The **Response** of the Query is returned.
 
-Note that a **Technical Error** can occur at any point at any time - so any Stage can return such an error and the **Exception Handling Stage** should account for them and handle them appropriately, but you're typically not going to deliberately return (i.e. throw) them in your application code.
+Note that a **Technical Error** can occur at any point at any time - so **any Stage** can return such an error and the **Exception Handling Stage** should account for them and handle them appropriately - but you're typically not going to deliberately return (i.e. throw) them in your application code.
  
-Creating and pushing messages through this **pipeline** is at the heart of the Endpoint Layer's responsibilities, but there are a few other tasks or concepts associated with the Endpoint Layer we'd like to mention here for the sake of completeness:
+Besides sending and receiving messages and creating and pushing messages through this **pipeline**, there are yet a few more tasks or concepts associated with the Endpoint Layer:
 
 - When reaching out to **other services** (e.g. sending and receiving messages through Proxies), the Endpoint Layer makes sure that the message that is sent has the proper credentials or tokens (i.e. sufficient rights) to be authorized by the other service.
-- The Endpoint Layer typically contains all sorts of **configuration code** and **configuration files**, some of which may depend on the **specific environment** (Local Machine, Development, Test, Acceptance or Production). When deployed, the Endpoint Layer should detect on which environment it is running and then apply the appropriate configuration. 
-- Endpoints are typically hosted on a server and receive messages from remote locations over a network, but it is just as valid for **clients** to compile against the Endpoints directly and invoke Endpoints as regular, in-process method calls (e.g. a simple administrative **console client** can do that).   
+- The Endpoint Layer typically contains all sorts of **configuration code** and **configuration files**, some of which may depend on the **specific environment** (_Local Machine_, _Development_, _Test_, _Acceptance_ or _Production_). When deployed, the Endpoint Layer should detect on which environment it is running and then apply the appropriate configuration. 
+- Endpoints are _typically_ deployed to and hosted on a server and receive messages from remote locations over a network, but it is just as valid to compile, package and deploy a service with a User Interface as a standalone application. In this scenario, the client may simply invoke the Endpoints through simple method calls.
 
 The following diagram shows the Endpoint Layer in conjunction with the other layers and their main components:
 
