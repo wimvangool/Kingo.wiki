@@ -1,4 +1,4 @@
-[So now that we have a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **design** of a MicroService. We will do this in two steps. On this page, we will mainly look at the **externally** visible components and behavior of a service. [In the follow-up](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation), we will look at the **internal structure** of a service. Once we have a clear understanding of the behavior and structure of a service, we will discuss [how we can **test** a service](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy).
+[So now that we have a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **design** of a MicroService. We will do this in a three-part series. On this page, Part I, we will mainly look at the **externally** visible components and behavior of a service. [In the follow-up](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation), we will look at the **internal structure** of a service. Once we have a clear understanding of the behavior and structure of a service, we will discuss [how we can **test** a service](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy) in Part III.
 
 ### Main Components of a Service
 
@@ -14,7 +14,7 @@ Conclusively, the main components of each service can be depicted as follows:
 
 ![Service Components](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Components.png)
 
-### Service Contract
+### The Service Contract
 
 The contract of a service is a library that contains all **messages** that can either be **sent** or **received** by that service. There are basically **four types of messages** that can be defined inside a contract:
 
