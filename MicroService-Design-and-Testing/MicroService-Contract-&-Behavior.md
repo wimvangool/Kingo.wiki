@@ -1,4 +1,6 @@
-[So now that we have a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **design** of a MicroService. We will do this in a three-part series. On this page, Part I, we will mainly look at the **externally** visible components and behavior of a service. [In the follow-up](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure), we will look at the **internal structure** of a service. Once we have a clear understanding of the behavior and structure of a service, we will discuss [how we can **test** a service](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy) in Part III.
+[So now that we have a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **design** of a MicroService. We will do this in a four-part series.
+
+On this page, Part I, we will mainly look at the **externally** visible components and behavior of a service. In [Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure), we will look at the **internal structure** of a service. Once we have a clear understanding of the behavior and structure of a service, we will discuss the basics and definitions of MicroService Testing in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Introduction). Finally, in [Part IV](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy), we will present our view on MicroService Testing, combining everything discussed in the previous series.
 
 ### Main Components of a Service
 
@@ -119,7 +121,7 @@ case services return an error to the sender of that request. These types of erro
 - Network failures, preventing your service to connect to its database, publish its events or query other services.
 - Insufficient memory (either in RAM or on disk).
 - Memory or disk failures.
-- Problems related to the operation system, resulting in a sudden shutdown of our service.
+- Problems related to the operating system, resulting in a sudden shutdown of our service.
 
 These kinds of errors are known as **Technical Errors**, and they can occur anywhere and anytime. Since we, as application developers, have no control over them, the only thing we can do is handle them as gracefully as possible and make sure we do everything in our power to protect the integrity of our data (e.g. making backups of and use transactions where possible). When a **Technical Error** occurs, all the service can do is attempt to roll back all the changes it made so far and return a technical error to the sender of the message, if possible. (Using the **http-protocol**, that would be a **500 (Internal Server Error)** response, for example.)
 

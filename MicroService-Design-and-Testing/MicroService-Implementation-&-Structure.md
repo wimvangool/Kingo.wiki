@@ -1,10 +1,10 @@
 [<< Contract & Behavior of a MicroService](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior)
 
-In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior) of this series on MicroService Design & Testing, we talked about the main components of service. We then dived into the service contract and the externally visible behavior of a service by looking at the service's implementation as a message-in/message-out **black box** or **state machine**.
+In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior) of this series, we talked about the main components of service. We then dived into the service contract and the externally visible behavior of a service by looking at the service's implementation as a message-in/message-out **black box** or **state machine**.
 
 ![Service Components](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Components.png)
 
-On this page, Part II, we will look at the **internal structure** of the **Implementation**-component of a MicroService and explain the responsibilities of each layer, internal components and their relationships with one another.
+On this page, Part II, we will look at the **internal structure** of the **Implementation**-component of a MicroService and explain the responsibilities of each layer, its internal components and their relationships with one another.
 
 ### The Onion Architecture
 
@@ -318,7 +318,7 @@ The following diagram shows the Endpoint Layer in conjunction with the other lay
 
 ![Endpoint Layer](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Endpoint-Layer.png)
 
-This concludes Part II of this series about the **structure** and **implementation** of a service using the **Onion Architecture**. Let's move on to discuss how we can **test a service** in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy). 
+This concludes Part II of this series about the **structure** and **implementation** of a service using the **Onion Architecture**. Let's move on to discuss how we can **test a service** in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Introduction). 
 
 
 
