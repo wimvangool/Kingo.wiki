@@ -19,19 +19,19 @@ If you are new to this place, I encourage you to first read [the introduction an
 
 ##### MicroService Design
 
-- [Contract & Behavior](https://github.com/wimvangool/Kingo/wiki/A1-MicroService-Contract-&-Behavior)
-- [Implementation & Structure](https://github.com/wimvangool/Kingo/wiki/A2-MicroService-Implementation-&-Structure)
-- _[Setting up your Visual Studio Solution](https://github.com/wimvangool/Kingo/wiki/A3-Setting-up-Visual-Studio-Solution)_
+- [Contract & Behavior](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior)
+- [Implementation & Structure](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure)
+- _[Setting up your Visual Studio Solution](https://github.com/wimvangool/Kingo/wiki/Setting-up-Visual-Studio-Solution)_
   
 ##### MicroService Testing
 
 - The Purpose of Testing
 - Defining the Test Pyramid
-- _[Adding test-projects to the Solution](https://github.com/wimvangool/Kingo/wiki/B3-Adding-Test-Projects-to-the-Solution)_
+- _[Adding test-projects to the Solution](https://github.com/wimvangool/Kingo/wiki/Adding-Test-Projects-to-the-Solution)_
 
 ##### Feature A: Starting and Quitting a Game
 
-- [Design & Specification](https://github.com/wimvangool/Kingo/wiki/C1-Design-and-Specification)
+- [Design & Specification](https://github.com/wimvangool/Kingo/wiki/Feature-A-Design-and-Specification)
 - Step 1: Implementing & Testing the **Contract**   
   * _Adding & Implementing the Commands and Events_
   * _Adding & Implementing the Request and Response_
@@ -59,7 +59,7 @@ If you are new to this place, I encourage you to first read [the introduction an
 
 ##### Feature B: Entering a Code
 
-- [Design & Specification](https://github.com/wimvangool/Kingo/wiki/D1-Design-and-Specification)
+- [Design & Specification](https://github.com/wimvangool/Kingo/wiki/Feature-B-Design-and-Specification)
 - Step 1: Extending the Contract
 - Step 2: Extending the Business Logic Layer
 - Step 3: Extending the Data Access Layer
@@ -68,7 +68,7 @@ If you are new to this place, I encourage you to first read [the introduction an
 
 ##### Feature C: Winning or Losing the Game
 
-- [Design & Specification](https://github.com/wimvangool/Kingo/wiki/E1-Design-and-Specification)
+- [Design & Specification](https://github.com/wimvangool/Kingo/wiki/Feature-C-Design-and-Specification)
 - Step 1: Extending the Contract
 - Step 2: Extending the Business Logic Layer
 - Step 3: Extending the Data Access Layer
@@ -77,7 +77,7 @@ If you are new to this place, I encourage you to first read [the introduction an
 
 ##### Feature D: Adding scores and high-scores
 
-- [Design & Specification](https://github.com/wimvangool/Kingo/wiki/F1-Design-and-Specification)
+- [Design & Specification](https://github.com/wimvangool/Kingo/wiki/Feature-D-Design-and-Specification)
 - Step 1: Extending the Contract
 - Step 2: Extending the Business Logic Layer
 - Step 3: Extending the Data Access Layer
@@ -88,26 +88,26 @@ If you are new to this place, I encourage you to first read [the introduction an
 
 ### Improving our Domain Model with Aggregates & Repositories
 
-- [Introduction to the **AggregateRoot** and **Repository** base classes](https://github.com/wimvangool/Kingo/wiki/G1-Introduction-to-the-AggregateRoot-and-Repository-classes)
+- [Introduction to the **AggregateRoot** and **Repository** base classes](https://github.com/wimvangool/Kingo/wiki/Introduction-to-the-AggregateRoot-and-Repository-classes)
 - _Refactoring the Game class_
 - _Refactoring the GameRepository_
 
 ### Publishing & Subscribing to Events with the MicroServiceBus
 
-- [Introduction to the **MicroServiceBus** base class](https://github.com/wimvangool/Kingo/wiki/H1-Introduction-to-the-MicroServiceBus-class)
+- [Introduction to the **MicroServiceBus** base class](https://github.com/wimvangool/Kingo/wiki/Introduction-to-the-MicroServiceBus-class)
 - _Publishing Events to Azure Service Bus_
 - _Subscribing to Events from Azure Service Bus_
 
 ### Event-Sourcing your MicroServices
 
-- [Leveraging the **AggregateRoot** and **Repository** classes for Event-Sourced Aggregates](https://github.com/wimvangool/Kingo/wiki/I1-Leveraging-the-AggregateRoot-and-Repository-classes-for-Event-Sourcing)
+- [Leveraging the **AggregateRoot** and **Repository** classes for Event-Sourced Aggregates](https://github.com/wimvangool/Kingo/wiki/Leveraging-the-AggregateRoot-and-Repository-classes-for-Event-Sourcing)
 - _Refactoring the Game class_
 - _Refactoring the GameRepository_
 - _Refactoring our database: building an Event-Store in SQL Server_
 
 ### Versioning
 
-- [Versioning your Service Contract](https://github.com/wimvangool/Kingo/wiki/J1-Service-Contract-Versioning)
-- [Versioning your Service Data](https://github.com/wimvangool/Kingo/wiki/J2-Service-Data-Versioning)
+- [Versioning your Service Contract](https://github.com/wimvangool/Kingo/wiki/Service-Contract-Versioning)
+- [Versioning your Service Data](https://github.com/wimvangool/Kingo/wiki/Service-Data-Versioning)
 
 
