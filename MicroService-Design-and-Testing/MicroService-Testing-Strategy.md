@@ -1,1 +1,0 @@
-[<< MicroService Testing Introduction](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Introduction)

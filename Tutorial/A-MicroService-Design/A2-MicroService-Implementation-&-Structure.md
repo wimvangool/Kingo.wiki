@@ -1,4 +1,4 @@
-[<< Contract & Behavior of a MicroService](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior)
+[<< Contract & Behavior of a MicroService](https://github.com/wimvangool/Kingo/wiki/A1-MicroService-Contract-&-Behavior)
 
 In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior) of this series, we talked about the main components of service. We then dived into the service contract and the externally visible behavior of a service by looking at the service's implementation as a message-in/message-out **black box** or **state machine**.
 
@@ -318,7 +318,7 @@ The following diagram shows the Endpoint Layer in conjunction with the other lay
 
 ![Endpoint Layer](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Endpoint-Layer.png)
 
-This concludes Part II of this series about the **structure** and **implementation** of a service using the **Onion Architecture**. Let's move on to discuss how we can **test a service** in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Introduction). 
+This concludes Part II of this series about the **structure** and **implementation** of a service using the **Onion Architecture**. Let's move on to discuss how we can **[setup a Solution in Visual Studio](https://github.com/wimvangool/Kingo/wiki/A3-Setting-up-Visual-Studio-Solution)** to implement this structure. 
 
 
 

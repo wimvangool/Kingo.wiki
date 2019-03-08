@@ -1,6 +1,6 @@
-[So now that we have a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **design** of a MicroService. We will do this in a four-part series.
+[Having sketched a little context on Service-Oriented Architecture](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), let's take a look at the **design** of a MicroService. We will do this in a three-part series.
 
-On this page, Part I, we will mainly look at the **externally** visible components and behavior of a service. In [Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure), we will look at the **internal structure** of a service. Once we have a clear understanding of the behavior and structure of a service, we will discuss the basics and definitions of MicroService Testing in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Introduction). Finally, in [Part IV](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy), we will present our view on MicroService Testing, combining everything discussed in the previous series.
+On this page, Part I, we will mainly look at the **externally** visible components and **behavior** of a service. In [Part II](https://github.com/wimvangool/Kingo/wiki/A2-MicroService-Implementation-&-Structure), we will look at the **internal structure** of a service. Finally, in [Part III](https://github.com/wimvangool/Kingo/wiki/A3-Setting-up-Visual-Studio-Solution), we will create a new Visual Studio Solution for our demo-service: the [MasterMind Game](https://github.com/wimvangool/Kingo/wiki/Tutorial-Introduction). 
 
 ### Main Components of a Service
 
@@ -129,7 +129,7 @@ From a client's perspective, when a service returns a technical error, all it ca
 
 It is common in these scenarios to configure some sort of **retry-policy** so that messages are redelivered a mostly **N** times, and if still unsuccessful, are then **dead-lettered** (i.e. placed in a **dead-letter queue**), so that when a service fails completely or is unavailable for a considerable amount of time, the infrastructure is not spending all its resources on redelivering the same messages over and over again. Once a message gets **dead-lettered**, manual intervention is typically required. What typically happens in these cases is that the failure of the service gets investigated, gets fixed, and once the service is up and running again, all dead-lettered messages are moved back to their original queue, so that the service can start processing them normally again (and no information is lost).
 
-[Implementation & Structure of a MicroService >>](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure)
+[Implementation & Structure of a MicroService >>](https://github.com/wimvangool/Kingo/wiki/A2-MicroService-Implementation-&-Structure)
 
 
 
