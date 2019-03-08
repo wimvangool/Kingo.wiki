@@ -84,6 +84,8 @@ If you are new to this place, I encourage you to first read [the introduction an
 - Step 4: Extending the Endpoint Layer
 - Step 5: Extending the Presentation Layer
 
+##### Review
+
 - [Review of current process and design](https://github.com/wimvangool/Kingo/wiki/Tutorial-Review)
 
 ### Improving our Domain Model with Aggregates & Repositories
