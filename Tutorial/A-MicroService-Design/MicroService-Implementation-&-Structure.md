@@ -4,7 +4,7 @@ In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Beh
 
 ![Service Components](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Components.png)
 
-On this page, Part II, we will look at the **internal structure** of the **Implementation**-component of a MicroService and explain the responsibilities of each layer, its internal components and their relationships with one another.
+On this page, Part II, we will look at the **internal structure** of the **Implementation**-component of a MicroService and explain the responsibilities of each layer, its internal components and their relationships with one another. Finally, in [Part III](https://github.com/wimvangool/Kingo/wiki/Setting-up-Visual-Studio-Solution), we will be implementing this architecture in Visual Studio to get our work on the MasterMind Game started.
 
 ### The Onion Architecture
 
@@ -18,7 +18,7 @@ However, whereas a typical layered architecture would be drawn as a stack of lay
 
 ![Onion Architecture](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Onion-Architecture.png)
 
-The basic principle of the Onion Architecture is to put the **business logic** at the center and put all code related to infrastructure (e.g. your database(s)) and network-communication (e.g. your API, service-bus, proxies to talk to other services) in the outer layers. The main advantage of this design is that it makes it very easy to (unit) test your **business logic** without requiring to setup any infrastructure, because your business logic does not directly depend on it. As we will see in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy), you can just replace the outer layers with a **Test Layer** and then slowly work your way to the outer layers when writing automated tests, gradually integrating more layers and components in your tests.  
+The basic principle of the Onion Architecture is to put the **business logic** at the center and put all code related to infrastructure (e.g. your database(s)) and network-communication (e.g. your API, service-bus, proxies to talk to other services) in the outer layers. The main advantage of this design is that it makes it very easy to (unit) test your **business logic** without requiring to setup any infrastructure, because your business logic does not directly depend on it. As we will see in [the series on testing a MicroService](https://github.com/wimvangool/Kingo/wiki/The-Purpose-of-Testing), you can just replace the outer layers with a **Test Layer** and then slowly work your way to the outer layers when writing automated tests, gradually integrating more layers and components in your tests.  
 
 As depicted in the image above, the back-end of a MicroService has **three** main layers:
 
@@ -28,7 +28,7 @@ As depicted in the image above, the back-end of a MicroService has **three** mai
 - The **[Data Access Layer](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure#The-Data-Access-Layer)**
 - The **[Endpoint Layer](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure#The-Endpoint-Layer)**
 
-If you also count the **clients** or **front-end** of a service, then that would be the fourth, outer-most layer of your service, also called the **Presentation Layer**, but we will ignore this layer for the moment, because the **clients** are, by definition, not part of **Implementation** (back-end) component of a service.
+If you also count the **clients** or **front-end** of a service, then that would be the fourth, outer-most layer of your service, also called the **Presentation Layer**, but we will ignore this layer for the moment, because the **clients** are, by definition, not part of **Implementation** component (back-end) of a service.
 
 In the following paragraphs, we will discuss each layer in more detail.
 
@@ -228,7 +228,7 @@ public sealed class GetOrdersQuery : IQuery<GetOrdersRequest, GetOrdersResponse>
     {
         using (var connection = _connectionFactory.CreateConnection())
         {
-            // Read the orders from the database and returns the result.
+            // Read the orders from the database and return the result.
             ...
         }
     }
