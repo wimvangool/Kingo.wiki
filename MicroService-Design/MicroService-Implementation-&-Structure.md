@@ -4,7 +4,7 @@ In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Beh
 
 ![Service Components](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Components.png)
 
-On this page, Part II, we will look at the **internal structure** of the **Implementation**-component of a MicroService and explain the responsibilities of each layer, its internal components and their relationships with one another. Finally, in [Part III](https://github.com/wimvangool/Kingo/wiki/Setting-up-Visual-Studio-Solution), we will be implementing this architecture in Visual Studio to get our work on the MasterMind Game started.
+On this page, Part II, we will look at the **internal structure** of a MicroService and explain the responsibilities of each layer, its internal components and their relationships with one another.
 
 ### The Onion Architecture
 

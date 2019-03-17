@@ -13,20 +13,20 @@ If you are new to this place, I encourage you to first read [the introduction an
 - [SOA 2.0: Moving towards Scalable Architectures](https://github.com/wimvangool/Kingo/wiki/SOA-2.0)
 - [SOA 2.5: MicroServices and other new Technologies](https://github.com/wimvangool/Kingo/wiki/SOA-2.5)
 
-### Getting Started: Building a simple MicroService
-
-- [Tutorial Introduction: Building a MasterMind Game](https://github.com/wimvangool/Kingo/wiki/Tutorial-Introduction)
-
-##### MicroService Design
+### MicroService Design
 
 - [Contract & Behavior](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior)
 - [Implementation & Structure](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure)
-- _[Setting up your Visual Studio Solution](https://github.com/wimvangool/Kingo/wiki/Setting-up-Visual-Studio-Solution)_
   
-##### MicroService Testing
+### MicroService Implementation & Testing
 
-- The Purpose of Testing
-- Defining the Test Pyramid
+- [Development Process](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Process)
+- [Testing Strategy](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy)
+
+### Getting Started: Building a simple MicroService
+
+- [Tutorial Introduction: Building a MasterMind Game](https://github.com/wimvangool/Kingo/wiki/Tutorial-Introduction)
+- _[Setting up your Visual Studio Solution](https://github.com/wimvangool/Kingo/wiki/Setting-up-Visual-Studio-Solution)_
 - _[Adding test-projects to the Solution](https://github.com/wimvangool/Kingo/wiki/Adding-Test-Projects-to-the-Solution)_
 
 ##### Feature A: Starting and Quitting a Game

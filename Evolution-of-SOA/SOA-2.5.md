@@ -95,7 +95,7 @@ some guidance, replacing the old habbit of uploading these contract-libraries to
 
 #### The Future of SOA
 
-With the introduction of Service-Oriented Architecture a bit more than a decade ago, we made big step towards a landscape of services and
+With the introduction of Service-Oriented Architecture about two decades ago, we made big step towards a landscape of services and
 applications that integrated much better than before. We also got more grip on data, business logic, security and many other aspects related to
 IT systems. But the systems didn't scale very well yet.
 
@@ -111,7 +111,7 @@ that, given the solid basic foundations and principles of the current architectu
 architectural principles any time soon: I think the world will be focusing primarily on how to design, implement and test their services and surrounding
 platforms **even faster and better** than we do today.
 
-The **Kingo** framework was designed and implemented with that goal in mind. Therefore, I hope it will help you implement and test your (micro)services or faster and better. [So let's build a simple MicroService with this framework](https://github.com/wimvangool/Kingo/wiki/Tutorial-Introduction) and see if it works for you.
+The **Kingo** framework was designed and implemented with that goal in mind. Therefore, I hope it will help you implement and test your (micro)services or faster and better. Before we get to that, [let's take a closer look at how you design a MicroService with the framework](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior).
 
 
 
