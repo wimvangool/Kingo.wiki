@@ -53,7 +53,7 @@ User Acceptance Tests are often used to verify is the system is easy to understa
 
 By now you may have noticed that there is a clear pattern here: we start implementation and testing on the lowest scale where we write and execute many but fast and cheap Unit Tests. As we work our way up the scale of integration, tests become slower and more expensive, but with each step we also require less of them, because each layer of tests can rely and build upon the fruits of the tests on the lower scale, focusing on a more specific trait of the system:
 
-![Test Pyramid](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Test-Pyramid)
+![Test Pyramid](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Test-Pyramid.png)
 
 _[Source: martinfowler.com](https://martinfowler.com/bliki/images/testPyramid)_
 
@@ -63,10 +63,14 @@ Note that the Integration Tests are depicted as the Service level in the figure 
 
 ### Performance Tests
 
-Something we did not yet discuss are **performance tests**. Performance tests are automated tests that put a system under load and then measure if it (still) responds within desired time windows. Strictly speaking, performance tests can be performed or implemented on any level or scale of the system. For example, you could write some Integration Tests that will check the performance of a specific stored procedure of the database. You could even implement performance tests as Unit Tests to measure the performance of an elaborate parsing method.
+Something we did not yet discuss are **performance tests**. Performance tests are automated tests that put a system under load and then measure if it (still) responds within desired time windows and/or doesn't eat up to much memory or other resources.
 
-Having said that, most performance tests are performed on the system as a whole - the System Level. The reason for this is simple: when you want to measure the performance of a system, you should run them on an environment that is as close to the 'real' production environment as possible, integrating all components and services (perhaps with the exception of _external_ services that are, for example, managed and hosted by another company).
+Strictly speaking, performance tests can be performed or implemented on any level or scale of the system. For example, you could write some Integration Tests that will check the performance of a specific stored procedure of the database. You could even implement performance tests as Unit Tests to measure the performance of an elaborate parsing method.
 
-An in-depth discussion about load and performance testing is beyond the scope of this series, but for completeness, we didn't want them left unmentioned. So let's quickly move on to [developing and testing MicroServices]() then. 
+Nonetheless, most performance tests are performed on the system as a whole (i.e. as System Level Tests). The reason for this is simple: when you want to measure the performance of a system, you should run them on an environment that is as close to the 'real' production environment as possible, integrating all components and services (perhaps with the exception of _external_ services that are, for example, managed and hosted by another company). In many cases the **Acceptance Environment** is used for this, because it often already kind-of-resembles the production environment in terms of configuration and resources. In other cases, a special, temporary environment is constructed for the sole purpose of running performance tests.
+
+An in-depth discussion about load and performance testing is beyond the scope of this series, but for completeness, we didn't want them left unmentioned.
+
+Let us now take a look at how this development process applies to [implementing and testing MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy). 
 
  
