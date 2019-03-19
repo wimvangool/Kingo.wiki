@@ -1,6 +1,8 @@
-Designing, implementing, deploying and maintaining software systems is incredibly difficult. For this reason, it is absolutely **essential** to thoroughly test your software before you release it to production - and every developers knows this. However, what is the best way to develop and test your MicroServices?
+Designing, implementing, deploying and maintaining high quality software systems is incredibly difficult. For this reason, it is absolutely **essential** to **thoroughly test** your software before you release it to production - and every developers knows this. For this reason, many test-practices have become popular or even standard in the development process: **Unit Testing**, **[Test-Driven Design (TDD)]()**, **[Behavior-Driven Design (BDD)]()**, **[Integration Testing]()**, **[UI Testing]()**, etc. However, even though most developers really want to adopt and apply these practices, it seems that there is no clear guideline or agreement on _how_ or _where_ to apply specific tests or test-practices.
 
-In this two-part series on MicroService Development and Testing, we will first take a step back and shortly discuss the software development process: why are we doing the stuff the way we do it again? After this introduction, in [Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy), we will look at how to apply his development and test process to a single MicroService.
+In this two-part series, I would like to present a specific approach to MicroService Testing, based on the [behavioral](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior) and [structural](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure) aspects of a MicroService as discussed previously. The reason for this is that I not only want to describe and standardize the way we build and implement MicroServices with the Kingo framework, but also want to standardize the way we test them. After all, testing and implementation are, in my opinion, completely interwoven with each other. This is exactly the reason why the Kingo framework doesn't only contain libraries for implementing MicroServices, but also for testing them, closely integrating the two approaches. 
+
+On this page, Part I, we will first take a step back and shortly discuss the software development process in a nutshell, reviewing the general practice of designing, implementing and testing software systems. After this introduction, in [Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Test-Strategy-Part-II), we will look at how to apply his development and test process to a single MicroService.
 
 ### Software Development Process in a Nutshell
 
@@ -71,6 +73,6 @@ Nonetheless, most performance tests are performed on the system as a whole (i.e.
 
 An in-depth discussion about load and performance testing is beyond the scope of this series, but for completeness, we didn't want them left unmentioned.
 
-Let us now take a look at how this development process applies to [implementing and testing MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Testing-Strategy). 
+Let us now take a look at how this development process applies to [implementing and testing MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Test-Strategy-Part-II). 
 
  
