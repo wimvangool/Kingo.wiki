@@ -18,10 +18,10 @@ If you are new to this place, I encourage you to first read [the introduction an
 - [Contract & Behavior](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior)
 - [Implementation & Structure](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure)
   
-### MicroService Testing
+### MicroService Development Strategy
 
-- [Test Strategy - Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Test-Strategy-Part-I)
-- [Test Strategy - Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Test-Strategy-Part-II)
+- [Development Strategy - Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-I)
+- [Development Strategy - Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-II)
 
 ### Getting Started: Building a simple MicroService
 

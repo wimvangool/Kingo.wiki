@@ -2,7 +2,7 @@ Designing, implementing, deploying and maintaining high quality software systems
 
 In this two-part series, I would like to present a specific approach to MicroService Testing, based on the [behavioral](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior) and [structural](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure) aspects of a MicroService as discussed previously. The goal is to not only standardize the way we build and implement MicroServices (with the Kingo framework), but also to standardize the way we test them. After all, software testing and implementation are completely interwoven with each other.
 
-On this page, Part I, we will first take a step back and shortly discuss the software development process in a nutshell, reviewing the general practice of designing, implementing and testing software systems. On the next page, in [Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Test-Strategy-Part-II), we will look at how to apply his development and test process to a single MicroService.
+On this page, Part I, we will first take a step back and shortly discuss the software development process in a nutshell, reviewing the general practice of designing, implementing and testing software systems. On the next page, in [Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-II), we will look at how to apply his development and test process to a single MicroService.
 
 ### Software Development Process in a Nutshell
 
@@ -73,6 +73,6 @@ However, _most_ performance tests are performed on the system as a whole (i.e. a
 
 An in-depth discussion about load and performance testing is beyond the scope of this series, but for completeness, we didn't want to them left unmentioned.
 
-So with this theory on testing in our bag, let's take a look at how this applies to [implementing and testing MicroServices as we envisioned it](https://github.com/wimvangool/Kingo/wiki/MicroService-Test-Strategy-Part-II). 
+So with this theory on testing in our bag, let's take a look at how this applies to [implementing and testing MicroServices as we envisioned it](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-II). 
 
  
