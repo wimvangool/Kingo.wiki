@@ -20,8 +20,9 @@ If you are new to this place, I encourage you to first read [the introduction an
   
 ### MicroService Development Strategy
 
-- [Development Strategy - Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-I)
-- [Development Strategy - Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-II)
+- [Part I - Software Development Process in a Nutshell](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-I)
+- [Part II - Creating a simple Technical Design](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-II)
+- [Part III - Implementing & Testing one Feature](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-III)
 
 ### Getting Started: Building a simple MicroService
 

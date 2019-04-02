@@ -1,0 +1,3 @@
+On the previous page, in [Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-II), we showed you how you can create a simple technical design for a specific feature, using the [main components of a service](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure) as your building blocks and [the messaging patterns](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior) as a tool to describe how they will communicate with each other.
+
+On this page, Part III, we will be applying this technical design to implement and test the requested feature in a specific series of steps.  
