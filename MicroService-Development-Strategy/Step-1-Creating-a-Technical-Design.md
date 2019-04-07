@@ -3,7 +3,9 @@
 To the _business_, **features** usually **describe an expected outcome** or **capability** of the system - something a user must be able to do or an automated task that must be implemented. In a typical web-shop system, for example, one feature may be described as follows:
 
 > **As a** user,
+> 
 > **I want** to be able to add new items into the shopping cart,
+> 
 > **So that** these items can later be ordered if desired.
 
 However, what does this feature mean to the _developer_? In other words: how are we going to **translate** this requirement to working software? The way we typically approach this is by **breaking down** a global requirement into several smaller and more concrete requirements: 
