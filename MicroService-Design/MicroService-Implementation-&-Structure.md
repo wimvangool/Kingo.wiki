@@ -318,7 +318,7 @@ The following diagram shows the Endpoint Layer in conjunction with the other lay
 
 ![Endpoint Layer](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Endpoint-Layer.png)
 
-This concludes Part II of this series about the **structure** and **implementation** of a service using the **Onion Architecture**. Let's move on to discuss how we can **[develop and test MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-I)** to implement this structure. 
+This concludes Part II of this series about the **structure** and **implementation** of a service using the **Onion Architecture**. Let's move on to discuss how we can **[develop and test MicroServices](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Process)** to implement this structure. 
 
 
 

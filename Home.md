@@ -20,9 +20,13 @@ If you are new to this place, I encourage you to first read [the introduction an
   
 ### MicroService Development Strategy
 
-- [Part I - Software Development Process in a Nutshell](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-I)
-- [Part II - Creating a simple Technical Design](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-II)
-- [Part III - Implementing & Testing one Feature](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-III)
+- [MicroService Development Process in a Nutshell](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Process)
+- [Step 1 - Creating a simple Technical Design](https://github.com/wimvangool/Kingo/wiki/Step-1-Creating-a-Technical-Design)
+- [Step 2 - Implementing the Business Logic Layer](https://github.com/wimvangool/Kingo/wiki/Step-2-Implementing-the-Business-Logic-Layer)
+- [Step 3 - Implementing the Data Access Layer](https://github.com/wimvangool/Kingo/wiki/Step-3-Implementing-the-Data-Access-Layer)
+- [Step 4 - Implementing the Endpoint Layer](https://github.com/wimvangool/Kingo/wiki/Step-4-Implementing-the-Endpoint-Layer)
+- [Step 5 - Implementing the Presentation Layer](https://github.com/wimvangool/Kingo/wiki/Step-5-Implementing-the-Presentation-Layer)
+- [Step 6 - Deploying your Service](https://github.com/wimvangool/Kingo/wiki/Step-6-Deploying-your-Service)
 
 ### Getting Started: Building a simple MicroService
 

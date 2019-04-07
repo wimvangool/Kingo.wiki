@@ -1,30 +1,34 @@
-In [Part I](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-I), we discussed the development and test strategy of software in a nutshell. On this page, Part II, we will be discussing a how to create a simple Technical Design for a specific Feature or User Story using the components and messaging pattern we discussed previously. On the next page, in [Part III](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-III), we will use this design to explain how to implement and test this Feature in a series of small steps.
-
 ### Definition and Breakdown of a Feature
 
-Before we start describing the implementation and test process, let's first define what a _feature_ actually describes in a MicroService - what does a feature represent in terms of code and configuration?
-
-Assuming you are using an Agile Software Development Process, features or User Stories typically **describe an expected outcome** or **capability** of the system - something a user must be able to do or an automated task that must be implemented. In a typical web-shop system, for example, one feature may be described as follows:
+To the _business_, **features** usually **describe an expected outcome** or **capability** of the system - something a user must be able to do or an automated task that must be implemented. In a typical web-shop system, for example, one feature may be described as follows:
 
 > **As a** user,
 > **I want** to be able to add new items into the shopping cart,
-> **So that** these items can later be ordered if desired
+> **So that** these items can later be ordered if desired.
 
-This high-level description of a feature is usually broken down into more specific and more technical specifications. These specifications are then translated to a list of verifiable criteria that can be used to check whether or not the feature has been fully and correctly implemented or not. This list is commonly known as the **[Definition of Done](https://www.agilealliance.org/glossary/definition-of-done/)** (DoD). The **DoD** of this feature could be something along the following lines:
+However, what does this feature mean to the _developer_? In other words: how are we going to **translate** this requirement to working software? The way we typically approach this is by **breaking down** a global requirement into several smaller and more concrete requirements: 
 
 - After logging in, the user is able to navigate the website and place various items into the available shopping cart by clicking 'Add to Cart' for that item (see design).
 - When the user clicks 'Add to Cart' multiple times for the same item, the item is shown only once in the cart, but its quantity is increased by one for each click (see design).
 - When the user leaves the site, the items of the cart are remembered. If he or she logs in again later, the contents of the cart are shown/available again, even if the user uses a different device to log in.
 
-As shown here, the DoD can refer to specific **designs** to help developers understand what to build or how to build it.  Designs are diagrams or drawings that help developers figure out how to build something or what the end result should look like. For obvious reasons, designs are especially common for User Interface development, but designs can also be made as architectural guidance or as technical design (e.g. using UML diagrams).
+Once created, this list of **concrete** and **verifiable** specifications serves two purposes. The first purpose is for the developers to know what to build. The second is for the business to verify if the software, once delivered and deployed, actually meets these specifications. If you are doing SCRUM, you may recognize this list as the **[Definition of Done](https://www.agilealliance.org/glossary/definition-of-done/)** (DoD), which is used by the **Product Owner** to check if a User Story (i.e. the work-item containing these requirements) can be marked as 'done' or not.
 
-### Step 1: Sketch out a Technical Design
+### Step 1: Sketching out a Technical Design
 
-When **mapping a feature** onto the structure and components of a MicroService, a single feature basically represents a **vertical slice** in a MicroService, (possibly) involving all layers and components of the front-end(s) and back-end of a service:
+However, even when broken down into these smaller specifications, a Definition of Done is still generally describing the behavior of the system on a **business level**. To make the step towards the **technical level** we need a **technical design**. Note that such a design doesn't have to be very formal - the goal is _not_ to document the system or its design in this step. In fact, most designs can simply be sketched using pen and paper (and thrown away when implemented). The idea here is to get a rough idea about which services and components are involved in the change and how these components are going to work together on an architectural level. This includes User Interface design, if that's required.
+
+> Remark that it can be very useful in your team to have only one or two people creating these designs, because it increases the so-called **conceptual integrity** in your system. This goes for both front-end and back-end design. Conceptual integrity is about applying a single set of patterns and solution-styles consistently, which greatly enhances the understandability and maintainability of your system. Even if not all developers on a team necessarily agree with every design choice, having only a single person on your team deciding on the strategic and tactical design patterns will eventually benefit the entire team and business. Obviously, this responsibility should lay with a senior developer or the architect, if present. For a well-researched argumentation on this topic, we gladly refer to the [Mythical Man Month](https://en.wikipedia.org/wiki/The_Mythical_Man-Month) - a classic and a must-read for every IT-professional.
+
+> Also note that estimations of your work-items benefit greatly if a technical design is already present when the team gets to refine the feature, simply because the team has more information on what needs to be done and how it should be implemented.
+
+For creating a technical design, you can use any tool, diagram or language that gets the job done. Common and popular languages for creating diagrams are [UML](https://en.wikipedia.org/wiki/Unified_Modeling_Language) and [BPMN](http://www.bpmn.org), but sometimes a simple hand-drawn whiteboard diagram using blocks and arrows is sufficient for you and your colleagues to understand how you are going to implement something and what the hard parts will be.
+
+When **mapping a feature** onto the structure and components of a MicroService, a single feature basically represents a **vertical slice** in a MicroService, possibly involving all layers and components of the front-end(s) and back-end of a service:
 
 ![Feature Mapping](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Feature-Mapping-on-Service-Components.png)
 
-This means that to implement a single feature, we may or may not have to add code or make changes to every component of a service. If we look at our shopping cart example, we see that we must make changes to both the front-end (adding the 'Add to Cart' buttons) and to the back-end (saving the contents of the shopping cart). In order to determine which changes we have to make to our service, it is recommended to first sketch out **a technical design** that describes **the communication patterns** (i.e. **messaging patterns**) between the front-end and back-end of the service or between the service you are modifying and other services. In other words: you typically start with designing the new **contract** of a service.
+This means that to implement a single feature, we may or may not have to add code or make changes to every component of a service. If we look at our shopping cart example, we see that we must make changes to both the front-end (adding the 'Add to Cart' buttons) and to the back-end (saving and retrieving the contents of the shopping cart). If the back-end is involved, it is recommended to first sketch out **the communication patterns** (i.e. **messaging patterns**) between the back-end and any clients of the service (such as its own front-end). In other words: you typically start with designing/modifying the **contract** of a service.
 
 > In some cases, you may have to make changes to **several** MicroServices to fully implement a feature. In those cases, the process described here is the same, but you may (re)use the same technical design that incorporates all services involved in the change.
 
@@ -72,7 +76,7 @@ In fact, our shopping cart example is a perfect example of a Task-based solution
 
 ![Task-based UI](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Feature-Technical-Design-UI.png)
 
-_Designing a system with use-case specific, intention-revealing commands and events starts with implementing Task-base User Interfaces_
+_Designing a system with use-case specific, intention-revealing commands and events starts with Task-based User Interfaces_
 
 ##### Designing Queries (i.e. Request/Response messages)
 
@@ -88,7 +92,7 @@ In some cases, when a query doesn't require any parameters, the **Request**-mess
 
 Note that you should be careful about reusing or extending existing queries. Even tough it is sometimes tempting to simply add another parameter or change the contents of the Response-messages slightly, you don't want to end up with queries that contain a lot of different parameters and may return very different Responses based on those parameters, because you're then basically moving towards a generic querying solution. Only do that if there is one use-case that actually requires this complexity, such as a dashboard providing a very flexible search and filter feature. In all other cases it is better to stick with the principle we mentioned above: prefer having many simple, specific queries than to have a few, highly parameterized and complex queries.
 
-Now that we have completed our technical design, let's move on to [the implementation & testing procedure](https://github.com/wimvangool/Kingo/wiki/MicroService-Development-Strategy-Part-III).
+Now that we have completed our technical design, let's move on to [Step 2: Implementing the Business Logic Layer](https://github.com/wimvangool/Kingo/wiki/Step-2-Implementing-the-Business-Logic-Layer), where we will be implementing the **write-operation** we just designed.
 
 
 
