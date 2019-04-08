@@ -1,6 +1,8 @@
 Arguably the best way to demonstrate how to use a framework to build something is by simply doing so and taking the reader through the thought-process and code-samples. As such, I wanted to show you how to build a MicroService using the Kingo framework by implementing a simple game. The game I chose to implement is **[MasterMind](https://en.wikipedia.org/wiki/Mastermind_(board_game))**.
 
-![MasterMind Game](https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Mastermind.jpg/300px-Mastermind.jpg)
+![MasterMind Game](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Mastermind.jpg)
+
+_[Source: Wikipedia](https://en.wikipedia.org/wiki/Mastermind_(board_game))_
 
 ### Picking a good use case for this tutorial
 
