@@ -151,7 +151,7 @@ public void Pop_RemovesAndReturnsItemOnTopOfTheStack_IfStackContainsOneItem()
 
 If we were to model our `Stack` object as a state-machine consuming and producing messages, this test may look as follows:
 
-![Item Popped](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-ItemPopped.png)
+![Item Popped](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-Scenario-ItemPopped.png)
 
 In our example, we want to verify if the expected error is produced when we try to add an existing product to a shopping cart that does not exist. This means we must first add this product to our domain before we process the **AddProductToCartCommand**. So, as explained, we aren't going to mock the **IProductRepository** for this, but use an existing operation in our Business Logic Layer to add this product. We haven't discussed the way products are added to the OrderService, but let us assume there is some administrative function that allows us to add products to our domain using the **AddProductCommand**, specifying its **ProductId** and **Price**:
 
@@ -204,7 +204,7 @@ The third case we like to test is the case where both the shopping cart and the 
 
 ![Product Not Available](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-Scenario-ProductNotAvailable.png)
 
-We have now covered all cases where we expect an error as the outcome of the operation. For the fourth case, we want to successfully add a product to our cart and see if the expected **ProductAddedToCartevent** is published. To do this, we have to add a new product and then mark it as available. We are going to use the **MarkProductAvailableCommand** for that, assuming this command can be send by some administrative front-end. Naturally, this command will carry the **ProductId** of the product that must be marked available. Hereafter, we add a new shopping cart to our domain using the **UserRegisteredEvent** and we can execute our **AddProductToCartCommand**:
+We have now covered all cases where we expect an error as the outcome of the operation. For the fourth case, we want to successfully add a product to our cart and see if the expected **ProductAddedToCartEvent** is published. To do this, we have to add a new product and then mark it as available. We are going to use the **MarkProductAvailableCommand** for that, assuming this command can be send by some administrative front-end. Naturally, this command will carry the **ProductId** of the product that must be marked available. Hereafter, we add a new shopping cart to our domain using the **UserRegisteredEvent** and we can execute our **AddProductToCartCommand**:
 
 ![Product Added to Cart](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-Scenario-ProductAddedToCart.png)
 
@@ -214,7 +214,7 @@ For the fifth and final case, we are going to add the same product twice and the
 
 ![Product Added to Cart 2](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-Scenario-ProductAddedToCart-2.png)
 
-As you can see, it is really easy to add more and more test cases this way, each one a bit more complex and elaborate than the other, just by building one test case on top of another one. What happens inside the Business Logic Layer to produce these outputs remains a black box to us (i.e. the tests), which is exactly what we want, because now we are able to completely refactor our code without having to change a single test. The only thing we have to care of is that the Business Logic Layer can somehow store its internal state using its Repositories, for which we can simply inject in-memory implementations in a global setup.
+As you can see, it is really easy to add more and more test cases this way, each one a bit more complex and elaborate than the other, just by building one test case on top of another one. What happens inside the Business Logic Layer to produce these outputs remains a black box to us, which is exactly what we want, because now we are able to completely refactor our code without having to change a single test. The only thing we have to care of is that the Business Logic Layer can somehow store its internal state using its Repositories, for which we can simply inject in-memory implementations in a global setup.
 
  
 
