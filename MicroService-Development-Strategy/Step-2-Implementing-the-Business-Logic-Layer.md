@@ -254,6 +254,46 @@ Finally, we can use the same technique to re-implement our last Test Scenario, w
 
 Note how we re-use the **AddAvailableProductScenario** twice to add two new and different products to our domain. In addition, we also add one item of each product to our cart before we test the outcome of adding the third item to the Shopping Cart, expecting a **TotalPrice** of two times the price of **productId\_x** (**price\_x**) plus one time the price of **productId\_y** (**price\_y**).
 
+##### Dealing with Test Data
+
+When running scenarios, you typically need to supply some **test data**. For example, in all previously discussed scenarios we needed to supply some **arguments** such a **productId**, **price** or **userId** in order for those scenarios to create and execute their Commands and Events.
+
+As scenarios are composed of other scenarios and become more complex, we often see that the required amount of input also grows. The **AddThreeProductsToShoppingCartScenario**, for instance, requires a total of six parameters. For even more complex scenarios, the required amount of parameters may be double or triple that amount. It practice, this can become somewhat of an annoyance when implementing and running these scenarios.
+
+We can deal with this problem by having each scenario **generate** or **derive** its own input data instead of having to supply this test data explicitly when creating or running a new instance of that scenario. For example, when running the basic **AddProductScenario**, we can have this scenario generate its own random values for **productId** and **price**:
+
+![AddProductScenario-2](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-AddProductScenario-2.png)
+
+Note that when implementing a scenario, you may want to leave the option to supply specific values for some parameters, but the default case should be to just generate values for its own parameters as much as possible.
+
+When composing a scenario from other scenarios, the new scenario may want to somehow access the values of the parameters that were generated. Fortunately, most if not all generated values of a child-scenario will be available on the Event(s) it produces, so the parent-scenario can use the output of its child-scenarios to access those values.
+
+For example, the **AddAvailableProductScenario**, which executes the **AddProductScenario** and needs to known which **productId** was used, can use the **ProductAddedEvent** to access the **productId** that was generated and can create its own **MarkProductAvailableCommand** from it:
+
+![AddAvailableProductScenario-2](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-AddAvailableProductScenario-2.png)
+
+Having your base-scenarios generate their own test-data like this, the more complex, composite scenarios will not require that many explicitly specified parameters to be supplied, if any at all, which makes coding and composing scenarios much more convenient.
+
+Moreover, generating test-data instead of specifying fixed values for your test-cases has the added benefit that with each test-run, your code is tested with other values, implicitly covering more executing paths. The only reason to work with fixed values is when you want to explicitly test boundary values and edge cases. Do note, however, that when working with generated values, you want to log the generated values somewhere in case a test-case fails, so that you know which values triggered this failure.   
+
+##### Wrap-up
+
+In conclusion, you need to take the following steps when implementing and testing the Business Logic Layer:
+
+1. Start by adding all Commands and Events associated with the operation you are going to implement to your Contract.
+2. Determine the payload of these messages. It is preferred to keep your Commands and Events lean and specific.
+3. Determine what validation constraints apply to your Commands. Then implement and test the associated validation logic for these constraints. (Events need not to be validated since they represent the output of operations.) These can all be put in your Contract library.
+4. Determine which Scenarios you must test to cover every possible use-case. Make sure you account for every **Happy Flow Scenario** but also for every **Alternate Flow Scenario**.
+5. Implement your Test Scenarios before you implement your Business Logic Layer (i.e. apply the Test First Principle).
+6. If possible, re-use existing base-scenarios to setup the state of your domain.
+7. Prefer to generate every (input) value of your test-cases. Only use fixed values to test edge-cases and special cases. Make sure you log these generated values when a test fails (e.g. put them into the error-message).
+
+Last but not least, having focused so much on scenario-based testing, you may start to think you should not write any ordinary Unit Tests for (components of) your Business Logic Layer. Nothing could be farther from the truth, however. In fact, you are still encouraged to write Unit Tests, but only for specific components - not as the main way to test your business logic. Good examples of components for which you may want to write Unit Tests are generic methods and classes or Value Objects in your domain.
+
+This means you can run your Scenario-tests (which are, as you know, _Integration Tests_) and your Unit Tests side-by-side, each type of test focusing on another area of the Business Logic Layer. Schematically this looks as follows:
+
+![Business Logic Layer Tests](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Component-and-Test-Business-Logic-Layer.png) 
+
 
 
 
