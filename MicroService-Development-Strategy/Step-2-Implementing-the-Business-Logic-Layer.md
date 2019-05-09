@@ -216,6 +216,52 @@ For the fifth and final case, we are going to add the same product twice and the
 
 As you can see, it is really easy to add more and more test cases this way, each one a bit more complex and elaborate than the other, just by building one test case on top of another one. What happens inside the Business Logic Layer to produce these outputs remains a black box to us, which is exactly what we want, because now we are able to completely refactor our code without having to change a single test. The only thing we have to care of is that the Business Logic Layer can somehow store its internal state using its Repositories, for which we can simply inject in-memory implementations in a global setup.
 
+##### Thinking in Scenarios
+
+When you look at how the test-cases from the previous example are structured, you find the following pattern to each test-case:
+
+- **Given** a specific **state**, expressed as **a set messages**,
+- **When** a **specific message** is processed,
+- **Then** a new **set of Events** _or_ a **specific error** is produced.
+
+Each test-case specified like this is called a **(Test) Scenario**. When we expect a set of Events as output, we refer to the test-case as a **Happy Flow Scenario**. If an error is expected, we call it an **Alternate Flow Scenario**.
+
+In the paragraph above we already demonstrated that this message-oriented way of testing makes it very easy to slowly increase the level of complexity of your test-cases by specifying more and more messages as part of the **Given**-expression, such that your domain is initialized exactly the way you need to test a specific use-case.
+
+The beauty of this pattern is that it allows you to express every **Given**-expression in terms of other Scenarios, creating an opportunity to compose new Scenarios from existing, more basic ones in your testing library. Let us assume, for example, that earlier in the development of our OrderService, we created a Test Scenario for adding a new Product to our domain. We can model this Scenario as follows:
+
+![AddProductScenario](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-AddProductScenario.png)
+
+Let's call this Scenario the **AddProductScenario**. Note that this Scenario takes a **productId** and **price** as input for the Product to be added. Using this data, it will create a new **AddProductCommand**, execute it against the Business Logic Layer, which should then produce a **ProductAddedEvent** with the same values. Also note that this Scenario does not require any setup of our domain, so the **Given**-expression can be left empty.
+
+As discussed earlier, products need to be marked available with the **MarkProductAvailableCommand** before they can be added to a Shopping Cart. To test this feature, the domain must first be initialized with a random product, and we can now re-use (i.e. _replay) the **AddProductScenario** to do this:
+
+![AddAvailableProductScenario](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-AddAvailableProductScenario.png)
+
+Combining the **AddProductScenario** (**Given**) with a new **MarkProductAvailableCommand** (**When**), we now have implemented Scenario that adds new, available products to our domain. Let's call this the **AddAvailableProductScenario**. As you can see, the **AddAvailableProductScenario** also takes a **productId** and **price** as input. In the **Given**-phase, it uses these values to execute the **AddProductScenario**. It then uses the same **productId** to create and execute the **MarkProductAvailableCommand**. It then expects a **ProductMarkedAvailableEvent** to be published, carrying the same **productId**. 
+
+Another base scenario we would have implemented early in the process is the **AddShoppingCartScenario**. This scenario takes a **userId** and **name** to create and process a new **UserRegisteredEvent** and produces a **ShoppingCartCreatedEvent** as a result.
+
+![AddShoppingCartScenario](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-AddShoppingCartScenario.png)
+
+Combining the latter two Scenarios, we can easily setup our domain with a new and empty Shopping Cart and with a new and available Product, ready to be added to this Shopping Cart:
+
+![AddProductToShoppingCartScenario](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-AddProductToShoppingCartScenario.png)
+
+Finally, we can use the same technique to re-implement our last Test Scenario, where we are adding a total of three products to a cart:
+
+![AddThreeProductsToShoppingCartScenario](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Business-Logic-Layer-AddThreeProductsToShoppingCartScenario.png)
+
+Note how we re-use the **AddAvailableProductScenario** twice to add two new and different product to our domain. In addition, we also add one item of each product to our cart before we test the outcome of adding one of those products another time to the Shopping Cart, expecting a **TotalPrice** of two times the price of **productId\_x** (**price\_x**) plus one time the price of **productId\_y** (**price\_y**).
+
+
+
+
+
+ 
+
+
+
  
 
  
