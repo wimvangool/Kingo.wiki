@@ -1,44 +1,25 @@
-In the introductory pages, we discussed the evolution of Service Oriented Architecture. In this two-part series, we will take a closer look at how MicroServices are designed, how they behave and how the interact with each other through messaging patterns. On this page, Part I, we will look at MicroServices from the outside-in: its **Contract** and **Behavior**. On the next page, in [Part II](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure), we will look at the **internal structure** of a service.
-
-### Main Components of a Service
-
-[As discussed earlier](https://github.com/wimvangool/Kingo/wiki/SOA-2.5), each MicroService is a single, logical unit that consists of a **public contract** or **interface** and a **private** or **hidden implementation** of that contract. In this context, **hidden** means that no other service or client in the service-landscape should ever be _directly_ dependent on it, implying that, as long as the contract is stable, the implementation of a service can be updated, refactored or completely replaced by another implementation (i.e. other platform or programming language), without needing to make modifications to other services or components.
-
-In addition, the service (i.e. its visible part, the **contract**) is **versioned**, so that services can **integrate** with a specific version of another service. _How_ to version a service is beyond the scope of this chapter (we discuss that [here](https://github.com/wimvangool/Kingo/wiki/Service-Contract-Versioning)), but for now it's useful to know that applying NuGet's **[semantic versioning](https://docs.microsoft.com/en-us/nuget/reference/package-versioning)** model works quite well for service-contracts. This versioning strategy suggests that every service should have a version-number of **Major.Minor.Revision** (e.g. 1.2.7) and an optional post-fix that can be used to indicate that the contract is a **pre-release version** (e.g. 3.5.0-beta).
-
-> These are the architectural guidelines that make each service **compile-time independent** from one another.
-
-Furthermore, some services may have a few **clients** or **UI-components** attached to them. If these **clients** act as standalone clients or if they are part of a **[Composite UI](https://github.com/wimvangool/Kingo/wiki/SOA-2.5#Composite-UI)**, then these clients may be seen as part of the service itself. For example, I have seen many services that have a console-client for administrative purposes or have clients that act as a smoke-testing library. Of course, it's also possible for services to contain a standalone client for end-users, especially when the service is 'fat' and more like a traditional application than a MicroService.
-
-Conclusively, the main components of each service can be depicted as follows:
-
-![Service Components](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Components.png)
+On the [previous page](https://github.com/wimvangool/Kingo/wiki/MicroService-Components-&-Integration) we introduced the **service contract** as one of the main components of a service. On this page, we are going to dive deeper into the contract and explain what it typically contains and how it is implemented. We will then describe which types of messages exist and how services typically process them. 
 
 ### The Service Contract
-
-The contract of a service is a library that contains all **messages** that can either be **sent** or **received** by that service. There are basically **four types of messages** that can be defined inside a contract:
+  
+The contract of a service is a set of libraries that contain all **messages** that can either be **sent** or **received** by that service. There are basically **four types of messages** that can be defined inside a contract:
 
 - **Commands**, which represent a **request** to perform a specific operation (i.e. execute business logic/mutate data).
 - **Events**, which represent an occurrence of some sort (i.e. an operation that has been performed, a timer that has gone off, etc).
-- **Queries**, which are read-operations on a service that are actually represented by **Request**/**Response**-message pairs, where the **Request**-messages represent a **request** to get some data from a service and contain the **parameters** of the Query, and where the **Response**-messages represent the **result** of the query in the form of some **data**.
+- **Queries**, which are read-operations on a service that are actually represented by **Request**/**Response**-message pairs where the **Request**-message contains the **parameters** of the Query, and the **Response**-message contains the **result** of the query.
 
-> Not every query requires parameters to be executed, so some queries may only have a **Response**-message associated
-> with them.
+As we will discuss later in more detail, every **request**-message that is consumed by a service (i.e. the Commands and Queries), need to be **validated** by the service before it will process it. When a message is **validated**, the service basically checks whether or not the message contains all the required data and whether or not that data is valid (i.e. contains sensible values, such as an age that is not negative or a start- and end-date forming a valid period).
 
-As we will discuss later in more detail, every message that is consumed by a service (especially the **request** types like Commands and Queries), will need to be **validated** by the service before it will process it. **Validation** of a message is just the act of checking whether or not the message contains all the required data and whether or not that data is valid (i.e. contains sensible values, such as an age that is not negative or a start- and end-date forming a valid period).
+It is encouraged to include all **validation logic** into the service contract along with the messages, because the two are intimately related. Moreover, by putting the validation logic into the same library, consumers of your contract can (re)use this validation-logic to validate each message (e.g. a Command) before they send it to your service.
 
-It is encouraged to include all **validation logic** into the service-contract along with the messages. First of all, they are intimately related, so only for that reason it makes sense to keep them in the same package. Secondly, it allows the consumers of your contract to (re)use this validation-logic to validate each message (e.g. a Command) before they send it to your service (if they use a compatible platform where they can just compile against your contract, of course).
+Aside from the messages and their validation logic, a service contract can also contain **interfaces** and **proxies** that are helpful for clients and other services to connect and talk to your service's **api**. When doing so, it may be helpful to put these components in a different library, separate from the message-library, so that consumers that only need a reference to your message-library don't require a reference to your proxies and all the possible infrastructural libraries and dependencies that come with it. As such, a service contract is typically implemented as follows:
 
-Aside from the messages and their validation logic, a service contract can also contain **interfaces**, **proxies** and other components that are helpful for clients or other consumers of a service to connect and integrate with it. In fact, it is highly desirable to define and share as much utilities as possible in your contract that would make the life of your consumers (i.e. clients and other services) easier.
+- One library containing all messages and their validation logic.
+- One library containing all interfaces and proxies of your api.
+  
+![Service Contract](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Contract.png)
 
-Suppose, for example, you expose the features of your service through a **web-api**. It can then be very helpful if your contract contains a proxy that consumers can just configure with the correct URL and call your API through that proxy, instead of having them implement their own proxies.
-
-In summary, a service contract contains of the following components:
-
-- All messages that your service can send or receive, along with their validation logic
-- Some interfaces, proxies and other utilities that are helpful for consumers of your service (optional) 
-
-### Commands
+### Processing Commands
 
 **Commands** are messages that represent a **request** to a service to perform a specific (business) operation. These operations usually involve **mutation** of data and saving/committing those changes back to the database (or wherever that data is stored). The code that performs those changes to the data is called the **business logic** of a service. (Along the same lines, the **rules** that serve to check whether or not the mutations are allowed are typically called the **business rules**).
 
@@ -70,7 +51,7 @@ If Commands are sent and processed **asynchronously**, however, returning errors
 
 Alternatively, instead of returning errors, services may also just **publish some other, specific events** in cases where something doesn't exactly go according to plan. For example, suppose a service has a business rule that customers are only allowed to place **one order a day**, and some customer attempts to place a second order on one day. Normally, this would violate that business rule and the service would return an error for this command. However, we could also just process the Command and publish an event like **OrderDeniedEvent**, indicating that a **PlaceOrderCommand** came in but was denied for some reason. This design also makes it possible for other services to act upon this 'error' or failure to process an order  (instead of only the sender of the command).  
 
-### Events
+### Processing Events
 
 **Events** are messages that represent a specific **change**, **fact** or other **occurrence of interest** in the system. Events are most commonly used to represent the outcome of a business operation, reflecting the changes made in the system. For example, while processing a **PlaceOrderCommand**, the service may publish an **OrderPlacedEvent** as a result, indicating a new order has been placed (i.e. **added** to the system).
 
@@ -90,7 +71,7 @@ Although both Commands and Events can trigger business logic and changes in the 
 
 ![Event Processor](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor.png)
 
-### Queries
+### Processing Queries
 
 **Queries** are the **read-operations** of a service. Where Commands and Events may trigger business operations and changes in a system, queries **just retrieve data** and are **not allowed to make any changes in the system**. _Should_ a query make changes in the system, it is called a _side-effect_ - and this is thoroughly discouraged because it complicates design and may lead to unwanted consequences in the system.
 
@@ -125,9 +106,9 @@ These kinds of errors are known as **Technical Errors**, and they can occur anyw
 
 From a client's perspective, when a service returns a technical error, all it can do is re-attempt to send the request in the hope it will be processed successfully the second of third time. If the message is sent asynchronously, such as with Events, for example, it is usually delivered through some sort of **persistent queue** that keeps a copy of the message until it is processed successfully by the service. In these cases, when the service fails with a technical error, the message is simply placed back in this queue and redelivered later.
 
-It is common in these scenarios to configure some sort of **retry-policy** so that messages are redelivered a mostly **N** times, and if still unsuccessful, are then **dead-lettered** (i.e. placed in a **dead-letter queue**), so that when a service fails completely or is unavailable for a considerable amount of time, the infrastructure is not spending all its resources on redelivering the same messages over and over again. Once a message gets **dead-lettered**, manual intervention is typically required. What typically happens in these cases is that the failure of the service gets investigated, gets fixed, and once the service is up and running again, all dead-lettered messages are moved back to their original queue, so that the service can start processing them normally again (and no information is lost).
+It is common in these scenarios to configure some sort of **retry-policy** so that messages are redelivered at most **N** times, and if still unsuccessful, are then **dead-lettered** (i.e. placed in a **dead-letter queue**), so that when a service fails completely or is unavailable for a considerable amount of time, the infrastructure is not spending all its resources on redelivering the same messages over and over again. Once a message gets **dead-lettered**, manual intervention is typically required. What typically happens in these cases is that the failure of the service gets investigated, gets fixed, and once the service is up and running again, all dead-lettered messages are moved back to their original queue, so that the service can start processing them normally again (and no information is lost).
 
-[Implementation & Structure of a MicroService >>](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure)
+So now that we have a general idea about the black box behavior of a service, [let's zoom in on its internal structure](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure).
 
 
 
