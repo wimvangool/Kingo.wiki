@@ -33,27 +33,25 @@ The **naming convention for Commands** is **_Verb-Noun_-Command** (without the d
 - RegisterUserCommand
 - StartChatCommand
 
-In an event-driven system, if a Command is processed successfully, any changes in the system are not only persisted back to the data-store of that service, but they are also **published as a set of events**. Each event then typically **reflects one specific change or mutation** of a specific entity in the system (e.g. **OrderPlacedEvent**), but it can also represent other events of interest to the business that do not necessarily reflect a data-change (e.g. **OrderConfirmationEmailSent**).
+In an event-driven system, if a Command is processed successfully, any changes in the system are not only persisted back to the data-store of that service, but they are also **published as a set of Events**. Each event then typically **reflects one specific change or mutation** of a specific entity in the system (e.g. **OrderPlacedEvent**), but it can also represent other events of interest to the business that do not necessarily reflect a data-change (e.g. **OrderConfirmationEmailSent**).
 
 If we look at a service as a **black box**, then we can depict this behavior as follows:
 
 ![Command Processor](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandProcessor.png)
 
-Of course, Commands can also **fail**. If for some reason the command cannot not be processed, the service will **return an error**. Reasons for returning an error are when...
+Although it is a lot less common, services can also **send out new Commands** to other services when processing a Command. The reason that this is a lot less common is that messages (either Commands or Events) can only be sent out _after_ the service has committed to its own changes. As we will discuss next, however, the receiving service **may fail to process** the new Command(s), which, if not taken care of properly, can result in problems in consistency in the system. One thing to mitigate this problem is to implement the business process in such way that is either highly unlikely that the new Commands are not processed as expected, or that failure does not result in such problems (e.g. when the Command represents an _optional_ step in the business process and it allowed to fail). That being said, however, it is typically better to let services communicate through Events instead of through Commands. 
+
+There are a couple of reasons why a service may **fail to process a Command**. The most common reasons are when...
 
 - the sender or user is **not authorized** to execute the command,
 - the command self is **invalid** (e.g. required fields are missing) or
 - a **business rule was violated** while processing the command.
  
-In all such cases, no mutations are performed and no events are published. This can be depicted as follows:
+If a services fails to process a Command for any such reason, the internal transaction is aborted, no mutations are performed and the service will return an appropriate error-response to the sender of the Command. Needless to say, the service will also not publish any Events nor send out any new Commands to other services. This can be depicted as follows:
 
 ![Command Processor Error](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandProcessor-Error.png)
 
-Note that returning errors works well if Commands are sent **synchronously**, so that the sender of that command can receive and act upon the returned error. A typical use case of this is when a Command is sent from a **web-client** by a **http-request** and then receives back a **http-response** from the service with status-code **400 (Bad Request)**. The client could then, for example, show an error to the user and let the user fix the error, if possible.
-
-If Commands are sent and processed **asynchronously**, however, returning errors makes much less sense, because in this case the sender is not able to receive and see the error. This is why the sender of a Command, especially when a Command is being sent and handled asynchronously, should be pretty confident that the Command can be handled without error, or else the sender may assume the Command was processed successfully while in reality it was not. You would not, for example, want to show a message in the UI to a user that his order was placed successfully while in the background his order was denied.
-
-> Note that in some systems, throughput and response time is so important that most if not all Commands are handled asynchronously and users are always optimistically informed about the outcome of their actions. Should a Command then fail for some reason (for example, an ordered item was no longer in stock), then there are ways to fix this problem through business means, e.g. by giving this customer a discount on this or his next order for the inconvenience.
+If, for example a Command was sent by a client (e.g. website) and processed by a **web api**, then the api will return a **400 (Bad Request)** or more specific response in the **4xx**-range so that the client can handle this error by showing the appropriate message to the user. If, on the other hand, the Command was delivered by a message broker, the message broker typically places the Command back into its outbox and may attempt to redeliver the Command later. 
 
 ### Processing Events
 
@@ -61,19 +59,19 @@ If Commands are sent and processed **asynchronously**, however, returning errors
 
 The **naming convention for Events** is **_Noun-Verb_-Command** in passed tense, (without the dashes). Typical examples are:
 
-- OrderPlacedCommand
-- UserRegisteredCommand
-- ChatStartedCommand 
+- OrderPlacedEvent
+- UserRegisteredEvent
+- ChatStartedEvent
 
-So Events can be triggered by Commands, but Events themselves can also trigger operations that produce even more Events. Suppose, for example, that an **OrderService** publishes the **OrderPlacedEvent**, then an **EmailService** may handle this event by sending an e-mail to the customer. The operation may produce yet another event, such as the an **OrderConfirmationEmailSentEvent**:
+To a certain extent, processing an Event is very similar to processing a Command: both trigger a specific piece of business logic and may produce a set of Events and Commands as output. This mechanism, where Events published by one service can trigger changes in another service which then produces more Events, etc. etc. is what makes Event-Driven Systems so dynamic and loosely-coupled. Suppose, for example, that an **OrderService** publishes the **OrderPlacedEvent**, then an **EmailService** may handle this event by sending an e-mail to the customer. The operation may produce yet another event, such as the an **OrderConfirmationEmailSentEvent**, which may be handled by yet another service:
 
 ![Choreography Flow](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Choreography-Flow.png) 
 
-> This mechanism is at the heart of event-driven systems, where each service can publish and subscribe to events independently. As such, **business processes** are implemented implicitly [through choreography](https://github.com/wimvangool/Kingo/wiki/SOA-2.0#Asynchronous-by-default) instead of implemented explicitly in separate services, coordinating the whole thing. It is also what makes services inherently **run-time independent** from each other.
-
-Although both Commands and Events can trigger operations and changes in the system, there is, however, one **major difference** between processing Commands and Events: Commands **can fail** because of failed **authorization**, **validation** or **business rule** as described earlier, whereas Events **cannot fail** in such a way. The reason for this is that Commands represent a **request**, and **requests can be denied**. Events, on the other hand, represent a simple **fact** or **change** in the system, and as we know, **facts cannot be denied** (or at least it doesn't make any sense to do so). In other words, services never return a functional error when processing an Event. What services can do, however, is choose to **ignore** an event if circumstances no longer require to make further changes in the system. In short, a service can either perform certain operations and publish new Events as a result, or just do nothing when processing an Event:
+Although both Commands and Events can trigger operations and changes in the system, there is, however, one **major difference** between processing Commands and Events: Commands **can fail** because of failed **authorization**, **validation** or **business rule violation** as described earlier. Events, on the other hand, **cannot fail** in such a way. This is because Commands represent a **request**, and **requests can be denied**, whereas Events represent a **fact** or **change** in the system, and as we know, **facts cannot be denied**. In other words, services never return a functional error when processing an Event\*. What services can do, however, is choose to **ignore** an event if circumstances no longer require to make further changes in the system. In short, a service can either perform certain operations and publish new Events as a result, or just do nothing when processing an Event:
 
 ![Event Processor](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor.png)
+
+> \*There is only one situation in which services can return a functional error while processing an Event, and that is when a **concurrency conflict** is detected when saving the changes that were triggered by that Event. Concurrency conflicts can, however, often be solved by simply redelivering the Event to the service until it finally succeeds. This is discussed in more detail on [the next page](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure). 
 
 ### Processing Queries
 

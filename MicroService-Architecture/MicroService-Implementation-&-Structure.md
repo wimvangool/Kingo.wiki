@@ -14,9 +14,9 @@ If we remodel this diagram a bit, we can actually argue that a MicroService uses
 
 Here, the **clients**-package maps to the so-called **Presentation Layer**, which is the layer where all user interface components go. The **server**-package, however, does not map to a single layer, but can be divided up into three different layers, which are the following (shown here from highest to lowest):
 
-- The **[Endpoint Layer](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure#The-Endpoint-Layer)**, which is responsible for communication and integration with clients and other services, thereby exposing all features of the back-end. In other words, this is the layer that will receive all messages from clients (i.e. the Presentation Layer), other services and/or message brokers and is also responsible for sending out/publish messages to other services. The components that will send and receive these messages are called **endpoints**, hence the name of this layer.
-- The **[Data Access Layer](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure#The-Data-Access-Layer)**, which provides access to the service's private data, typically stored in one or more databases, files and other types of persistent storage.
-- The **[Business Logic Layer](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure#The-Business-Logic-Layer)**, which contains all (business) logic to perform mutations to the service's private data and is responsible for publishing the appropriate (business) events as a result.
+- The **[Endpoint Layer](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure#The-Endpoint-Layer)**, which is responsible for communication and integration with clients and other services, thereby exposing all features of the back-end. In other words, this is the layer that will receive all messages from clients (i.e. the Presentation Layer), other services and/or message brokers and is also responsible for sending/publishing messages to other services. The components that will send and receive these messages are called **endpoints**, hence the name of this layer.
+- The **[Data Access Layer](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure#The-Data-Access-Layer)**, which provides access to the service's **private data**, typically stored in one or more databases, files and other types of persistent storage.
+- The **[Business Logic Layer](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure#The-Business-Logic-Layer)**, which contains all (business) logic to **perform mutations to the service's private data** and is responsible for **publishing the appropriate (business) events** as a result.
 
 Furthermore, the Business Logic Layer can itself be divided up into two separate layers:
 
@@ -36,6 +36,46 @@ Although layered architectures are traditionally visualized as a stack, which is
 In the following few paragraphs, we are going to explain the roles and responsibility of each layer a bit further by describing how different types of messages are processed by a MicroService.   
 
 ### Processing Commands
+
+When a service processes a Command, that Commands is effectively received by the **Endpoint Layer**. The component that has sent the Command is called the sender and can be a client, which typically sends Commands synchronously through, for example, a **http-request**, or another service, which typically sends its Commands asynchronously, as we will get back to later.
+
+As discussed earlier, the Endpoint Layer first **authorizes** (the sender of) that Command - does it have sufficient right to execute this Command? When the authorization succeeds it then **validates** the Command - does it contain all required data and do all values satisfy the declared constraints? The Endpoint Layer performs these checks so that the Command can be discarded early if one of those checks fail. When both checks pass, the Endpoint Layer typically opens up a **transaction** so that all mutations are performed atomically (and can be rolled back in case of an error). Before the Command is processed any further, however, the Endpoint Layer is also allowed to get some data from other services. This is optional, but for some Commands the service needs information from other sources, and since the Endpoint Layer is the layer connected to the network, it is this layer's responsibility to obtain that information.
+
+It then passes the Command to the **Data Access Layer**. This layer will **retrieve all the data that is required for the operation**, typically in the form of entities (i.e. parts of the **domain model**) and passes that data to the **Business Logic Layer** for further processing.
+
+The **Business Logic Layer** takes this data and will **perform all necessary changes/mutations** according to the specifications of the Command. As it makes these changes, it will also **produce the Events** that reflect those changes. Note that the Business Logic Layer does not actually publish these Events - it just _produces_ them. This is because the transaction may still fail and these Events may only be published after the transactions has completed successfully. The Business Logic Layer is also allowed to **produce Commands** that are to be sent to other services. Similarly to the Events, though, these Commands are only **scheduled** to be sent, because the transaction must be completed first.
+
+When the Business Logic Layer has done its job, control is shifted back up to the Data Access Layer. At this stage, the Data Access Layer will **save all changes** to the data store of the service. After the changes have been persisted, the Endpoint Layer will **commit the transaction** and **send and/or publish all Commands and Events** produced by the Business Logic Layer. It finally completes the operation by returning an OK-response to the sender of the Command so that it knows the operation has been completed successfully. The whole process is visualized in the diagram below.
+
+![Command-Processor with Layers](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandProcessor-with-Layers.png)
+
+_A general overview of processing a Command._
+
+Note that when a service outputs a batch of Commands that are to be sent to other services, it is recommended that these Commands are sent **asynchronously**, e.g. by placing them into a (persistent) **queue**. This way, the run-time independence between service is maintained. Moreover, on the previous page we already explained that you should only send Commands from one service to another if it is very likely that this Command will be processed successfully _or_ that a failure to process this Command does not cause problems in the business process, which means the sending service does not have to await the outcome of the operation: 
+
+![Command Queue](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandQueue.png)
+
+_When one service sends a Command to another service, it should always be sent through a queue._
+
+When a Command is executed successfully, we talk about the **happy flow**. From our previous discussion, however, we know that there are several points in the process where a **functional error** can occur. For starters, the **authorization** or **validation** steps may fail. In that case, the Endpoint Layer stops processing the Command immediately, logs the error, and returns an appropriate error to the sender. When this happens, we refer to it as an **alternate flow**.
+
+The second place a Command can fail is in the Data Access Layer when it attempts to retrieve all required data from the private data store: if the Command references entities that don't exist, the read operation fails, which is a functional error, because apparently the Command contains an incorrect reference. 
+
+Suppose, for example, that a **PlaceOrderCommand** is being processed and that the Command has a property **UserId** that should refer to a **User** who is placing that order. The Data Access Layer will then attempt to retrieve that User by this UserId, but it may fail if no User with that UserId is found in the data store. In that case, the Data Access Layer will throw an exception reporting the problem and aborts the operation. 
+
+The third opportunity a Command may fail is when it is being processed by the Business Logic Layer: a functional error can occur when a **business rule** is violated. In such case, the Business Logic Layer will throw an exception explaining which business rule was violated. An example of this is if a specific User is no longer allowed to place new Orders because his account has been blocked for some reason.
+
+The final case is when the Business Logic Layer has performed all changes and the Data Access Layer attempts to save those changes back to the data store and then discovers that another operation has also mutated the same data. We call this a **concurrency conflict** or **concurrency error** and it prevents the Data Access Layer from saving all changes, because it may corrupt the integrity of the data (e.g. changes of the previous operation may be overwritten). As a result, the Data Access Layer will throw an appropriate exception to report the error and abort the operation.  
+
+> To detect concurrency conflicts, the domain model data typically assigns specific **timestamps** or **version numbers** to entities which are updated with every change. When retrieving these entities, the original values of these **timestamps** or **version numbers** are saved, so that when saving the data back to the data store, the Data Access Layer can compare the original value of those timestamps or version numbers with the current value in the data store. If they are different, another process has updated the same data, implying a concurrency conflict has occurred. 
+
+No matter when or where an error occurs in the process, the Endpoint Layer will eventually catch it and handle it by **rolling back the transaction**, logging the error and by returning an appropriate error-response to the sender of the Command (if required). As such, the sender of the Command is informed about the problem and can take action accordingly (e.g. by showing the error to the user). 
+
+The diagram below shows the process of executing a Command again, but now labeled with all possible points of failure:
+
+![Command-Processor with Layers and Errors](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandProcessor-with-Layers-and-Errors.png)
+
+_A general overview of all places where a functional error can occur while processing a Command._
 
 ### Processing Events
 
