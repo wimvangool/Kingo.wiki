@@ -79,6 +79,22 @@ _A general overview of all places where a functional error can occur while proce
 
 ### Processing Events
 
+Referring back to the previous page, we already pointed out that processing an Event is very similar to processing a Command, but that there are a few subtle differences, especially related to the opportunity of functional errors to occur.
+
+The first difference is that Events are never send directly from a client or other service but always delivered (asynchronously) by a message broker or service bus. Secondly, the Endpoint Layer doesn't have to authorize or validate Events, because they come from a trusted source and because they don't represent a request that be denied such reasons. This means that the happy flow of handling an Event can be visualized as follows:
+
+![Event-Processor with Layers](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor-with-Layers.png)
+
+Furthermore, when an Event arrives at the Data Access Layer, and that layer attempts to read data from the data store, it should be very unlikely that the Event contains references to entities that do not exist. If they do, it typically means that the service that produced the Event contains a bug (e.g. doesn't set the reference correctly) or that there was a problem with serialization and deserialization of the Event which caused the reference to be lost or corrupted. In the exceptional case that an entity got deleted after the Event that refers to is was published, then the service handling the Event should account for this and handle the situation gracefully, i.e. by ignoring the Event or process it without the referenced data. In other words: in no situation should the Data Access Layer throw an exception here.
+
+Similarly, Events could never violate a business rule. Remember that Events are plain facts that a service chooses to act upon. If an Event ever causes a business rule to be violated, it means there is a bug in your code and the error should actually be treated as a **technical error**.
+
+Concurrency conflicts are a different story, however. Whether the service is handling a Command or Event, there is always that chance that another operation is accidentally mutating the same data and the Data Access Layer finds out when attempting to save those changes back to the data store. On the previous page we already mentioned that this is the only case in which the service can return a functional error when handling an Event. Incidentally, though, it is also the only type of functional error that can be remedied by simply redelivering the message to the service and try to process it again. Hence, to the message broker or message bus delivering the message it doesn't really whether or not the service fails to process an Event because of a functional error (concurrency conflict) or technical error: it can always just attempt to redeliver the Event (following a specific **retry policy**) until the Event is either handled successfully or the maximum number of retry attempts is reached and the Event is **dead-lettered**.
+
+In short, there is only one place in the process where a functional error can occur. Of course, the handling of that error remains the same:
+
+![Event-Processor with Layers and Errors](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor-with-Layers-and-Errors.png)  
+
 ### Processing Queries
 
 
