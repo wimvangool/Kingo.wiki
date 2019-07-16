@@ -9,9 +9,9 @@ Welcome to the **Kingo** Wiki! Here you will hopefully find all information abou
 
 This Wiki serves both as a **theoretical** and **practical** guide on how to design, implement and test MicroServices with the **Kingo** framework. To sketch a little context on how this framework came to be and what my motivation was to implement it, I've written a short series about the [Evolution of Service-Oriented Architectures](https://github.com/wimvangool/Kingo/wiki/SOA-1.0), completely from my own perspective and by no means complete - just for the interested reader.
 
-After this introduction, the majority of the Wiki explains my view on MicroService Development by guiding you through the process of actually implementing one. In [this getting started guide](https://github.com/wimvangool/Kingo/wiki/01-Motivation-&-Specification), we will be building a simple, console-based MasterMind Game, which will be implemented as a single MicroService. As you will go through the steps of the tutorial, I will introduce each new concept with a bit of theory, explaining my views on this concept, and then show how that theory can be applied in practice using the (components of) the Kingo framework.
+After this introduction, the majority of the Wiki explains my view on MicroService Development & Design by guiding you through the process of actually implementing one. I have chosen to divide this wiki into several parts or chapters if you will, where I'll start with the very basics and then after that introduce new concepts with theory and samples as you go.
 
-The table of contents below shows an overview of all guidance and practical examples. For clarity, we use _italic font_ for pages that involve coding and code samples.
+The table of contents below shows an overview of all guidance and practical examples. For clarity, we use _italic font_ for pages that involve tutorials, coding and/or code samples.
 
 ### Evolution of Service-Oriented Architectures
 
@@ -19,17 +19,19 @@ The table of contents below shows an overview of all guidance and practical exam
 - [SOA 2.0: Moving towards Scalable Architectures](https://github.com/wimvangool/Kingo/wiki/SOA-2.0)
 - [SOA 2.5: MicroServices and other new Technologies](https://github.com/wimvangool/Kingo/wiki/SOA-2.5)
 
-### MicroService Architecture
+### Part I - MicroService Architecture
 
 - [MicroService Components & Integration](https://github.com/wimvangool/Kingo/wiki/MicroService-Components-&-Integration)
 - [MicroService Contract & Behavior](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior)
 - [MicroService Implementation & Structure](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure)
-- MicroService Archetypes
-
-### Getting Started: Building a MasterMind Game
-
-- [Motivation & Specification](https://github.com/wimvangool/Kingo/wiki/Motivation-&-Specification)
-- Proposed Solution Architecture
+- MicroService Messaging Patterns
+- _[Tutorial Introduction: Building a MasterMind Game](https://github.com/wimvangool/Kingo/wiki/Tutorial.01-Motivation-&-Specification)_
+- _Proposed Solution Architecture_
 - _Setting up your Visual Studio Solution_
+
+### Part II - MicroService Implementation & Test Strategy
+
+...
+
 
 

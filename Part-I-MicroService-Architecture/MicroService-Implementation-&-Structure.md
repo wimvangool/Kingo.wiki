@@ -51,11 +51,7 @@ When the Business Logic Layer has done its job, control is shifted back up to th
 
 _A general overview of processing a Command._
 
-Note that when a service outputs a batch of Commands that are to be sent to other services, it is recommended that these Commands are sent **asynchronously**, e.g. by placing them into a (persistent) **queue**. This way, the run-time independence between service is maintained. Moreover, on the previous page we already explained that you should only send Commands from one service to another if it is very likely that this Command will be processed successfully _or_ that a failure to process this Command does not cause problems in the business process. Both premises imply that the sending service does not have to await the outcome of the operation and is enabled to send to asynchronously using a queue: 
-
-![Command Queue](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandQueue.png)
-
-_When one service sends a Command to another service, it should always be sent through a queue._
+> Note that when a service outputs a batch of Commands that are to be sent to other services, it is recommended that these Commands are sent **asynchronously**, e.g. by placing them into a (persistent) **queue**. This way, the run-time independence between services is maintained. Moreover, on the previous page we already explained that you should only send Commands from one service to another if it is very likely that this Command will be processed successfully _or_ that a failure to process this Command does not cause problems in the business process. Both premises imply that the sending service does not have to await the outcome of the operation and is enabled to send to asynchronously using a queue. You'll read more on this [on the next page](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns).
 
 When a Command is executed successfully, we talk about the **happy flow**. At this point, however, we know that there are several places in the process where a **functional error** can occur. For starters, the **authorization** or **validation** steps may fail. In that case, the Endpoint Layer stops processing the Command immediately, logs the error, and returns an appropriate error to the sender. When this happens, we refer to it as an **alternate flow**.
 
@@ -85,18 +81,41 @@ The first difference is that Events are never send directly from a client or oth
 
 ![Event-Processor with Layers](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor-with-Layers.png)
 
-Furthermore, when an Event arrives at the Data Access Layer, and that layer attempts to read data from the data store, it should be very unlikely that the Event contains references to entities that do not exist. If they do, it typically means that the service that produced the Event contains a bug (e.g. doesn't set the reference correctly) or that there was a problem with serialization and deserialization of the Event which caused the reference to be lost or corrupted. In the exceptional case that an entity got deleted after the Event that refers to it was published, then the service handling the Event should account for this and handle the situation gracefully, i.e. by ignoring the Event or process it without the referenced data. In other words: in no situation should the Data Access Layer throw an exception here.
+Furthermore, when an Event arrives at the Data Access Layer, and that layer attempts to read data from the data store, it should be very unlikely that the Event contains references to entities that do not exist. If they do, it typically means that the service that produced the Event contains a bug (e.g. doesn't set the reference correctly) or that there was a problem with serialization and deserialization of the Event which caused the reference to be lost or corrupted. In the exceptional case that an entity got deleted after the Event\* that refers to it was published, then the service handling the Event should account for this and handle the situation gracefully, i.e. by ignoring the Event or process it without the referenced data. In other words: in no situation should the Data Access Layer throw an exception here.
+
+> \*It is, as a matter of fact, considered bad practice to ever hard delete business data. There are two main reasons for this. First of all, other data in the system (or even outside of it) could still contain references to it, which become corrupted if the data is removed. Secondly, even old data that will never be mutated again (e.g. closed accounts) still hold business value for historic reasons.
 
 Similarly, Events could never violate a business rule. Remember that Events are plain facts that a service chooses to act upon. If an Event ever causes a business rule to be violated, it means there is a bug in your code and the error should actually be treated as a **technical error**.
 
-Concurrency conflicts are a different story, however. Whether the service is handling a Command or Event, there is always that chance that another operation is accidentally mutating the same data and the Data Access Layer finds out when attempting to save those changes back to the data store. On the previous page we already mentioned that this is the only situation in which a functional error can occur when handling an Event. Incidentally, though, it is also the only type of functional error that can be remedied by simply redelivering the message to the service and trying to process it again. Hence, to the message broker or message bus delivering the message it doesn't really matter whether or not the service fails to process an Event because a functional error (concurrency conflict) or technical error occurred: it can always just attempt to redeliver the Event (following a specific **retry policy**) until the Event is either handled successfully or the maximum number of retry attempts is reached and the Event is **dead-lettered**.
+Concurrency conflicts are a different story, however. Whether the service is handling a Command or Event, there is always that chance that another operation is accidentally mutating the same data and the Data Access Layer finds out when attempting to save those changes back to the data store. On the previous page we already mentioned that this is the only situation in which a functional error can occur when handling an Event. Incidentally, though, it is also the only type of functional error that can be remedied by simply redelivering the message to the service and trying to process it again. Hence, to the message broker or message bus delivering the message it doesn't really matter whether or not the service fails to process an Event because a functional error (concurrency conflict) or technical error occurred: it can always just attempt to redeliver the Event (following a specific **retry policy**) until the Event is either handled successfully or the maximum number of retry attempts is reached and the Event is **dead-lettered**:
 
-In short, there is only one place in the process where a functional error can occur. Of course, the handling of that error remains the same:
+![Event-Processor with Layers and Errors](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor-with-Layers-and-Errors.png)
 
-![Event-Processor with Layers and Errors](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor-with-Layers-and-Errors.png)  
+_Only concurrency errors can occur when handling an Event (apart from any technical errors, of course)._  
 
 ### Processing Queries
 
+The last thing to look at are Queries. Since Queries represent **requests** like Commands do, their Request-message is **authorized** and **validated** by the Endpoint Layer. In addition, both Commands and Queries can be sent from a client or another service. However, whereas Commands can be either sent synchronously (by a client) or asynchronously (by another service), Queries are always sent synchronously, because by definition, the sender awaits the response (i.e. the requested data).
+
+The biggest difference between Commands and Queries is, of course, that Queries just retrieve data and don't mutate business data. For this reason, the Business Logic Layer is not involved when processing a Query. As in all other cases, the Endpoint Layer is still allowed to assist by retrieving data from other services, but the Data Access Layer is meant to contain the core logic of a Query by simply reading the required data from the service's private data store. In this step, the Request-message is typically used to filter and sort the data as required. When all data has been gathered, the Data Access Layer builds the Response, hands it back to the Endpoint Layer, which then returns this Response to the sender:
+
+![Query-Processor with Layers](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/QueryProcessor-with-Layers.png)
+
+_Queries just read and return data from the service's private data store; as such, they don't touch the Business Layer._
+
+Note that the Endpoint Layer may still open up a transaction in which the Query is executed, even though no changes are made in the data store. The reason for doing this is that a Query may make multiple round-trips to the data store(s) to gather and aggregate all data, and by executing the whole Query inside a single transaction (with an appropriate **isolation level**), the integrity is the related data can be guaranteed. That being said, it is typically preferred to optimize Queries as much as possible and to retrieve all data in a single round-trip to the data store (e.g. by using a single stored procedure, view, table or file per Query).
+
+Since Queries represent requests, there a various cases where functional errors can occur. Needless to say, authorization and validation of the Request-message can fail, resulting in an immediate error to be returned to the sender. Authorization errors are, however, a bit less common compared to Commands, because instead of returning errors, Queries can also be implemented such that they only return data that a particular user is authorized to obtain, effectively filtering the data rather than blocking the entire request.
+
+Secondly, the Request-message can, similar to Commands, contain illegal references to data. For example, if a service processes a **GetUserProfileRequest** that contains a **UserId** of a particular user and no user with that **UserId** exists, the Data Access Layer may throw an appropriate error (analogous to a **404 Not Found** of the **http-protocol**). Once the Response-message has been created, there are no more opportunities for functional errors to occur, which means the alternate flows of Queries can be visualized as follows:
+
+![Query-Processor with Layers and Errors](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/QueryProcessor-with-Layers-and-Errors.png)
+
+_Functional errors can occur when executing a Query, but there are fewer places where they can occur compared to Commands._
+
+   
+
+  
 
 
  
