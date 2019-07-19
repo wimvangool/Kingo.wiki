@@ -91,7 +91,7 @@ Concurrency conflicts are a different story, however. Whether the service is han
 
 ![Event-Processor with Layers and Errors](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/EventProcessor-with-Layers-and-Errors.png)
 
-_Only concurrency errors can occur when handling an Event (apart from any technical errors, of course)._  
+_The only type of function error that can occur when handling an Event are concurrency errors._  
 
 ### Processing Queries
 
@@ -112,6 +112,8 @@ Secondly, the Request-message can, similar to Commands, contain illegal referenc
 ![Query-Processor with Layers and Errors](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/QueryProcessor-with-Layers-and-Errors.png)
 
 _Functional errors can occur when executing a Query, but there are fewer places where they can occur compared to Commands._
+
+[Next up: Messaging Patterns >>](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Commands)
 
    
 

@@ -24,8 +24,10 @@ The table of contents below shows an overview of all guidance and practical exam
 - [MicroService Components & Integration](https://github.com/wimvangool/Kingo/wiki/MicroService-Components-&-Integration)
 - [MicroService Contract & Behavior](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior)
 - [MicroService Implementation & Structure](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure)
-- MicroService Messaging Patterns
-- _[Tutorial Introduction: Building a MasterMind Game](https://github.com/wimvangool/Kingo/wiki/Tutorial.01-Motivation-&-Specification)_
+- [MicroService Messaging Patterns: Commands](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Commands)
+- MicroService Messaging Patterns: Events
+- MicroService Messaging Patterns: Queries
+- _Tutorial Introduction_
 - _Proposed Solution Architecture_
 - _Setting up your Visual Studio Solution_
 
