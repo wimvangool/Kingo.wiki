@@ -4,7 +4,7 @@ On the previous pages, we focused primarily on the design and behavior of a sing
 
 The most common source of Commands are **clients** (i.e. user interfaces). When a client sends a Command to a server (which is typically **the back-end of its own service** - clients are not encouraged to send Commands to other services directly), it usually sends it **synchronously**. Sending a Command synchronously means that the sender - the client in this case - **awaits the result of the operation**, which can either be an **OK-response** (Command has been processed successfully) or an **error-response** (which can be caused by a **functional** or **technical error**). Remark that the response that is returned by the service can only contain information about the outcome of the operation; it should not contain any entities, identifiers or any other data of the domain model. 
 
-This immediately brings us to the main advantage of synchronous communication: since the sender is informed directly about the outcome of the operation, it can act upon the outcome of the operation. This is particularly useful for clients that may want to inform the user about the result of their action (e.g. saving some changes) by showing an appropriate message on the screen:
+This immediately brings us to the main advantage of synchronous communication: since the sender is informed directly about the outcome of the operation, it can act upon that outcome instantly. This is particularly useful for clients that may want to inform the user about the result of their action (e.g. saving some changes) by showing an appropriate message on the screen:
 
 ![Client-Server through API](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Messaging-Patterns-Commands-Client-Server-Api.png)
 
@@ -48,7 +48,9 @@ Generally speaking, the solution to this problem is to design your system such t
 
 To illustrate how this works, let's go back to the example where a **PlaceOrderCommand** may **fail** if the account of the user that is attempting to place that order has been blocked. Instead of throwing a business rule violation exception and return an error to the sender, we could also just publish an **OrderPlacementFailedEvent** containing the order details and reasons for not placing that order. This way, the Command is **technically processed** successfully, and thus removed from the queue, but the business result is the same as before: the order was not placed because blocked accounts are not allowed to do so.
 
-[Image]
+![Choreagraphy Alternate Flow)](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Choreography-Flow-Alternate.png)
+
+_Business rules can sometimes be implemented as alternate flows without returning errors._
 
 Implementing your business logic this way has the added benefit that you now have another Event that services can respond to. Instead of just notifying the sender of the problem (Command denied), you can actually treat such failures as legitimate, foreseeable business scenarios that you may want to act upon. For example, you could now implement a service that handles the **OrderPlacementFailedEvent** by sending an e-mail to the user notifying him of the fact that his order was denied because his account has been blocked.
 
@@ -68,7 +70,9 @@ In the previous paragraphs, we explained that clients and services can send Comm
 
 However, in the case of asynchronously sending a Command, if we allow clients and other services to add Commands to a queue _directly_, the Endpoint Layer can only authorize and validate the Commands as soon as it picks them off the queue - so _after_ they had already been added to the queue. Since authorization and validation are meant to deny Commands quickly, this is not a desirable situation: we would rather perform these steps _before_ Commands are added to the queue. This way, we ensure that every Command in the queue has been authorized and validated, thereby ensuring the queue remains clean of invalid or unauthorized messages. So what we propose is to implement a **hybrid solution** where Commands are **always send to an api**, but that those Commands that are meant to be processed asynchronously are **forwarded** to the service's worker-queue after they have been authorized and validated:
 
-[Image]
+![Hybrid Solution](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Messaging-Patterns-Commands-Hybrid-Solution.png)
+
+_Combining a thin api with a queue behind it can provide a good balance between performance, reliability & maintainability._
 
 The added benefit of this solution is that clients and other services can always use a simple proxy to send Commands to your service - whether they are being processed synchronously or asynchronously is up to the service's implementation and invisible to the sender. Moreover, the fact that this solution hides the queue completely from the sender aligns with proper design principles, because the queue itself is just an implementation detail (i.e. an infrastructural component used by the service), which you don't want to share with other services.
 
@@ -76,7 +80,9 @@ Looking at this hybrid solution you may be asking yourself: but what about run-t
 
 However, that being said, the hybrid solution is a nice trade-off between clean design, run-time (in)dependence and performance considerations. Moreover, since we have essentially split the Endpoint Layer into a slice that only does authorization and validation, and another that actually processes the Commands, you could, in theory, deploy both parts to different servers and apply different strategies to increase the availability of the former (i.e. by scaling out) and save costs on the latter:
 
-[Image]
+![Hybrid Solution with LoadBalancer](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Messaging-Patterns-Commands-Hybrid-Solution-with-LoadBalancer.png)
+
+_Availability of the API used in the hybrid solution can be improved by scaling out the parts that perform the authorization and validation._
 
 [Next up: Events](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Events) 
 
