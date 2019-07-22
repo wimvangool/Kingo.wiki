@@ -12,14 +12,21 @@ The contract of a service is a set of libraries that contain all **messages** th
 
 As we will discuss later in more detail, every **request**-message that is consumed by a service (i.e. the Commands and Request-messages of a Query) needs to be **validated** by the service before it will process it. When a message is **validated**, the service basically checks whether or not the message contains all the required data and whether or not that data is valid (i.e. contains sensible values, such as an age that is not negative or a start- and end-date forming a valid period).
 
-Message validation is typically implemented by declaring or programming **constraints** on the properties of a message. It is encouraged to include all **validation-constraints** into the service contract along with the messages, because the two are intimately related. Moreover, by putting the validation-constraints into the same library, consumers of your contract can pre-validate each message (e.g. a Command) before they send it to your service.
+Message validation is typically implemented by declaring a set of **constraints** on the properties of a message. It is encouraged to include all **validation-constraints** into the service contract along with the messages, because the two are intimately related. Moreover, by putting the validation-constraints into the same library, consumers of your contract can pre-validate each message (e.g. a Command) before they send it to your service.
 
-> Note that more often than not, validation-constraints are declared on the properties of a message by **validation-attributes**, which automatically binds these constraints to the messages.
+> Note that more often than not, validation-constraints are declared on the properties of a message by **[validation-attributes](https://docs.microsoft.com/en-us/dotnet/api/system.componentmodel.dataannotations.validationattribute?view=netcore-2.2)**, which automatically binds these constraints to the messages.
 
-Aside from the messages and their validation-constraints, a service contract can also contain **interfaces** and **proxies** that are helpful for clients and other services to connect and talk to your service's **api**. When doing so, it may be helpful to put these components in a different library, separate from the message-library, so that consumers that only need a reference to your message-library don't require a reference to your proxies and all the possible infrastructural libraries and dependencies that come with it. As such, a service contract is typically implemented as follows:
+Aside from the messages and their validation-constraints, a service contract can also contain **interfaces**, **proxies**, **configuration-files** and other components that are helpful for clients and other services to integrate with your service. [Proxies](https://en.wikipedia.org/wiki/Proxy_pattern), for example, are typically used to connect to your service's **[api](https://en.wikipedia.org/wiki/Application_programming_interface)**, which enables you to execute Commands and Queries. Events, on the other hand, are often published and delivered through a **[ServiceBus](https://en.wikipedia.org/wiki/Enterprise_service_bus)** or ESB, as thus often used a different technology-stack to transfer these messages from one service to another. As such, a service contract is best divided into at least two separate libraries:
 
-- One library containing all messages and their validation logic.
-- One library containing all interfaces and proxies of your api.
+- **Contract.Api**
+  * Contains all Commands and Queries (i.e. Request- and Response-messages) that are supported by the service.
+  * Contains all validation-constraints.
+  * Contains all interfaces and proxies to integrate with your service's api.
+  * Optionally contains other files and components, such as configuration-files, documentation, etc.
+- **Contract.ServiceBus**
+  * Contains all Events that are published by the service.
+  * Contains all clients and/or factories that enable you to receive these Events from the service-bus.
+  * Optionally contains other files and components, such as configuration-files, documentation, etc. 
   
 ![Service Contract](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Service-Contract.png)
 
@@ -51,7 +58,7 @@ If a services fails to process a Command for any such reason, the internal trans
 
 ![Command Processor Error](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/CommandProcessor-Error.png)
 
-If, for example a Command was sent by a client (e.g. website) and processed by a **web api**, then the api will return a **400 (Bad Request)** or more specific response in the **4xx**-range so that the client can handle this error by showing the appropriate message to the user. If, on the other hand, the Command was delivered by a message broker, the message broker typically places the Command back into its outbox and may attempt to redeliver the Command later. 
+If, for example a Command was sent by a client (e.g. website) and processed by a **web api**, then the api will return a **400 (Bad Request)** or more specific response in the **4xx**-range so that the client can handle this error by showing the appropriate message to the user. If, on the other hand, the Command was delivered by a service bus, the service bus typically places the Command back into its outbox and may attempt to redeliver the Command later. 
 
 ### Processing Events
 
@@ -107,9 +114,9 @@ However, there are also many things that can go wrong while processing any type 
 
 These kinds of errors are known as **technical errors**, and they can basically occur at any place and at any time in your system. Since we, as application developers, have no control over them, the only thing we can do is handle them as gracefully as possible. This implies that, when a technical error occurs while a message is being processed, a service must make sure it protects the integrity of its data (e.g. by rolling back a running transaction), log the error details and return an appropriate error to the sender of that message, if possible. For web api's, the appropriate error code to return is **500 (Internal Server Error)** or a more specific code in the **5xx**-range, if it applies.
 
-When the sender of a message - which can be a client, service or message broker - receives back a technical error code from a service, it may choose to re-dispatch that message a few times until the operation succeeds. The reason why this may actually work is that some unexpected problems, such as glitches in a network connection or temporary unavailability of a resource, can be very short-lived and solved within the next second or so. 
+When the sender of a message - which can be a client, service or service bus - receives back a technical error code from a service, it may choose to re-dispatch that message a few times until the operation succeeds. The reason why this may actually work is that some unexpected problems, such as glitches in a network connection or temporary unavailability of a resource, can be very short-lived and solved within the next second or so. 
 
-Unfortunately, some problems are more persistent and may actually require an administrator (crashed disk) or developer (bug) to fix. In such cases, consecutive retry attempts will then also fail, which is why retry-policies should be configured to retry only a fixed number of times - otherwise your are only wasting system resources. A better way to handle this situation, if you don't want your message to be lost, is to persist the message and retry once the problem has been solved. This strategy is actually used by most message brokers, which will put your message(s) into a **dead-letter queue** if the service keeps returning errors when trying to process it, giving you the opportunity to move back those messages to the main processing queue once the service is fixed.
+Unfortunately, some problems are more persistent and may actually require an administrator (crashed disk) or developer (bug) to fix. In such cases, consecutive retry attempts will then also fail, which is why retry-policies should be configured to retry only a fixed number of times - otherwise your are only wasting system resources. A better way to handle this situation, if you don't want your message to be lost, is to persist the message and retry once the problem has been solved. This strategy is actually used by most service buss, which will put your message(s) into a **dead-letter queue** if the service keeps returning errors when trying to process it, giving you the opportunity to move back those messages to the main processing queue once the service is fixed.
 
 This concludes our analysis of a MicroService's behavior when looking at it as a **black box**, [which paves the way to go looking at its internal structure](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure).
 
