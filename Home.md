@@ -25,8 +25,10 @@ The table of contents below shows an overview of all guidance and practical exam
 - [MicroService Contract & Behavior](https://github.com/wimvangool/Kingo/wiki/MicroService-Contract-&-Behavior)
 - [MicroService Implementation & Structure](https://github.com/wimvangool/Kingo/wiki/MicroService-Implementation-&-Structure)
 - [MicroService Messaging Patterns: Commands](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Commands)
-- MicroService Messaging Patterns: Events
-- MicroService Messaging Patterns: Queries
+- [MicroService Messaging Patterns: Queries](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Queries)
+- [MicroService Messaging Patterns: Events](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Events)
+- MicroService Messaging Patterns: Overview
+- MicroService Roles & Types
 - _Tutorial Introduction_
 - _Proposed Solution Architecture_
 - _Setting up your Visual Studio Solution_
