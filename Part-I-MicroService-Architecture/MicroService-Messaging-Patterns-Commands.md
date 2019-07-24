@@ -2,7 +2,7 @@ On the previous pages, we focused primarily on the design and behavior of a sing
 
 ### Sending & Processing Commands _Synchronously_
 
-The most common source of Commands are **clients** (i.e. user interfaces). When a client sends a Command to a server (which is typically **the back-end of its own service** - clients are not encouraged to send Commands to other services directly), it usually sends it **synchronously**. Sending a Command synchronously means that the sender - the client in this case - **awaits the result of the operation**, which can either be an **OK-response** (Command has been processed successfully) or an **error-response** (which can be caused by a **functional** or **technical error**). Remark that the response that is returned by the service can only contain information about the outcome of the operation; it should not contain any entities, identifiers or any other data of the domain model. 
+The most common source of Commands are **clients** (i.e. user interfaces). When a client sends a Command to a server (which is typically **the back-end of its own service** - clients are not encouraged to send Commands to other services directly), it usually sends it **synchronously**. Sending a Command synchronously means that the sender - the client in this case - **awaits the result of the operation**, which can either be an **OK-response** (Command has been processed successfully) or an **error-response** (which can be caused by a **functional** or **technical error**). Remark that the response that is returned by the service can only contain information about the outcome of the operation; it should not contain any entities, identifiers or any other business data. 
 
 This immediately brings us to the main advantage of synchronous communication: since the sender is informed directly about the outcome of the operation, it can act upon that outcome instantly. This is particularly useful for clients that may want to inform the user about the result of their action (e.g. saving some changes) by showing an appropriate message on the screen:
 
@@ -10,7 +10,11 @@ This immediately brings us to the main advantage of synchronous communication: s
 
 To communicate with a service, clients are connected to an **[api](https://en.wikipedia.org/wiki/Application_programming_interface)** of that service through a **[proxy](https://en.wikipedia.org/wiki/Proxy_pattern)** defined in the **contract** of that service. A very common solution nowadays is to deploy the **api** to a remote server and let the client(s) configure the proxy such that it connects and talks to the remote api over a network (e.g. over the internet). The most popular solution in our web-based world of today is, in fact, to expose the back-end of a service through a **[RESTful API](https://en.wikipedia.org/wiki/Representational_state_transfer)** and use the **http-protocol** to send and receive messages from the (remote) service.
 
-Note, however, that none of this is actually required. Native applications and/or standalone clients may be installed on the same machine as the (back-end of the) service they are connected to and may even be running in the same process. In such case, the **api** may be nothing more than a simple interface with methods that are invoked directly by the client.
+Note, however, that none of this is actually required. Native applications and/or standalone clients may be installed on the same machine as the (back-end of the) service they are connected to and may even be running in the same process. In such case, the **api** may be nothing more than a simple interface with methods that are invoked directly by the client:
+
+![Deployment Strategies](https://raw.githubusercontent.com/wiki/wimvangool/Kingo/Images/Messaging-Patterns-Deployment-Strategies.png)
+
+_The components of a service could all be deployed as a single application (left) or deployed over multiple servers (right). These deployment choices, however, don't affect the Messaging Patterns and Principles._
 
 Another advantage of synchronous communication is that it is conceptually very easy to design, understand and implement: just send a Command, await the result and then act accordingly (e.g. update the user interface). For these reasons, synchronous communication is **the default style** of communication between a client and a server.
 
