@@ -35,7 +35,7 @@ _When scaling out, all instances of a service are connected to the same subscrip
 
 Remark that new instances of the same service **should not create their own, separate subscriptions** for the same Events/endpoints in the service bus, because this would mean that each instance gets its own copy of the Event and the same Event will be handled _N_ times instead of just one time. This pattern, where multiple instances are attached to the same queue and the messages of the queue are divided among these instances is called the **[competing-consumers](https://www.enterpriseintegrationpatterns.com/patterns/messaging/CompetingConsumers.html)** pattern.
 
-Next up: Overview >>
+[Next up: Overview >>](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Overview)
 
 
 

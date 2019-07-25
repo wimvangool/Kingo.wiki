@@ -27,7 +27,7 @@ The table of contents below shows an overview of all guidance and practical exam
 - [MicroService Messaging Patterns: Commands](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Commands)
 - [MicroService Messaging Patterns: Queries](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Queries)
 - [MicroService Messaging Patterns: Events](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Events)
-- MicroService Messaging Patterns: Overview
+- [MicroService Messaging Patterns: Overview](https://github.com/wimvangool/Kingo/wiki/MicroService-Messaging-Patterns-Overview)
 - MicroService Roles & Types
 - _Tutorial Introduction_
 - _Proposed Solution Architecture_
